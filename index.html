@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anvi General Store & CSC Center - Damakunda, Deoghar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans pb-24">
+
+  <!-- Top Header -->
+  <header class="bg-gradient-to-r from-indigo-700 to-blue-600 text-white shadow-md">
+    <div class="max-w-3xl mx-auto px-4 py-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <span class="inline-flex items-center gap-1.5 bg-white/15 px-3 py-1 rounded-full text-xs font-semibold">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Dukan Khuli Hai • 7:00 AM – 9:00 PM
+        </span>
+        <span class="bg-amber-400 text-slate-900 px-2.5 py-1 rounded-full text-[11px] font-bold">
+          🏪 Only Store Pickup (No Delivery)
+        </span>
+      </div>
+
+      <h1 id="shopNameDisplay" class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+        Anvi General Store & CSC Center
+      </h1>
+      <p class="text-indigo-100 text-sm mt-1">
+        Cosmetics • Artificial Jewelry • General Store • CSC & Print ATM
+      </p>
+      <p id="shopAddressDisplay" class="text-xs text-indigo-100/90 mt-2">
+        📍 Damakunda, Sonaraithari, Deoghar, Jharkhand • Pro: Nivas Kumar Rana
+      </p>
+
+      <!-- Quick Action Buttons -->
+      <div class="grid grid-cols-3 gap-2.5 mt-5">
+        <a id="callLink" href="tel:+916200076771"
+          class="flex items-center justify-center gap-1.5 bg-white text-indigo-700 font-bold text-xs sm:text-sm py-2.5 px-3 rounded-xl shadow hover:bg-indigo-50 transition">
+          📞 Call Karein
+        </a>
+        <a id="waDirectLink" href="https://wa.me/916200076771" target="_blank"
+          class="flex items-center justify-center gap-1.5 bg-emerald-500 text-white font-bold text-xs sm:text-sm py-2.5 px-3 rounded-xl shadow hover:bg-emerald-600 transition">
+          💬 WhatsApp
+        </a>
+        <a id="mapLink" href="https://www.google.com/maps/search/?api=1&query=Anvi+General+Store+Damakunda+Sonaraithari+Deoghar" target="_blank"
+          class="flex items-center justify-center gap-1.5 bg-white/15 border border-white/30 text-white font-bold text-xs sm:text-sm py-2.5 px-3 rounded-xl hover:bg-white/25 transition">
+          📍 Map Rasta
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 pt-5 space-y-6">
+
+    <!-- Self-Service Print ATM Highlight Card -->
+    <section class="bg-white border-2 border-indigo-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <div class="inline-block bg-indigo-100 text-indigo-700 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+          24×7 Smart Print Service
+        </div>
+        <h2 class="text-lg font-extrabold text-slate-800">🖨️ Self-Service Print ATM</h2>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Apne phone se <b>PDF, Aadhaar (Front+Back), PAN Card</b> ya <b>Photo</b> upload karein, UPI se pay karein aur dukan ke printer se turant print nikalein.
+        </p>
+      </div>
+      <a href="https://anviganaralstore.github.io/print-atm/"
+        class="w-full sm:w-auto shrink-0 text-center bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm px-5 py-3 rounded-xl shadow transition">
+        Print ATM Kholein →
+      </a>
+    </section>
+
+    <!-- Search & Category Filter -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-slate-800">Saaman Aur Services Chunein</h2>
+        <span class="text-[11px] text-slate-500">Dukan aakar lene ke liye list banayein</span>
+      </div>
+
+      <input id="searchInput" type="text" oninput="renderItems()"
+        placeholder="🔍 Saaman ya service khojein (jaise: PAN, Cream, Recharge, Chawal)..."
+        class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-sm focus:outline-none focus:border-indigo-500" />
+
+      <!-- Category Buttons -->
+      <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+        <button type="button" onclick="setCategory('all')" id="cat-all"
+          class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white">
+          Sabhi (All)
+        </button>
+        <button type="button" onclick="setCategory('csc')" id="cat-csc"
+          class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-300 text-slate-700">
+          🖥️ CSC & Online
+        </button>
+        <button type="button" onclick="setCategory('cosmetics')" id="cat-cosmetics"
+          class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-300 text-slate-700">
+          💄 Cosmetics & Jewelry
+        </button>
+        <button type="button" onclick="setCategory('general')" id="cat-general"
+          class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-300 text-slate-700">
+          🛒 General Store & Cold Drinks
+        </button>
+      </div>
+
+      <!-- Items Grid -->
+      <div id="itemsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1"></div>
+    </section>
+
+    <!-- Shop Information Card -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2 text-xs text-slate-600">
+      <h3 class="text-sm font-bold text-slate-800">🏪 Dukan Ki Jankari</h3>
+      <p><b>Dukan Ka Naam:</b> Anvi General Store & CSC Center</p>
+      <p><b>Proprietor:</b> Nivas Kumar Rana</p>
+      <p><b>Pata:</b> Damakunda, Sonaraithari, Deoghar, Jharkhand</p>
+      <p><b>Mobile / WhatsApp:</b> +91 6200076771</p>
+      <p class="text-amber-700 font-semibold pt-1">
+        * Note: Home delivery uplabdh nahi hai. Aap WhatsApp par list bhejkar saaman pack karwa sakte hain aur dukan se le ja sakte hain.
+      </p>
+    </section>
+
+  </main>
+
+  <!-- Bottom Floating WhatsApp Pickup Bar -->
+  <div id="pickupBar" class="hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 shadow-lg p-3 z-50">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
+      <div>
+        <div class="text-xs text-slate-500">Store Pickup List</div>
+        <div id="selectedCountText" class="text-sm font-extrabold text-slate-800">0 Items Selected</div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="clearSelection()"
+          class="px-3 py-2.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-semibold hover:bg-slate-200">
+          Clear
+        </button>
+        <button type="button" onclick="sendWhatsAppPickupOrder()"
+          class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow">
+          💬 WhatsApp Par Bhejein
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SHOP_CONFIG = {
+      shopName: "Anvi General Store & CSC Center",
+      whatsappNumber: "916200076771",
+      phoneDisplay: "+916200076771",
+      address: "Damakunda, Sonaraithari, Deoghar, Jharkhand"
+    };
+
+    const CATALOG = [
+      // CSC & Digital Services
+      { id: 1, cat: "csc", icon: "🪪", name: "Aadhaar Card Print & Lamination", desc: "Saaf card size print + lamination", tag: "Turant Seva" },
+      { id: 2, cat: "csc", icon: "💳", name: "Naya PAN Card / Correction", desc: "Naya PAN card apply aur sudhar", tag: "CSC Service" },
+      { id: 3, cat: "csc", icon: "🏧", name: "AEPS (Aadhaar Se Paise Nikasi)", desc: "Sabhi bankon se paise nikasi aur balance check", tag: "Banking" },
+      { id: 4, cat: "csc", icon: "📸", name: "Urgent Passport Size Photo", desc: "Turant print aur pouch ke saath", tag: "5 Min Mein" },
+      { id: 5, cat: "csc", icon: "📱", name: "Mobile & DTH Recharge / Bill Pay", desc: "Jio, Airtel, VI, Dish TV aur Bijli Bill", tag: "All Operator" },
+      { id: 6, cat: "csc", icon: "📄", name: "Online Form, Jati/Aay/Niwas & Rashan", desc: "Sabhi sarkari aur online form bhare jaate hain", tag: "CSC Center" },
+
+      // Cosmetics & Artificial Jewelry
+      { id: 7, cat: "cosmetics", icon: "💄", name: "Cosmetics & Beauty Products", desc: "Face cream, powder, lipstick, kajal, nail polish", tag: "All Brands" },
+      { id: 8, cat: "cosmetics", icon: "💍", name: "Artificial Jewelry & Bridal Set", desc: "Har, jhumka, chudi, kangan aur hair accessories", tag: "Fancy Collection" },
+      { id: 9, cat: "cosmetics", icon: "🧴", name: "Shampoo, Soap, Hair Oil & Lotion", desc: "Rozana istemal ke sabhi personal care saaman", tag: "Available" },
+
+      // General Store & Cold Drinks
+      { id: 10, cat: "general", icon: "🌾", name: "Rashan (Chawal, Atta, Dal, Tel)", desc: "Sabhi tarah ke kirana aur rashan saaman", tag: "Fresh Stock" },
+      { id: 11, cat: "general", icon: "🌶️", name: "Masale, Chini, Chai Patti & Namak", desc: "Packet aur khulla kirana saaman", tag: "Available" },
+      { id: 12, cat: "general", icon: "🍪", name: "Biscuits, Namkeen & Chocolates", desc: "Bachchon aur ghar ke liye snacks", tag: "Available" },
+      { id: 13, cat: "general", icon: "🥤", name: "Thanda Cold Drinks & Pani Bottle", desc: "Sprite, Coca-Cola, Thums Up, Frooti, Cold Water", tag: "Chilled" }
+    ];
+
+    let activeCategory = "all";
+    let selectedItems = new Set();
+
+    window.setCategory = (cat) => {
+      activeCategory = cat;
+      document.querySelectorAll(".cat-btn").forEach((btn) => {
+        btn.className = "cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-300 text-slate-700";
+      });
+      document.getElementById("cat-" + cat).className =
+        "cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white";
+      renderItems();
+    };
+
+    window.toggleItem = (id) => {
+      if (selectedItems.has(id)) selectedItems.delete(id);
+      else selectedItems.add(id);
+      renderItems();
+      updatePickupBar();
+    };
+
+    window.clearSelection = () => {
+      selectedItems.clear();
+      renderItems();
+      updatePickupBar();
+    };
+
+    function updatePickupBar() {
+      const bar = document.getElementById("pickupBar");
+      const countText = document.getElementById("selectedCountText");
+      if (selectedItems.size === 0) {
+        bar.classList.add("hidden");
+      } else {
+        bar.classList.remove("hidden");
+        countText.textContent = `${selectedItems.size} Item(s) Chune Gaye (Store Pickup)`;
+      }
+    }
+
+    window.sendWhatsAppPickupOrder = () => {
+      if (selectedItems.size === 0) return;
+      const chosen = CATALOG.filter((item) => selectedItems.has(item.id));
+      const lines = chosen.map((item, idx) => `${idx + 1}. ${item.name}`).join("\n");
+      const message =
+        `Namaste Nivas ji,\nMujhe *${SHOP_CONFIG.shopName}* se pickup ke liye yeh saaman/service chahiye:\n\n${lines}\n\n(Main dukan par aakar le lunga)`;
+      const waUrl = `https://wa.me/${SHOP_CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`;
+      window.open(waUrl, "_blank");
+    };
+
+    window.renderItems = () => {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const grid = document.getElementById("itemsGrid");
+
+      const filtered = CATALOG.filter((item) => {
+        const matchCat = activeCategory === "all" || item.cat === activeCategory;
+        const matchText =
+          !query ||
+          item.name.toLowerCase().includes(query) ||
+          item.desc.toLowerCase().includes(query);
+        return matchCat && matchText;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p class="col-span-full text-center text-xs text-slate-400 py-6">Koi saaman nahi mila. Seedha WhatsApp par poochhein.</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map((item) => {
+          const isSelected = selectedItems.has(item.id);
+          return `
+            <div class="bg-white rounded-2xl border ${isSelected ? "border-emerald-500 ring-1 ring-emerald-500" : "border-slate-200"} p-3.5 flex items-start justify-between gap-3 shadow-sm">
+              <div class="flex items-start gap-3 min-w-0">
+                <div class="text-2xl bg-slate-100 w-10 h-10 rounded-xl flex items-center justify-center shrink-0">
+                  ${item.icon}
+                </div>
+                <div class="min-w-0">
+                  <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 mb-1">
+                    ${item.tag}
+                  </span>
+                  <h3 class="text-sm font-bold text-slate-800 leading-snug">${item.name}</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">${item.desc}</p>
+                </div>
+              </div>
+              <button type="button" onclick="toggleItem(${item.id})"
+                class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                  isSelected
+                    ? "bg-emerald-600 text-white"
+                    : "bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700"
+                }">
+                ${isSelected ? "✓ Added" : "+ Add"}
+              </button>
+            </div>
+          `;
+        })
+        .join("");
+    };
+
+    renderItems();
+  </script>
+</body>
+</html>
