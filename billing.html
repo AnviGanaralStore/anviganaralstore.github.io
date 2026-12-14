@@ -192,17 +192,9 @@
               </div>
             </div>
 
-            <!-- Customer Name & Phone -->
-            <div class="grid grid-cols-2 gap-2">
-              <input id="custName" type="text" placeholder="Customer Naam (Optional)"
-                class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-medium" />
-              <input id="custPhone" type="tel" maxlength="10" placeholder="WhatsApp Mobile No."
-                class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-medium" />
-            </div>
-
             <!-- Supermarket Tabular Bill Items -->
             <div class="border border-slate-200 rounded-xl overflow-hidden">
-              <div class="max-h-60 overflow-y-auto">
+              <div class="max-h-72 overflow-y-auto">
                 <table class="w-full text-left border-collapse text-xs">
                   <thead class="bg-slate-100 text-slate-600 sticky top-0 border-b border-slate-200">
                     <tr>
@@ -215,7 +207,7 @@
                   </thead>
                   <tbody id="cartTableBody" class="divide-y divide-slate-100">
                     <tr>
-                      <td colspan="5" class="text-center text-slate-400 py-10">
+                      <td colspan="5" class="text-center text-slate-400 py-12">
                         Bill khali hai — item code scan karein ya baayein taraf se chunein
                       </td>
                     </tr>
@@ -225,7 +217,7 @@
             </div>
           </div>
 
-          <!-- Bottom Billing Summary, Cash Return Calculator & Print -->
+          <!-- Bottom Billing Summary, Cash Return Calculator & Generate Bill -->
           <div class="pt-3 mt-3 border-t-2 border-slate-200 space-y-2.5">
             <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-2.5 rounded-xl border border-slate-200">
               <div class="flex items-center justify-between pr-2 border-r border-slate-200">
@@ -270,7 +262,7 @@
               </div>
             </div>
 
-            <!-- Grand Total Banner & Print Button -->
+            <!-- Grand Total Banner & Generate Bill Button -->
             <div class="flex items-center justify-between bg-slate-900 text-white px-4 py-3 rounded-2xl">
               <div>
                 <div class="text-[11px] text-slate-400 uppercase font-bold">Payable Amount</div>
@@ -278,7 +270,7 @@
               </div>
               <button type="button" id="generateBillBtn" onclick="finalizeBill()" disabled
                 class="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-700 disabled:text-slate-500 disabled:cursor-not-allowed text-slate-950 font-black text-sm shadow-lg transition">
-                🖨️ BILL PRINT KAREIN
+                ✅ BILL BANAYEIN →
               </button>
             </div>
           </div>
@@ -436,7 +428,7 @@
 
         <div class="bg-white rounded-2xl border border-slate-300 p-4 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-slate-800">Pichhle Bills (Reprint & Udhaar Clear)</h3>
+            <h3 class="text-sm font-bold text-slate-800">Pichhle Bills (WhatsApp, Reprint & Udhaar Clear)</h3>
             <button type="button" onclick="exportBillsCSV()"
               class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">
               📥 Bills Excel Download
@@ -446,6 +438,66 @@
         </div>
       </div>
     </section>
+  </div>
+
+  <!-- ==================== MODAL: POST-BILL CUSTOMER DETAILS OR SKIP ==================== -->
+  <div id="customerDetailsModal" class="hidden fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border-2 border-emerald-500 overflow-hidden">
+      <!-- Header -->
+      <div class="bg-gradient-to-r from-emerald-700 to-teal-600 text-white px-5 py-4">
+        <div class="flex items-center justify-between">
+          <span class="bg-white/20 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">
+            ✅ Bill Taiyar Hai (<span id="postBillNoText">SM-000000</span>)
+          </span>
+          <span id="postBillAmountBadge" class="text-lg font-black text-amber-300">₹0</span>
+        </div>
+        <h3 class="text-base font-black mt-2">Customer Details Dalein Ya Skip Karein</h3>
+        <p class="text-xs text-emerald-100 mt-0.5">
+          Mobile number dalne par bill seedha customer ke WhatsApp par chala jayega
+        </p>
+      </div>
+
+      <!-- Inputs -->
+      <div class="p-5 space-y-3.5">
+        <div>
+          <label for="postCustPhone" class="block text-xs font-extrabold text-slate-700 mb-1">
+            📱 Customer WhatsApp Mobile Number:
+          </label>
+          <input id="postCustPhone" type="tel" inputmode="numeric" maxlength="10"
+            onkeydown="if(event.key==='Enter') saveCustomerAndWhatsApp()"
+            placeholder="10 digit number (jaise: 9876543210)"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border-2 border-emerald-400 text-base font-black tracking-wider text-slate-900 focus:outline-none focus:bg-white" />
+        </div>
+
+        <div>
+          <label for="postCustName" class="block text-xs font-extrabold text-slate-700 mb-1">
+            👤 Customer Ka Naam (Optional):
+          </label>
+          <input id="postCustName" type="text"
+            onkeydown="if(event.key==='Enter') saveCustomerAndWhatsApp()"
+            placeholder="Naam likhein (jaise: Rahul Kumar)"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:border-indigo-500" />
+        </div>
+
+        <!-- Primary Action: Direct Send to Customer WhatsApp -->
+        <button type="button" onclick="saveCustomerAndWhatsApp()"
+          class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-lg transition flex items-center justify-center gap-2">
+          <span>💬 Save & Direct WhatsApp Par Bhejein</span>
+        </button>
+
+        <!-- Secondary Actions: Save & Print OR Skip -->
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button type="button" onclick="saveCustomerAndShowReceipt()"
+            class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow">
+            🖨️ Save & Print Bill
+          </button>
+          <button type="button" onclick="skipCustomerDetails()"
+            class="py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold">
+            ⏭️ Skip (Walk-in)
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- ==================== MODAL: WEIGHT / LOOSE ITEM CALCULATOR ==================== -->
@@ -465,13 +517,11 @@
       </div>
 
       <div class="p-4 space-y-4">
-        <!-- Quick Preset Buttons (100g, 250g, 500g, 750g, 1kg, 2kg, 5kg) -->
         <div>
           <div class="text-[11px] font-bold text-slate-500 mb-2">Ek Tap Mein Wazan Chunein:</div>
           <div id="wmQuickButtonsGrid" class="grid grid-cols-4 gap-2"></div>
         </div>
 
-        <!-- Custom Gram & Rupees Inputs -->
         <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200">
           <div>
             <label id="wmGramsLabel" for="wmGramsInput" class="block text-[11px] font-extrabold text-slate-700 mb-1">
@@ -493,7 +543,6 @@
           </div>
         </div>
 
-        <!-- Live Calculation Summary -->
         <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 flex items-center justify-between">
           <div>
             <div class="text-[11px] text-amber-800 font-bold">Chuna Gaya Wazan:</div>
@@ -540,6 +589,7 @@
           <div>
             <div><b>Bill:</b> <span id="recBillNo">-</span></div>
             <div><b>Cust:</b> <span id="recCustName">Walk-in</span></div>
+            <div id="recCustPhoneRow" class="hidden"><b>Mob:</b> <span id="recCustPhone">-</span></div>
           </div>
           <div class="text-right">
             <div><span id="recDate">-</span></div>
@@ -726,6 +776,10 @@
       localStorage.setItem("anvi_pos_items_v3", JSON.stringify(itemsList));
     }
 
+    function persistBills() {
+      localStorage.setItem("anvi_pos_bills_v2", JSON.stringify(billsList));
+    }
+
     // ==================== LOCK / UNLOCK COUNTER ====================
     window.unlockCounter = () => {
       const pinInput = document.getElementById("unlockPinInput");
@@ -787,7 +841,7 @@
         snap.forEach((d) => cloudBills.push(d.data()));
         if (cloudBills.length > 0) {
           billsList = cloudBills;
-          localStorage.setItem("anvi_pos_bills_v2", JSON.stringify(billsList));
+          persistBills();
           renderSalesDashboard();
         }
       },
@@ -968,7 +1022,6 @@
         })
         .join("");
 
-      // Default select 250g (or max available if < 0.25)
       const defaultQty = item.stockQty >= 0.25 ? 0.25 : item.stockQty;
       selectQuickWeight(defaultQty);
       document.getElementById("weightModal").classList.remove("hidden");
@@ -1115,8 +1168,6 @@
       cart = [];
       document.getElementById("discountInput").value = 0;
       document.getElementById("cashGivenInput").value = "";
-      document.getElementById("custName").value = "";
-      document.getElementById("custPhone").value = "";
       renderCart();
       renderPosCatalog();
     };
@@ -1137,7 +1188,7 @@
       if (cart.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="5" class="text-center text-slate-400 py-10">
+            <td colspan="5" class="text-center text-slate-400 py-12">
               Bill khali hai — item code scan karein ya baayein taraf se chunein
             </td>
           </tr>`;
@@ -1193,8 +1244,6 @@
       heldBills.unshift({
         id: Date.now(),
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-        custName: document.getElementById("custName").value.trim() || "Walk-in",
-        custPhone: document.getElementById("custPhone").value.trim(),
         cart: cart.map((c) => ({ ...c })),
         discount: Number(document.getElementById("discountInput").value || 0)
       });
@@ -1223,7 +1272,7 @@
             (h, idx) => `
             <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
               <div>
-                <div class="font-bold text-slate-800">${escapeHtml(h.custName)} • ${h.time}</div>
+                <div class="font-bold text-slate-800">Hold Bill #${idx + 1} • ${h.time}</div>
                 <div class="text-[11px] text-slate-500">${h.cart.length} items</div>
               </div>
               <button type="button" onclick="resumeHeldBill(${idx})"
@@ -1241,8 +1290,6 @@
       const h = heldBills[idx];
       if (!h) return;
       cart = h.cart;
-      document.getElementById("custName").value = h.custName === "Walk-in" ? "" : h.custName;
-      document.getElementById("custPhone").value = h.custPhone || "";
       document.getElementById("discountInput").value = h.discount || 0;
       heldBills.splice(idx, 1);
       localStorage.setItem("anvi_pos_held_v2", JSON.stringify(heldBills));
@@ -1252,7 +1299,7 @@
       renderPosCatalog();
     };
 
-    // ==================== FINALIZE BILL & AUTO DEDUCT DECIMAL STOCK ====================
+    // ==================== FINALIZE BILL -> OPEN CUSTOMER DETAILS OR SKIP ====================
     window.finalizeBill = () => {
       if (cart.length === 0) return;
       const subTotal = round2(cart.reduce((sum, c) => sum + getCartLineTotal(c), 0));
@@ -1261,7 +1308,7 @@
       const cashGiven = round2(Number(document.getElementById("cashGivenInput").value || 0));
       const changeReturn = paymentMode === "Cash" && cashGiven > grandTotal ? round2(cashGiven - grandTotal) : 0;
 
-      // Auto deduct sold quantities (including decimal kg/L weights) from stock
+      // Auto deduct sold quantities from remaining stock
       let stockChanged = false;
       cart.forEach((soldItem) => {
         if (String(soldItem.id).startsWith("custom_")) return;
@@ -1281,8 +1328,8 @@
       const billNo = "SM-" + String(now.getTime()).slice(-6);
       const billObj = {
         billNo,
-        customerName: document.getElementById("custName").value.trim() || "Walk-in",
-        customerPhone: document.getElementById("custPhone").value.trim(),
+        customerName: "Walk-in",
+        customerPhone: "",
         items: cart.map((c) => ({ ...c, lineTotal: getCartLineTotal(c) })),
         subTotal,
         discount,
@@ -1296,17 +1343,84 @@
       };
 
       billsList.unshift(billObj);
-      localStorage.setItem("anvi_pos_bills_v2", JSON.stringify(billsList));
+      persistBills();
       setDoc(doc(db, "pos_bills", billNo), billObj).catch(() => {});
 
-      showReceipt(billObj);
+      activeBillForReceipt = billObj;
       clearCart();
+      openPostBillCustomerModal(billObj);
     };
 
+    function openPostBillCustomerModal(bill) {
+      document.getElementById("postBillNoText").textContent = bill.billNo;
+      document.getElementById("postBillAmountBadge").textContent = `₹${fmtMoney(bill.grandTotal)}`;
+      document.getElementById("postCustPhone").value = "";
+      document.getElementById("postCustName").value = "";
+      document.getElementById("customerDetailsModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("postCustPhone").focus(), 100);
+    }
+
+    function applyCustomerDetailsToActiveBill() {
+      if (!activeBillForReceipt) return;
+      const rawPhone = document.getElementById("postCustPhone").value.replace(/\D/g, "");
+      const nameVal = document.getElementById("postCustName").value.trim();
+
+      let clean10 = rawPhone;
+      if (rawPhone.length === 12 && rawPhone.startsWith("91")) {
+        clean10 = rawPhone.slice(2);
+      }
+
+      activeBillForReceipt.customerName = nameVal || "Walk-in";
+      activeBillForReceipt.customerPhone = clean10;
+
+      persistBills();
+      setDoc(doc(db, "pos_bills", activeBillForReceipt.billNo), activeBillForReceipt).catch(() => {});
+    }
+
+    window.saveCustomerAndWhatsApp = () => {
+      if (!activeBillForReceipt) return;
+      const rawPhone = document.getElementById("postCustPhone").value.replace(/\D/g, "");
+      const clean10 = rawPhone.length === 12 && rawPhone.startsWith("91") ? rawPhone.slice(2) : rawPhone;
+
+      if (clean10.length !== 10) {
+        alert("Direct WhatsApp bhejne ke liye customer ka 10-digit mobile number dalein, ya 'Skip (Walk-in)' dabayein.");
+        document.getElementById("postCustPhone").focus();
+        return;
+      }
+
+      applyCustomerDetailsToActiveBill();
+      document.getElementById("customerDetailsModal").classList.add("hidden");
+      showReceipt(activeBillForReceipt);
+      shareBillWhatsApp();
+    };
+
+    window.saveCustomerAndShowReceipt = () => {
+      if (!activeBillForReceipt) return;
+      applyCustomerDetailsToActiveBill();
+      document.getElementById("customerDetailsModal").classList.add("hidden");
+      showReceipt(activeBillForReceipt);
+    };
+
+    window.skipCustomerDetails = () => {
+      if (!activeBillForReceipt) return;
+      document.getElementById("customerDetailsModal").classList.add("hidden");
+      showReceipt(activeBillForReceipt);
+    };
+
+    // ==================== RECEIPT & DIRECT WHATSAPP ====================
     window.showReceipt = (bill) => {
       activeBillForReceipt = bill;
       document.getElementById("recBillNo").textContent = bill.billNo;
-      document.getElementById("recCustName").textContent = bill.customerName;
+      document.getElementById("recCustName").textContent = bill.customerName || "Walk-in";
+
+      const phoneRow = document.getElementById("recCustPhoneRow");
+      if (bill.customerPhone) {
+        phoneRow.classList.remove("hidden");
+        document.getElementById("recCustPhone").textContent = "+91 " + bill.customerPhone;
+      } else {
+        phoneRow.classList.add("hidden");
+      }
+
       document.getElementById("recDate").textContent = bill.dateStr;
       document.getElementById("recPayMode").textContent = bill.paymentMode + (bill.isPaid ? "" : " (DUE)");
       document.getElementById("recItemCount").textContent = `${bill.items.length} Items`;
@@ -1359,9 +1473,9 @@
       setTimeout(() => document.getElementById("posSearchInput").focus(), 100);
     };
 
-    window.shareBillWhatsApp = () => {
-      if (!activeBillForReceipt) return;
-      const b = activeBillForReceipt;
+    window.shareBillWhatsApp = (billOverride = null) => {
+      const b = billOverride || activeBillForReceipt;
+      if (!b) return;
       const itemLines = b.items
         .map((i, idx) => {
           const amt = i.lineTotal != null ? i.lineTotal : getCartLineTotal(i);
@@ -1370,14 +1484,15 @@
         .join("\n");
       const text =
         `*${CONFIG.shopName}*\nDamakunda, Sonaraithari, Deoghar\n` +
-        `Bill: *${b.billNo}* | ${b.dateStr}\n` +
+        `Bill No: *${b.billNo}* | ${b.dateStr}\n` +
+        (b.customerName && b.customerName !== "Walk-in" ? `Customer: ${b.customerName}\n` : "") +
         `------------------------\n${itemLines}\n------------------------\n` +
         (b.discount > 0 ? `Discount: -₹${fmtMoney(b.discount)}\n` : "") +
         `*Grand Total: ₹${fmtMoney(b.grandTotal)}* (${b.paymentMode})\n` +
-        `Dhanyawad! 🙏`;
+        `UPI ID: ${CONFIG.upiId}\nDhanyawad! 🙏`;
 
-      const cleanPhone = (b.customerPhone || "").replace(/\D/g, "");
-      const waTarget = cleanPhone.length === 10 ? "91" + cleanPhone : "";
+      const cleanPhone = String(b.customerPhone || "").replace(/\D/g, "");
+      const waTarget = cleanPhone.length === 10 ? "91" + cleanPhone : cleanPhone.length === 12 ? cleanPhone : "";
       window.open(`https://wa.me/${waTarget}?text=${encodeURIComponent(text)}`, "_blank");
     };
 
@@ -1604,16 +1719,18 @@
           (b, idx) => `
           <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
             <div>
-              <div class="font-extrabold text-slate-800">${escapeHtml(b.billNo)} • ${escapeHtml(b.customerName)}</div>
+              <div class="font-extrabold text-slate-800">${escapeHtml(b.billNo)} • ${escapeHtml(b.customerName)} ${b.customerPhone ? `(${escapeHtml(b.customerPhone)})` : ""}</div>
               <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(b.dateStr)} • ${b.items.length} items • <b>${escapeHtml(b.paymentMode)}</b></div>
             </div>
-            <div class="flex items-center gap-2">
-              <span class="text-sm font-black text-indigo-700">₹${fmtMoney(b.grandTotal)}</span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-sm font-black text-indigo-700 mr-1">₹${fmtMoney(b.grandTotal)}</span>
               ${
                 b.paymentMode === "Udhaar" && !b.isPaid
                   ? `<button type="button" onclick="markUdhaarPaid(${idx})" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-white font-bold">✓ Paid</button>`
                   : ""
               }
+              <button type="button" onclick="sendHistoryBillWhatsApp(${idx})"
+                class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white font-bold" title="WhatsApp Par Bhejein">💬 WA</button>
               <button type="button" onclick="reopenReceipt(${idx})"
                 class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white font-bold">🖨️ Bill</button>
             </div>
@@ -1621,6 +1738,10 @@
         `
         )
         .join("");
+    };
+
+    window.sendHistoryBillWhatsApp = (idx) => {
+      if (billsList[idx]) shareBillWhatsApp(billsList[idx]);
     };
 
     window.reopenReceipt = (idx) => {
@@ -1632,7 +1753,7 @@
       if (!b) return;
       b.isPaid = true;
       b.paymentMode = "Cash";
-      localStorage.setItem("anvi_pos_bills_v2", JSON.stringify(billsList));
+      persistBills();
       setDoc(doc(db, "pos_bills", b.billNo), b).catch(() => {});
       renderSalesDashboard();
     };
