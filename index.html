@@ -105,10 +105,35 @@
 
   <main class="max-w-3xl mx-auto px-4 pt-5 space-y-6">
 
-    <!-- ==================== 1. LIVE OFFER & NAYA STOCK NOTICE BANNER ==================== -->
+    <!-- ==================== 1. PROMO PHOTO BANNER SLIDER (CAROUSEL) ==================== -->
+    <section id="promoBannerSection" class="relative rounded-2xl overflow-hidden shadow-md border-2 border-slate-200 bg-slate-900">
+      <!-- Slides Track -->
+      <div id="bannerSlidesTrack" class="flex transition-transform duration-500 ease-out"></div>
+
+      <!-- Top-Right Admin Manage Banners Button (PIN: 6771) -->
+      <button type="button" onclick="openBannerManager()"
+        class="absolute top-2.5 right-2.5 z-20 px-2.5 py-1 rounded-lg bg-slate-950/75 hover:bg-slate-950 text-white border border-white/25 text-[11px] font-extrabold backdrop-blur-sm shadow">
+        🖼️ Banners
+      </button>
+
+      <!-- Prev / Next Arrows -->
+      <button type="button" onclick="prevBannerSlide()" aria-label="Previous Banner"
+        class="absolute left-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-black/45 hover:bg-black/70 text-white font-black text-sm flex items-center justify-center">
+        ‹
+      </button>
+      <button type="button" onclick="nextBannerSlide()" aria-label="Next Banner"
+        class="absolute right-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-black/45 hover:bg-black/70 text-white font-black text-sm flex items-center justify-center">
+        ›
+      </button>
+
+      <!-- Bottom Dots -->
+      <div id="bannerDotsContainer" class="absolute bottom-2.5 inset-x-0 z-10 flex items-center justify-center gap-1.5"></div>
+    </section>
+
+    <!-- ==================== 2. LIVE OFFER & NAYA STOCK NOTICE BANNER ==================== -->
     <section id="liveOfferBanner" class="rounded-2xl border-2 border-amber-400 bg-gradient-to-r from-amber-50 via-yellow-50 to-orange-50 p-4 shadow-sm relative">
       <div class="flex items-start justify-between gap-2">
-        <div class="space-y-1 pr-14">
+        <div class="space-y-1 pr-2">
           <div class="flex flex-wrap items-center gap-1.5">
             <span id="offerBadgeDisplay" class="inline-block bg-amber-500 text-slate-950 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wide">
               📢 AAJ KA OFFER / NAYA STOCK
@@ -134,7 +159,7 @@
       </div>
     </section>
 
-    <!-- Hidden Notice Bar when Offer is turned OFF (Still lets shopkeeper re-enable easily) -->
+    <!-- Hidden Notice Bar when Offer is turned OFF -->
     <div id="offerHiddenBar" class="hidden flex items-center justify-between bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-500">
       <span>📢 Offer / Naya Stock Notice abhi chhipa hua hai</span>
       <button type="button" onclick="openOfferEditor()" class="font-extrabold text-indigo-600 hover:underline">
@@ -194,7 +219,7 @@
       <div id="itemsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1"></div>
     </section>
 
-    <!-- ==================== 2. CSC FORM & "KAGAZ KYA LAGEGA?" GUIDE ==================== -->
+    <!-- ==================== 3. CSC FORM & "KAGAZ KYA LAGEGA?" GUIDE ==================== -->
     <section id="csc-kagaz-guide" class="bg-white rounded-2xl border-2 border-blue-200 p-4 sm:p-5 shadow-sm space-y-3.5">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
@@ -210,18 +235,15 @@
         </div>
       </div>
 
-      <!-- Quick Search inside CSC Guide -->
       <input id="cscGuideSearch" type="text" oninput="renderCscGuide()"
         placeholder="🔍 Form khojein (jaise: PAN, Jati, Aay, Niwas, Ayushman, Ration, Pension)..."
         class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs focus:outline-none focus:border-blue-500" />
 
-      <!-- Accordion List of CSC Services & Required Documents -->
       <div id="cscGuideList" class="space-y-2.5"></div>
     </section>
 
-    <!-- ==================== 3. LIVE CUSTOMER REVIEWS & RATING SECTION ==================== -->
+    <!-- ==================== 4. LIVE CUSTOMER REVIEWS & RATING SECTION ==================== -->
     <section id="customer-reviews-section" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
-      <!-- Header & Average Rating Score -->
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
         <div>
           <span class="inline-block bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wide">
@@ -249,7 +271,6 @@
         </div>
       </div>
 
-      <!-- Write a Review Form -->
       <form onsubmit="submitShopReview(event)" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="text-xs font-extrabold text-indigo-950">✍️ Apna Review Likhein:</span>
@@ -288,7 +309,6 @@
         </div>
       </form>
 
-      <!-- Live Reviews List -->
       <div id="anviReviewsFeed" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-96 overflow-y-auto pr-0.5"></div>
     </section>
 
@@ -331,7 +351,79 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: LIVE OFFER & NAYA STOCK EDITOR (PIN: 6771) ==================== -->
+  <!-- ==================== MODAL 1: PROMO BANNER SLIDER MANAGER (PIN: 6771) ==================== -->
+  <div id="bannerManagerModal" class="hidden fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl border-2 border-indigo-500 overflow-hidden my-auto">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <span class="bg-amber-400 text-slate-950 text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full">
+            Admin Banner Manager
+          </span>
+          <h3 class="text-base font-black mt-1">🖼️ Website Photo Banners Jodein / Hatayein</h3>
+        </div>
+        <button type="button" onclick="closeBannerManager()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-bold text-sm">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 text-xs max-h-[80vh] overflow-y-auto">
+        <!-- Add New Photo Banner Form -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-3">
+          <div class="font-extrabold text-indigo-950 text-sm">➕ Naya Photo Banner Jodein:</div>
+
+          <div>
+            <label for="newBannerFileInput" class="block font-bold text-slate-700 mb-1">
+              📸 Phone / Laptop Se Banner Photo Chunein:
+            </label>
+            <input id="newBannerFileInput" type="file" accept="image/*"
+              onchange="handleBannerFileSelect(event)"
+              class="w-full text-xs file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-extrabold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer" />
+            <div id="newBannerPreviewBox" class="hidden mt-2 relative rounded-xl overflow-hidden border border-slate-300">
+              <img id="newBannerPreviewImg" src="" alt="Preview" class="w-full h-32 object-cover" />
+              <span class="absolute bottom-1.5 right-1.5 bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded">
+                ✓ Photo Ready
+              </span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="newBannerTitle" class="block font-bold text-slate-700 mb-1">Banner Title (Optional):</label>
+              <input id="newBannerTitle" type="text" placeholder="jaise: Naya Jewelry Stock"
+                class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 font-semibold" />
+            </div>
+            <div>
+              <label for="newBannerAction" class="block font-bold text-slate-700 mb-1">Tap Karne Par Kya Khule:</label>
+              <select id="newBannerAction" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 font-semibold">
+                <option value="whatsapp">💬 WhatsApp Par Message</option>
+                <option value="print_atm">🖨️ Self-Service Print ATM</option>
+                <option value="csc_guide">📑 CSC Kagaz Guide</option>
+                <option value="none">Sirf Banner Dikhayein</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="button" id="addBannerBtn" onclick="addNewPhotoBanner()"
+            class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow">
+            ✅ Banner Upload & Live Karein
+          </button>
+        </div>
+
+        <!-- Existing Banners List -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-slate-700">Abhi Chal Rahe Banners (<span id="activeBannersCount">0</span>):</span>
+            <button type="button" onclick="resetDefaultBanners()" class="text-[11px] font-bold text-indigo-600 hover:underline">
+              ↺ Default Banners Wapas Layein
+            </button>
+          </div>
+          <div id="bannerManagerList" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: LIVE OFFER & NAYA STOCK EDITOR (PIN: 6771) ==================== -->
   <div id="offerEditorModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-3">
     <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border-2 border-amber-400 overflow-hidden">
       <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
@@ -347,7 +439,6 @@
       </div>
 
       <div class="p-5 space-y-3.5 text-xs">
-        <!-- Quick Ready Presets -->
         <div>
           <span class="block font-bold text-slate-500 mb-1.5">Ek Tap Mein Ready Notice Chunein:</span>
           <div class="flex flex-wrap gap-1.5">
@@ -442,7 +533,331 @@
         .replace(/"/g, "&quot;");
     }
 
-    // ==================== 1. LIVE OFFER & NAYA STOCK NOTICE LOGIC ====================
+    // ==================== 1. PROMO PHOTO BANNER SLIDER LOGIC ====================
+    const DEFAULT_BANNERS = [
+      {
+        id: "bnr_default_1",
+        type: "built_in",
+        gradient: "from-indigo-900 via-blue-800 to-cyan-700",
+        badge: "24×7 SELF-SERVICE",
+        title: "🖨️ Phone Se Upload Karein & Turant Print Nikalein!",
+        subtitle: "PDF, Aadhaar Card (Front+Back), PAN Card aur Photo Print • UPI Scan & Print",
+        ctaText: "Print ATM Kholein →",
+        action: "print_atm",
+        imageUrl: ""
+      },
+      {
+        id: "bnr_default_2",
+        type: "built_in",
+        gradient: "from-rose-900 via-pink-800 to-amber-700",
+        badge: "SHADI & TYOHAR SPECIAL",
+        title: "💄 Cosmetics, Bridal Jewelry & General Store",
+        subtitle: "Fancy Chudi, Jhumka, Branded Cream, Rashan aur Thanda Cold Drinks Sahi Rate Par",
+        ctaText: "WhatsApp Par Order Karein →",
+        action: "whatsapp",
+        imageUrl: ""
+      },
+      {
+        id: "bnr_default_3",
+        type: "built_in",
+        gradient: "from-emerald-900 via-teal-800 to-slate-900",
+        badge: "JHARKHAND CSC CENTER",
+        title: "🪪 PAN Card, Jati/Aay/Niwas, Ayushman & AEPS Banking",
+        subtitle: "Aadhaar Se Paise Nikasi, Bijli Bill, Mobile Recharge Aur Sabhi Sarkari Online Forms",
+        ctaText: "Zaroori Kagaz Dekhein →",
+        action: "csc_guide",
+        imageUrl: ""
+      }
+    ];
+
+    let bannersList = JSON.parse(localStorage.getItem("anvi_promo_banners_v1") || "null") || [...DEFAULT_BANNERS];
+    let currentBannerIdx = 0;
+    let bannerTimer = null;
+    let pendingBannerDataUrl = "";
+
+    window.handleBannerAction = (action, title = "") => {
+      if (action === "print_atm") {
+        window.location.href = "https://anviganaralstore.github.io/print-atm/";
+      } else if (action === "csc_guide") {
+        const el = document.getElementById("csc-kagaz-guide");
+        if (el) el.scrollIntoView({ behavior: "smooth" });
+      } else if (action === "whatsapp") {
+        const msg = title
+          ? `Namaste Nivas ji,\nMujhe website par dikhaye gaye banner (*${title}*) ke baare mein jankari chahiye.`
+          : `Namaste Nivas ji,\nMujhe Anvi General Store & CSC Center se saaman/service ke baare mein poochhna hai.`;
+        window.open(`https://wa.me/${SHOP_CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`, "_blank");
+      }
+    };
+
+    function updateBannerSlidePosition() {
+      const track = document.getElementById("bannerSlidesTrack");
+      if (!track || bannersList.length === 0) return;
+      if (currentBannerIdx >= bannersList.length) currentBannerIdx = 0;
+      if (currentBannerIdx < 0) currentBannerIdx = bannersList.length - 1;
+      track.style.transform = `translateX(-${currentBannerIdx * 100}%)`;
+
+      const dots = document.querySelectorAll("#bannerDotsContainer button");
+      dots.forEach((d, idx) => {
+        d.className =
+          idx === currentBannerIdx
+            ? "w-5 h-1.5 rounded-full bg-amber-400 transition-all"
+            : "w-1.5 h-1.5 rounded-full bg-white/50 hover:bg-white transition-all";
+      });
+    }
+
+    function startBannerAutoPlay() {
+      if (bannerTimer) clearInterval(bannerTimer);
+      if (bannersList.length <= 1) return;
+      bannerTimer = setInterval(() => {
+        currentBannerIdx = (currentBannerIdx + 1) % bannersList.length;
+        updateBannerSlidePosition();
+      }, 4500);
+    }
+
+    window.nextBannerSlide = () => {
+      if (bannersList.length === 0) return;
+      currentBannerIdx = (currentBannerIdx + 1) % bannersList.length;
+      updateBannerSlidePosition();
+      startBannerAutoPlay();
+    };
+
+    window.prevBannerSlide = () => {
+      if (bannersList.length === 0) return;
+      currentBannerIdx = (currentBannerIdx - 1 + bannersList.length) % bannersList.length;
+      updateBannerSlidePosition();
+      startBannerAutoPlay();
+    };
+
+    window.goToBannerSlide = (idx) => {
+      currentBannerIdx = idx;
+      updateBannerSlidePosition();
+      startBannerAutoPlay();
+    };
+
+    function renderPromoBanners() {
+      const track = document.getElementById("bannerSlidesTrack");
+      const dotsEl = document.getElementById("bannerDotsContainer");
+      if (!track || !dotsEl) return;
+
+      if (bannersList.length === 0) {
+        bannersList = [...DEFAULT_BANNERS];
+      }
+
+      track.innerHTML = bannersList
+        .map((b) => {
+          const safeTitle = escapeHtml(b.title || "");
+          const safeSub = escapeHtml(b.subtitle || "");
+          const safeAction = escapeHtml(b.action || "none");
+
+          if (b.imageUrl) {
+            return `
+              <div onclick="handleBannerAction('${safeAction}', '${safeTitle}')"
+                class="w-full shrink-0 relative cursor-pointer select-none bg-slate-950">
+                <img src="${b.imageUrl}" alt="${safeTitle || 'Store Banner'}"
+                  class="w-full h-44 sm:h-56 object-cover" />
+                ${
+                  b.title
+                    ? `<div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-3.5 sm:p-4 text-white">
+                        <div class="text-sm sm:text-base font-black leading-snug">${safeTitle}</div>
+                      </div>`
+                    : ""
+                }
+              </div>
+            `;
+          }
+
+          return `
+            <div onclick="handleBannerAction('${safeAction}', '${safeTitle}')"
+              class="w-full shrink-0 bg-gradient-to-r ${escapeHtml(b.gradient || "from-indigo-900 to-blue-700")} text-white p-5 sm:p-7 flex flex-col justify-between min-h-[175px] sm:min-h-[205px] cursor-pointer">
+              <div class="space-y-1.5 pr-12">
+                <span class="inline-block bg-amber-400 text-slate-950 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                  ${escapeHtml(b.badge || "ANVI STORE")}
+                </span>
+                <h2 class="text-base sm:text-xl font-black leading-snug pt-0.5">
+                  ${safeTitle}
+                </h2>
+                <p class="text-xs sm:text-sm text-white/90 leading-relaxed">
+                  ${safeSub}
+                </p>
+              </div>
+              <div class="pt-3">
+                <span class="inline-block bg-white text-slate-900 text-xs font-extrabold px-3.5 py-1.5 rounded-xl shadow">
+                  ${escapeHtml(b.ctaText || "Dekhein →")}
+                </span>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      dotsEl.innerHTML = bannersList
+        .map(
+          (_, idx) =>
+            `<button type="button" onclick="goToBannerSlide(${idx})" aria-label="Slide ${idx + 1}" class="w-1.5 h-1.5 rounded-full bg-white/50"></button>`
+        )
+        .join("");
+
+      updateBannerSlidePosition();
+      startBannerAutoPlay();
+    }
+
+    onSnapshot(
+      doc(db, "shop_settings", "promo_banners"),
+      (snap) => {
+        if (snap.exists() && Array.isArray(snap.data().items) && snap.data().items.length > 0) {
+          bannersList = snap.data().items;
+          localStorage.setItem("anvi_promo_banners_v1", JSON.stringify(bannersList));
+          renderPromoBanners();
+        }
+      },
+      () => {}
+    );
+
+    // Admin Banner Manager Functions
+    window.openBannerManager = () => {
+      const pin = prompt("Website Banners manage karne ke liye Admin PIN dalein:");
+      if (pin !== SHOP_CONFIG.adminPin) {
+        if (pin !== null) alert("Galat PIN!");
+        return;
+      }
+      pendingBannerDataUrl = "";
+      document.getElementById("newBannerFileInput").value = "";
+      document.getElementById("newBannerPreviewBox").classList.add("hidden");
+      document.getElementById("newBannerTitle").value = "";
+      renderBannerManagerList();
+      document.getElementById("bannerManagerModal").classList.remove("hidden");
+    };
+
+    window.closeBannerManager = () => {
+      document.getElementById("bannerManagerModal").classList.add("hidden");
+    };
+
+    window.handleBannerFileSelect = (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 960;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          pendingBannerDataUrl = canvas.toDataURL("image/jpeg", 0.78);
+
+          document.getElementById("newBannerPreviewImg").src = pendingBannerDataUrl;
+          document.getElementById("newBannerPreviewBox").classList.remove("hidden");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    async function persistBannersToCloud() {
+      localStorage.setItem("anvi_promo_banners_v1", JSON.stringify(bannersList));
+      try {
+        await setDoc(doc(db, "shop_settings", "promo_banners"), {
+          items: bannersList,
+          updatedAtMs: Date.now()
+        });
+      } catch (_) {}
+    }
+
+    window.addNewPhotoBanner = async () => {
+      if (!pendingBannerDataUrl) {
+        alert("Pehle apne phone ya laptop se koi banner photo chunein!");
+        return;
+      }
+      if (bannersList.length >= 6) {
+        alert("Ek saath maximum 6 banners lag sakte hain. Pehle koi purana banner delete karein.");
+        return;
+      }
+
+      const btn = document.getElementById("addBannerBtn");
+      btn.disabled = true;
+      btn.textContent = "Upload Ho Raha Hai...";
+
+      const newBanner = {
+        id: "bnr_" + Date.now(),
+        type: "photo",
+        imageUrl: pendingBannerDataUrl,
+        title: document.getElementById("newBannerTitle").value.trim(),
+        action: document.getElementById("newBannerAction").value || "whatsapp"
+      };
+
+      bannersList.unshift(newBanner);
+      currentBannerIdx = 0;
+      await persistBannersToCloud();
+
+      pendingBannerDataUrl = "";
+      document.getElementById("newBannerFileInput").value = "";
+      document.getElementById("newBannerPreviewBox").classList.add("hidden");
+      document.getElementById("newBannerTitle").value = "";
+
+      btn.disabled = false;
+      btn.textContent = "✅ Banner Upload & Live Karein";
+
+      renderPromoBanners();
+      renderBannerManagerList();
+      alert("Naya Photo Banner website par live ho gaya hai!");
+    };
+
+    window.deleteBannerItem = async (id) => {
+      if (bannersList.length <= 1) {
+        alert("Kam se kam 1 banner website par rehna zaroori hai.");
+        return;
+      }
+      bannersList = bannersList.filter((b) => b.id !== id);
+      currentBannerIdx = 0;
+      await persistBannersToCloud();
+      renderPromoBanners();
+      renderBannerManagerList();
+    };
+
+    window.resetDefaultBanners = async () => {
+      if (!confirm("Kya aap 3 default banners wapas set karna chahte hain?")) return;
+      bannersList = [...DEFAULT_BANNERS];
+      currentBannerIdx = 0;
+      await persistBannersToCloud();
+      renderPromoBanners();
+      renderBannerManagerList();
+    };
+
+    function renderBannerManagerList() {
+      const listEl = document.getElementById("bannerManagerList");
+      document.getElementById("activeBannersCount").textContent = bannersList.length;
+      listEl.innerHTML = bannersList
+        .map(
+          (b, idx) => `
+          <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${
+                b.imageUrl
+                  ? `<img src="${b.imageUrl}" alt="Banner" class="w-14 h-10 rounded-lg object-cover border border-slate-300 shrink-0" />`
+                  : `<div class="w-14 h-10 rounded-lg bg-indigo-700 text-white text-[10px] font-black flex items-center justify-center shrink-0">#${idx + 1}</div>`
+              }
+              <div class="min-w-0">
+                <div class="font-extrabold text-slate-800 truncate">${escapeHtml(b.title || `Photo Banner #${idx + 1}`)}</div>
+                <div class="text-[10px] text-slate-500">${b.imageUrl ? "Uploaded Photo Banner" : "Default Store Banner"}</div>
+              </div>
+            </div>
+            <button type="button" onclick="deleteBannerItem('${b.id}')"
+              class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-bold shrink-0">
+              🗑️ Hatayein
+            </button>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    renderPromoBanners();
+
+    // ==================== 2. LIVE OFFER & NAYA STOCK NOTICE LOGIC ====================
     const DEFAULT_OFFER = {
       active: true,
       badge: "📢 AAJ KA OFFER / NAYA STOCK",
@@ -576,7 +991,7 @@
 
     renderLiveOfferBanner();
 
-    // ==================== 2. CATALOG & STORE PICKUP LIST ====================
+    // ==================== 3. CATALOG & STORE PICKUP LIST ====================
     const CATALOG = [
       { id: 1, cat: "csc", icon: "🪪", name: "Aadhaar Card Print & Lamination", desc: "Saaf card size print + lamination", tag: "Turant Seva" },
       { id: 2, cat: "csc", icon: "💳", name: "Naya PAN Card / Correction", desc: "Naya PAN card apply aur sudhar", tag: "CSC Service" },
@@ -693,7 +1108,7 @@
 
     renderItems();
 
-    // ==================== 3. CSC FORM & "KAGAZ KYA LAGEGA?" GUIDE ====================
+    // ==================== 4. CSC FORM & "KAGAZ KYA LAGEGA?" GUIDE ====================
     const CSC_DOCS_GUIDE = [
       {
         id: "csc_pan",
@@ -851,7 +1266,7 @@
 
     renderCscGuide();
 
-    // ==================== 4. LIVE CUSTOMER REVIEWS (FIREBASE + LOCAL) ====================
+    // ==================== 5. LIVE CUSTOMER REVIEWS (FIREBASE + LOCAL) ====================
     const STARTER_REVIEWS = [
       {
         id: "rev_starter_1",
