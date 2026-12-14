@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google-site-verification" content="T6HhykjWebiy0XXTFqZjeN0u8-jrXsnv57DyWgLBGQ0" />
 
+  <!-- Website Favicon (Browser Tab Icon) -->
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
+
   <!-- Primary SEO Title & Meta Tags -->
   <title>Anvi General Store & CSC Center Damakunda | Sonaraithari, Deoghar</title>
   <meta name="description" content="Anvi General Store & CSC Center (Anvi Ganaral Store), Damakunda, Sonaraithari, Deoghar, Jharkhand. Cosmetics, Artificial Jewelry, Rashan, Cold Drinks, CSC Online Services, AEPS & Self-Service Print ATM. Pro: Nivas Kumar Rana." />
@@ -12,13 +16,14 @@
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://anviganaralstore.github.io/" />
 
-  <!-- Open Graph (WhatsApp / Facebook Share Preview) -->
+  <!-- Open Graph (WhatsApp / Facebook Share Preview with Logo) -->
   <meta property="og:title" content="Anvi General Store & CSC Center - Damakunda, Deoghar" />
   <meta property="og:description" content="Damakunda, Sonaraithari, Deoghar ki apni dukan — Cosmetics, General Store, CSC Services aur 24x7 Self-Service Print ATM." />
   <meta property="og:url" content="https://anviganaralstore.github.io/" />
+  <meta property="og:image" content="https://anviganaralstore.github.io/logo.png" />
   <meta property="og:type" content="website" />
 
-  <!-- Google Local Business Schema (For Local Search Ranking) -->
+  <!-- Google Local Business Schema (With Logo) -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -26,6 +31,8 @@
     "name": "Anvi General Store & CSC Center",
     "alternateName": ["Anvi Ganaral Store", "Anvi Cosmetics and General Store"],
     "url": "https://anviganaralstore.github.io/",
+    "logo": "https://anviganaralstore.github.io/logo.png",
+    "image": "https://anviganaralstore.github.io/logo.png",
     "telephone": "+916200076771",
     "founder": {
       "@type": "Person",
@@ -47,10 +54,11 @@
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans pb-24">
 
-  <!-- Top Header -->
-  <header class="bg-gradient-to-r from-indigo-700 to-blue-600 text-white shadow-md">
+  <!-- Top Header with Shop Logo -->
+  <header class="bg-gradient-to-r from-indigo-800 via-indigo-700 to-blue-600 text-white shadow-md">
     <div class="max-w-3xl mx-auto px-4 py-6">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+      <!-- Top Badges -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <span class="inline-flex items-center gap-1.5 bg-white/15 px-3 py-1 rounded-full text-xs font-semibold">
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Dukan Khuli Hai • 7:00 AM – 9:00 PM
         </span>
@@ -59,15 +67,23 @@
         </span>
       </div>
 
-      <h1 id="shopNameDisplay" class="text-2xl sm:text-3xl font-extrabold tracking-tight">
-        Anvi General Store & CSC Center
-      </h1>
-      <p class="text-indigo-100 text-sm mt-1">
-        Cosmetics • Artificial Jewelry • General Store • CSC & Print ATM
-      </p>
-      <p id="shopAddressDisplay" class="text-xs text-indigo-100/90 mt-2">
-        📍 Damakunda, Sonaraithari, Deoghar, Jharkhand • Pro: Nivas Kumar Rana
-      </p>
+      <!-- Logo + Shop Name Row -->
+      <div class="flex items-center gap-3.5 sm:gap-5">
+        <img src="logo.png" alt="Anvi General Store & CSC Center Logo"
+          onerror="this.style.display='none'"
+          class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white p-0.5 shadow-lg border-2 border-amber-300 object-cover shrink-0" />
+        <div class="min-w-0">
+          <h1 id="shopNameDisplay" class="text-xl sm:text-3xl font-extrabold tracking-tight leading-snug">
+            Anvi General Store & CSC Center
+          </h1>
+          <p class="text-indigo-100 text-xs sm:text-sm mt-1">
+            Cosmetics • Artificial Jewelry • General Store • CSC & Print ATM
+          </p>
+          <p id="shopAddressDisplay" class="text-[11px] sm:text-xs text-indigo-100/90 mt-1.5">
+            📍 Damakunda, Sonaraithari, Deoghar, Jharkhand • Pro: Nivas Kumar Rana
+          </p>
+        </div>
+      </div>
 
       <!-- Quick Action Buttons -->
       <div class="grid grid-cols-3 gap-2.5 mt-5">
@@ -142,15 +158,20 @@
     </section>
 
     <!-- Shop Information Card -->
-    <section class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2 text-xs text-slate-600">
-      <h3 class="text-sm font-bold text-slate-800">🏪 Dukan Ki Jankari (Damakunda, Deoghar)</h3>
-      <p><b>Dukan Ka Naam:</b> Anvi General Store & CSC Center (Anvi Ganaral Store)</p>
-      <p><b>Proprietor:</b> Nivas Kumar Rana</p>
-      <p><b>Pata:</b> Damakunda, Sonaraithari, Deoghar, Jharkhand</p>
-      <p><b>Mobile / WhatsApp:</b> +91 6200076771</p>
-      <p class="text-amber-700 font-semibold pt-1">
-        * Note: Home delivery uplabdh nahi hai. Aap WhatsApp par list bhejkar saaman pack karwa sakte hain aur dukan se le ja sakte hain.
-      </p>
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center gap-4 text-xs text-slate-600">
+      <img src="logo.png" alt="Anvi General Store Logo"
+        onerror="this.style.display='none'"
+        class="w-16 h-16 rounded-full border border-slate-200 object-cover shrink-0 hidden sm:block" />
+      <div class="space-y-1.5">
+        <h3 class="text-sm font-bold text-slate-800">🏪 Dukan Ki Jankari (Damakunda, Deoghar)</h3>
+        <p><b>Dukan Ka Naam:</b> Anvi General Store & CSC Center (Anvi Ganaral Store)</p>
+        <p><b>Proprietor:</b> Nivas Kumar Rana</p>
+        <p><b>Pata:</b> Damakunda, Sonaraithari, Deoghar, Jharkhand</p>
+        <p><b>Mobile / WhatsApp:</b> +91 6200076771</p>
+        <p class="text-amber-700 font-semibold pt-1">
+          * Note: Home delivery uplabdh nahi hai. Aap WhatsApp par list bhejkar saaman pack karwa sakte hain aur dukan se le ja sakte hain.
+        </p>
+      </div>
     </section>
 
   </main>
