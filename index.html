@@ -105,6 +105,43 @@
 
   <main class="max-w-3xl mx-auto px-4 pt-5 space-y-6">
 
+    <!-- ==================== 1. LIVE OFFER & NAYA STOCK NOTICE BANNER ==================== -->
+    <section id="liveOfferBanner" class="rounded-2xl border-2 border-amber-400 bg-gradient-to-r from-amber-50 via-yellow-50 to-orange-50 p-4 shadow-sm relative">
+      <div class="flex items-start justify-between gap-2">
+        <div class="space-y-1 pr-14">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="offerBadgeDisplay" class="inline-block bg-amber-500 text-slate-950 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wide">
+              📢 AAJ KA OFFER / NAYA STOCK
+            </span>
+            <span id="offerDateDisplay" class="text-[10px] font-semibold text-amber-800">
+              • Damakunda Store Update
+            </span>
+          </div>
+          <h2 id="offerTitleDisplay" class="text-sm sm:text-base font-black text-slate-900 leading-snug pt-0.5">
+            Naya Cosmetics, Artificial Jewelry Aur Thanda Cold Drinks Stock Uplabdh!
+          </h2>
+          <p id="offerDescDisplay" class="text-xs text-slate-700 leading-relaxed">
+            Shadi aur tyohar ke liye fancy chudi, bridal set, rashan saaman aur sabhi CSC online suvidhaon ke liye aaj hi dukan padharein.
+          </p>
+        </div>
+
+        <!-- Shopkeeper Direct Update Button (PIN: 6771) -->
+        <button type="button" onclick="openOfferEditor()"
+          class="shrink-0 px-2.5 py-1 rounded-lg bg-white/90 hover:bg-white border border-amber-300 text-[11px] font-extrabold text-slate-700 shadow-sm"
+          title="Offer / Naya Stock Badlein (Admin PIN)">
+          ✏️ Update
+        </button>
+      </div>
+    </section>
+
+    <!-- Hidden Notice Bar when Offer is turned OFF (Still lets shopkeeper re-enable easily) -->
+    <div id="offerHiddenBar" class="hidden flex items-center justify-between bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-500">
+      <span>📢 Offer / Naya Stock Notice abhi chhipa hua hai</span>
+      <button type="button" onclick="openOfferEditor()" class="font-extrabold text-indigo-600 hover:underline">
+        ✏️ Chalu Karein
+      </button>
+    </div>
+
     <!-- Self-Service Print ATM Highlight Card -->
     <section class="bg-white border-2 border-indigo-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
       <div class="space-y-1">
@@ -157,7 +194,32 @@
       <div id="itemsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1"></div>
     </section>
 
-    <!-- ==================== LIVE CUSTOMER REVIEWS & RATING SECTION ==================== -->
+    <!-- ==================== 2. CSC FORM & "KAGAZ KYA LAGEGA?" GUIDE ==================== -->
+    <section id="csc-kagaz-guide" class="bg-white rounded-2xl border-2 border-blue-200 p-4 sm:p-5 shadow-sm space-y-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <span class="inline-block bg-blue-100 text-blue-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wide">
+            📑 Jharkhand CSC & Online Form Guide
+          </span>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-800 mt-1">
+            Kaun-Sa Form Bharne Mein Kya Kagaz Lagega?
+          </h2>
+          <p class="text-xs text-slate-500">
+            Ghar se nikalne se pehle neeche tap karke zaroori kagaz check kar lein
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Search inside CSC Guide -->
+      <input id="cscGuideSearch" type="text" oninput="renderCscGuide()"
+        placeholder="🔍 Form khojein (jaise: PAN, Jati, Aay, Niwas, Ayushman, Ration, Pension)..."
+        class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs focus:outline-none focus:border-blue-500" />
+
+      <!-- Accordion List of CSC Services & Required Documents -->
+      <div id="cscGuideList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== 3. LIVE CUSTOMER REVIEWS & RATING SECTION ==================== -->
     <section id="customer-reviews-section" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
       <!-- Header & Average Rating Score -->
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
@@ -250,7 +312,7 @@
   </main>
 
   <!-- Bottom Floating WhatsApp Pickup Bar -->
-  <div id="pickupBar" class="hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 shadow-lg p-3 z-50">
+  <div id="pickupBar" class="hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 shadow-lg p-3 z-40">
     <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
       <div>
         <div class="text-xs text-slate-500">Store Pickup List</div>
@@ -264,6 +326,83 @@
         <button type="button" onclick="sendWhatsAppPickupOrder()"
           class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow">
           💬 WhatsApp Par Bhejein
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: LIVE OFFER & NAYA STOCK EDITOR (PIN: 6771) ==================== -->
+  <div id="offerEditorModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border-2 border-amber-400 overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <span class="bg-amber-400 text-slate-950 text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full">
+            Admin Quick Update
+          </span>
+          <h3 class="text-base font-black mt-1">📢 Aaj Ka Offer / Naya Stock Badlein</h3>
+        </div>
+        <button type="button" onclick="closeOfferEditor()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-bold text-sm">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-5 space-y-3.5 text-xs">
+        <!-- Quick Ready Presets -->
+        <div>
+          <span class="block font-bold text-slate-500 mb-1.5">Ek Tap Mein Ready Notice Chunein:</span>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="applyOfferPreset('🆕 NAYA STOCK', 'Thanda Cold Drinks & Naya Rashan Stock Aa Gaya Hai!', 'Sabhi prakar ke thande cold drinks, chawal, atta, dal aur taaza kirana saaman dukan par uplabdh hai.')"
+              class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">
+              🥤 Naya Cold Drink/Rashan
+            </button>
+            <button type="button" onclick="applyOfferPreset('💄 SHADI SPECIAL', 'Artificial Jewelry & Cosmetics Ka Naya Collection!', 'Bridal set, fancy chudi, jhumka aur sabhi branded cosmetics sahi rate par mil rahe hain.')"
+              class="px-2.5 py-1 rounded-lg bg-pink-50 text-pink-800 border border-pink-200 font-bold">
+              💍 Jewelry/Cosmetics
+            </button>
+            <button type="button" onclick="applyOfferPreset('🖥️ CSC SUCHNA', 'Jati, Aay, Niwas, Ayushman Card & PAN Card Seva Chalu!', 'Sabhi online form aur Print ATM suvidha subah 7 baje se raat 9 baje tak uplabdh hai.')"
+              class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 border border-blue-200 font-bold">
+              📄 CSC Form Suchna
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="editOfferBadge" class="block font-extrabold text-slate-700 mb-1">Badge Label:</label>
+            <input id="editOfferBadge" type="text" placeholder="📢 AAJ KA OFFER"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+          </div>
+          <div>
+            <label for="editOfferTheme" class="block font-extrabold text-slate-700 mb-1">Banner Rang:</label>
+            <select id="editOfferTheme" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
+              <option value="amber">🟡 Peela / Gold (Offer)</option>
+              <option value="emerald">🟢 Hara / Green (Naya Stock)</option>
+              <option value="indigo">🔵 Neela / Blue (CSC Suchna)</option>
+              <option value="rose">🔴 Gulabi / Pink (Tyohar/Shadi)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="editOfferTitle" class="block font-extrabold text-slate-700 mb-1">Main Headline *</label>
+          <input id="editOfferTitle" type="text" placeholder="Offer ya Naya Stock likhein..."
+            class="w-full px-3 py-2 rounded-xl border-2 border-indigo-400 font-bold text-slate-900" />
+        </div>
+
+        <div>
+          <label for="editOfferDesc" class="block font-extrabold text-slate-700 mb-1">Poori Jankari (Details):</label>
+          <textarea id="editOfferDesc" rows="2" placeholder="Short details likhein..."
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-slate-800"></textarea>
+        </div>
+
+        <label class="inline-flex items-center gap-2 font-bold text-slate-700 cursor-pointer pt-1">
+          <input id="editOfferActive" type="checkbox" checked class="w-4 h-4 rounded text-emerald-600" />
+          Website Par Banner Dikhayein (ON)
+        </label>
+
+        <button type="button" id="saveOfferBtn" onclick="saveLiveOffer()"
+          class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-lg">
+          ✅ Save & Website Par Live Karein
         </button>
       </div>
     </div>
@@ -292,8 +431,153 @@
       }
     };
 
+    const app = getApps().length ? getApps()[0] : initializeApp(SHOP_CONFIG.firebaseConfig);
+    const db = getFirestore(app);
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // ==================== 1. LIVE OFFER & NAYA STOCK NOTICE LOGIC ====================
+    const DEFAULT_OFFER = {
+      active: true,
+      badge: "📢 AAJ KA OFFER / NAYA STOCK",
+      theme: "amber",
+      title: "Naya Cosmetics, Artificial Jewelry Aur Thanda Cold Drinks Stock Uplabdh!",
+      desc: "Shadi aur tyohar ke liye fancy chudi, bridal set, rashan saaman aur sabhi CSC online suvidhaon ke liye aaj hi dukan padharein.",
+      updatedStr: "Damakunda Store Update"
+    };
+
+    let currentOfferData = JSON.parse(localStorage.getItem("anvi_live_offer_v1") || "null") || { ...DEFAULT_OFFER };
+
+    function renderLiveOfferBanner() {
+      const banner = document.getElementById("liveOfferBanner");
+      const hiddenBar = document.getElementById("offerHiddenBar");
+      if (!banner) return;
+
+      if (currentOfferData.active === false) {
+        banner.classList.add("hidden");
+        hiddenBar.classList.remove("hidden");
+        return;
+      }
+
+      banner.classList.remove("hidden");
+      hiddenBar.classList.add("hidden");
+
+      const themes = {
+        amber: {
+          box: "rounded-2xl border-2 border-amber-400 bg-gradient-to-r from-amber-50 via-yellow-50 to-orange-50 p-4 shadow-sm relative",
+          badge: "inline-block bg-amber-500 text-slate-950 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wide",
+          date: "text-[10px] font-semibold text-amber-800"
+        },
+        emerald: {
+          box: "rounded-2xl border-2 border-emerald-400 bg-gradient-to-r from-emerald-50 via-teal-50 to-green-50 p-4 shadow-sm relative",
+          badge: "inline-block bg-emerald-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wide",
+          date: "text-[10px] font-semibold text-emerald-800"
+        },
+        indigo: {
+          box: "rounded-2xl border-2 border-indigo-400 bg-gradient-to-r from-indigo-50 via-blue-50 to-sky-50 p-4 shadow-sm relative",
+          badge: "inline-block bg-indigo-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wide",
+          date: "text-[10px] font-semibold text-indigo-800"
+        },
+        rose: {
+          box: "rounded-2xl border-2 border-rose-400 bg-gradient-to-r from-rose-50 via-pink-50 to-amber-50 p-4 shadow-sm relative",
+          badge: "inline-block bg-rose-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wide",
+          date: "text-[10px] font-semibold text-rose-800"
+        }
+      };
+
+      const t = themes[currentOfferData.theme] || themes.amber;
+      banner.className = t.box;
+      document.getElementById("offerBadgeDisplay").className = t.badge;
+      document.getElementById("offerDateDisplay").className = t.date;
+
+      document.getElementById("offerBadgeDisplay").textContent = currentOfferData.badge || "📢 AAJ KA OFFER";
+      document.getElementById("offerDateDisplay").textContent = "• " + (currentOfferData.updatedStr || "Latest Update");
+      document.getElementById("offerTitleDisplay").textContent = currentOfferData.title || "";
+      document.getElementById("offerDescDisplay").textContent = currentOfferData.desc || "";
+    }
+
+    onSnapshot(
+      doc(db, "shop_settings", "live_banner"),
+      (snap) => {
+        if (snap.exists()) {
+          currentOfferData = { ...DEFAULT_OFFER, ...snap.data() };
+          localStorage.setItem("anvi_live_offer_v1", JSON.stringify(currentOfferData));
+          renderLiveOfferBanner();
+        }
+      },
+      () => {}
+    );
+
+    window.openOfferEditor = () => {
+      const pin = prompt("Offer / Naya Stock badalne ke liye Admin PIN dalein:");
+      if (pin !== SHOP_CONFIG.adminPin) {
+        if (pin !== null) alert("Galat PIN!");
+        return;
+      }
+      document.getElementById("editOfferBadge").value = currentOfferData.badge || "📢 AAJ KA OFFER";
+      document.getElementById("editOfferTheme").value = currentOfferData.theme || "amber";
+      document.getElementById("editOfferTitle").value = currentOfferData.title || "";
+      document.getElementById("editOfferDesc").value = currentOfferData.desc || "";
+      document.getElementById("editOfferActive").checked = currentOfferData.active !== false;
+      document.getElementById("offerEditorModal").classList.remove("hidden");
+    };
+
+    window.closeOfferEditor = () => {
+      document.getElementById("offerEditorModal").classList.add("hidden");
+    };
+
+    window.applyOfferPreset = (badge, title, desc) => {
+      document.getElementById("editOfferBadge").value = badge;
+      document.getElementById("editOfferTitle").value = title;
+      document.getElementById("editOfferDesc").value = desc;
+      document.getElementById("editOfferActive").checked = true;
+    };
+
+    window.saveLiveOffer = async () => {
+      const title = document.getElementById("editOfferTitle").value.trim();
+      if (!title) {
+        alert("Offer ya Naya Stock ka headline zaroor likhein!");
+        return;
+      }
+
+      const btn = document.getElementById("saveOfferBtn");
+      btn.disabled = true;
+      btn.textContent = "Save Ho Raha Hai...";
+
+      const now = new Date();
+      const updatedObj = {
+        active: document.getElementById("editOfferActive").checked,
+        badge: document.getElementById("editOfferBadge").value.trim() || "📢 AAJ KA OFFER",
+        theme: document.getElementById("editOfferTheme").value || "amber",
+        title,
+        desc: document.getElementById("editOfferDesc").value.trim(),
+        updatedStr: now.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
+      };
+
+      currentOfferData = updatedObj;
+      localStorage.setItem("anvi_live_offer_v1", JSON.stringify(currentOfferData));
+      renderLiveOfferBanner();
+
+      try {
+        await setDoc(doc(db, "shop_settings", "live_banner"), updatedObj);
+      } catch (_) {}
+
+      btn.disabled = false;
+      btn.textContent = "✅ Save & Website Par Live Karein";
+      closeOfferEditor();
+      alert("Offer / Naya Stock Notice website par live ho gaya hai!");
+    };
+
+    renderLiveOfferBanner();
+
+    // ==================== 2. CATALOG & STORE PICKUP LIST ====================
     const CATALOG = [
-      // CSC & Digital Services
       { id: 1, cat: "csc", icon: "🪪", name: "Aadhaar Card Print & Lamination", desc: "Saaf card size print + lamination", tag: "Turant Seva" },
       { id: 2, cat: "csc", icon: "💳", name: "Naya PAN Card / Correction", desc: "Naya PAN card apply aur sudhar", tag: "CSC Service" },
       { id: 3, cat: "csc", icon: "🏧", name: "AEPS (Aadhaar Se Paise Nikasi)", desc: "Sabhi bankon se paise nikasi aur balance check", tag: "Banking" },
@@ -301,12 +585,10 @@
       { id: 5, cat: "csc", icon: "📱", name: "Mobile & DTH Recharge / Bill Pay", desc: "Jio, Airtel, VI, Dish TV aur Bijli Bill", tag: "All Operator" },
       { id: 6, cat: "csc", icon: "📄", name: "Online Form, Jati/Aay/Niwas & Rashan", desc: "Sabhi sarkari aur online form bhare jaate hain", tag: "CSC Center" },
 
-      // Cosmetics & Artificial Jewelry
       { id: 7, cat: "cosmetics", icon: "💄", name: "Cosmetics & Beauty Products", desc: "Face cream, powder, lipstick, kajal, nail polish", tag: "All Brands" },
       { id: 8, cat: "cosmetics", icon: "💍", name: "Artificial Jewelry & Bridal Set", desc: "Har, jhumka, chudi, kangan aur hair accessories", tag: "Fancy Collection" },
       { id: 9, cat: "cosmetics", icon: "🧴", name: "Shampoo, Soap, Hair Oil & Lotion", desc: "Rozana istemal ke sabhi personal care saaman", tag: "Available" },
 
-      // General Store & Cold Drinks
       { id: 10, cat: "general", icon: "🌾", name: "Rashan (Chawal, Atta, Dal, Tel)", desc: "Sabhi tarah ke kirana aur rashan saaman", tag: "Fresh Stock" },
       { id: 11, cat: "general", icon: "🌶️", name: "Masale, Chini, Chai Patti & Namak", desc: "Packet aur khulla kirana saaman", tag: "Available" },
       { id: 12, cat: "general", icon: "🍪", name: "Biscuits, Namkeen & Chocolates", desc: "Bachchon aur ghar ke liye snacks", tag: "Available" },
@@ -411,7 +693,165 @@
 
     renderItems();
 
-    // ==================== LIVE CUSTOMER REVIEWS (FIREBASE + LOCAL) ====================
+    // ==================== 3. CSC FORM & "KAGAZ KYA LAGEGA?" GUIDE ====================
+    const CSC_DOCS_GUIDE = [
+      {
+        id: "csc_pan",
+        icon: "💳",
+        title: "Naya PAN Card / PAN Correction",
+        timeTag: "e-PAN 2–3 Din Mein",
+        docs: [
+          "Aadhaar Card (Agar mobile number link hai toh bina photo/sign ke turant OTP se ban jayega)",
+          "2 Passport Size Color Photo (Agar OTP se nahi banwana ho)",
+          "Pita (Father) ka sahi naam aur Date of Birth",
+          "Correction ke liye purane PAN Card ki copy / number"
+        ],
+        note: "Dukan par urgent photo aur printout dono ki suvidha uplabdh hai."
+      },
+      {
+        id: "csc_jharsewa",
+        icon: "📜",
+        title: "Jati / Aay / Niwas Praman Patra (Jharkhand Jharsewa)",
+        timeTag: "Caste, Income & Residential",
+        docs: [
+          "Aadhaar Card (Applicant aur Pita ka)",
+          "Zameen ka Khatiyan / Malguzari Rasid / Vanshavali ki copy",
+          "Swabhiman / Self-Declaration Form (Dukan par mil jayega)",
+          "1 Passport Size Photo aur Chalu Mobile Number"
+        ],
+        note: "Student scholarship, naukri aur sarkari yojanaon ke liye online apply."
+      },
+      {
+        id: "csc_ayushman",
+        icon: "🏥",
+        title: "Ayushman Bharat Golden Card (PMJAY ₹5 Lakh)",
+        timeTag: "Turant e-KYC & Print",
+        docs: [
+          "Ration Card (Laal, Peela ya Hara Card) ya PM Letter",
+          "Aadhaar Card (Mobile OTP ya Fingerprint se verification)",
+          "Chalu Mobile Number"
+        ],
+        note: "Card banne ke baad PVC / Lamination card print turant mil jayega."
+      },
+      {
+        id: "csc_ration",
+        icon: "🍚",
+        title: "Ration Card (Naya Apply / Sadasya Jodna / Sudhar)",
+        timeTag: "Jharkhand Ahara Portal",
+        docs: [
+          "Parivar ke sabhi sadasyon ka Aadhaar Card",
+          "Mukhiya (Mahila) ka Bank Passbook",
+          "Niwas aur Aay Praman Patra",
+          "Mukhiya ka Passport Size Photo aur Mobile Number"
+        ],
+        note: "Naam sudhar, dealer badalna aur e-KYC bhi kiya jata hai."
+      },
+      {
+        id: "csc_pmkisan",
+        icon: "🌾",
+        title: "PM Kisan Samman Nidhi (Naya Registration / e-KYC)",
+        timeTag: "Kisan Yojana",
+        docs: [
+          "Aadhaar Card (Mobile link ya Fingerprint ke liye khud aayein)",
+          "Zameen ki Latest Rasid aur Vanshavali",
+          "Bank Passbook (NPCI / Aadhaar seeding chalu hona zaroori)"
+        ],
+        note: "Kisan e-KYC aur status check turant hota hai."
+      },
+      {
+        id: "csc_pension",
+        icon: "👴",
+        title: "Vridha / Vidhwa / Divyang Pension (Sarvajan Pension)",
+        timeTag: "Jharkhand Pension",
+        docs: [
+          "Aadhaar Card aur Voter ID Card",
+          "Bank Passbook ki copy",
+          "2 Passport Size Photo",
+          "Vidhwa Pension ke liye Pati ka Mrityu Praman Patra / Divyang ke liye Viklang Certificate"
+        ],
+        note: "Sabhi prakar ke sarkari pension form bhare jaate hain."
+      }
+    ];
+
+    let openCscIds = new Set(["csc_pan"]);
+
+    window.toggleCscGuide = (id) => {
+      if (openCscIds.has(id)) openCscIds.delete(id);
+      else openCscIds.add(id);
+      renderCscGuide();
+    };
+
+    window.askCscWhatsApp = (serviceTitle) => {
+      const msg = `Namaste Nivas ji,\nMujhe *${serviceTitle}* ka form bharwana hai. Main kagaz lekar kab dukan aa sakta hoon?`;
+      window.open(`https://wa.me/${SHOP_CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`, "_blank");
+    };
+
+    window.renderCscGuide = () => {
+      const q = (document.getElementById("cscGuideSearch")?.value || "").trim().toLowerCase();
+      const container = document.getElementById("cscGuideList");
+      if (!container) return;
+
+      const filtered = CSC_DOCS_GUIDE.filter(
+        (item) =>
+          !q ||
+          item.title.toLowerCase().includes(q) ||
+          item.docs.some((d) => d.toLowerCase().includes(q))
+      );
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="text-center text-xs text-slate-400 py-4">Koi form nahi mila. Seedha WhatsApp par poochhein.</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((item) => {
+          const isOpen = openCscIds.has(item.id) || q.length > 0;
+          return `
+            <div class="border ${isOpen ? "border-blue-300 bg-blue-50/30" : "border-slate-200 bg-slate-50/60"} rounded-xl overflow-hidden transition">
+              <button type="button" onclick="toggleCscGuide('${item.id}')"
+                class="w-full px-3.5 py-3 flex items-center justify-between gap-2 text-left">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="text-xl shrink-0">${item.icon}</span>
+                  <div class="min-w-0">
+                    <div class="text-xs sm:text-sm font-extrabold text-slate-800 truncate">${escapeHtml(item.title)}</div>
+                    <div class="text-[10px] font-bold text-blue-700">${escapeHtml(item.timeTag)}</div>
+                  </div>
+                </div>
+                <span class="text-xs font-black text-slate-500 px-2 py-1 rounded-lg bg-white border border-slate-200 shrink-0">
+                  ${isOpen ? "▲ Band" : "▼ Kagaz Dekhein"}
+                </span>
+              </button>
+
+              ${
+                isOpen
+                  ? `
+                  <div class="px-4 pb-3.5 pt-1 border-t border-blue-100 space-y-2.5 text-xs">
+                    <div class="font-extrabold text-slate-700">📋 Zaroori Kagaz (Documents):</div>
+                    <ul class="space-y-1 text-slate-700">
+                      ${item.docs
+                        .map((d) => `<li class="flex items-start gap-1.5"><span class="text-emerald-600 font-bold">✅</span><span>${escapeHtml(d)}</span></li>`)
+                        .join("")}
+                    </ul>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
+                      <span class="text-[11px] text-slate-500">${escapeHtml(item.note)}</span>
+                      <button type="button" onclick="askCscWhatsApp('${escapeHtml(item.title)}')"
+                        class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shadow-sm">
+                        💬 WhatsApp Par Poochein
+                      </button>
+                    </div>
+                  </div>
+                `
+                  : ""
+              }
+            </div>
+          `;
+        })
+        .join("");
+    };
+
+    renderCscGuide();
+
+    // ==================== 4. LIVE CUSTOMER REVIEWS (FIREBASE + LOCAL) ====================
     const STARTER_REVIEWS = [
       {
         id: "rev_starter_1",
@@ -445,19 +885,8 @@
       }
     ];
 
-    const app = getApps().length ? getApps()[0] : initializeApp(SHOP_CONFIG.firebaseConfig);
-    const db = getFirestore(app);
-
     let reviewsData = JSON.parse(localStorage.getItem("anvi_shop_reviews_v1") || "null") || [...STARTER_REVIEWS];
     let selectedReviewStars = 5;
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
 
     window.setReviewStars = (count) => {
       selectedReviewStars = count;
