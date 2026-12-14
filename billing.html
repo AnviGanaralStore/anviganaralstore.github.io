@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Supermarket POS & Customers - Anvi General Store & CSC Center</title>
+  <title>Supermarket POS, Cashbook & Stickers - Anvi General Store & CSC Center</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -13,10 +13,12 @@
       body * {
         visibility: hidden !important;
       }
-      #receiptModal, #receiptModal * {
+      /* Mode 1: 80mm Thermal / Counter Bill Receipt */
+      body:not(.printing-stickers) #receiptModal,
+      body:not(.printing-stickers) #receiptModal * {
         visibility: visible !important;
       }
-      #receiptModal {
+      body:not(.printing-stickers) #receiptModal {
         position: fixed !important;
         inset: 0 !important;
         background: #ffffff !important;
@@ -26,7 +28,7 @@
         align-items: flex-start !important;
         justify-content: center !important;
       }
-      #printableReceipt {
+      body:not(.printing-stickers) #printableReceipt {
         box-shadow: none !important;
         border: 1px solid #94a3b8 !important;
         width: 100% !important;
@@ -34,6 +36,38 @@
         margin: 0 auto !important;
         font-family: 'Courier New', Courier, monospace !important;
       }
+
+      /* Mode 2: A4 Price & Code Sticker Sheet */
+      body.printing-stickers #stickerModal,
+      body.printing-stickers #stickerModal * {
+        visibility: visible !important;
+      }
+      body.printing-stickers #stickerModal {
+        position: absolute !important;
+        inset: 0 !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        display: block !important;
+      }
+      body.printing-stickers #stickerModalBox {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      body.printing-stickers #printableStickerSheet {
+        padding: 6mm !important;
+        gap: 3mm !important;
+      }
+      body.printing-stickers .sticker-card {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        border: 1.5px dashed #475569 !important;
+      }
+
       .no-print {
         display: none !important;
       }
@@ -80,11 +114,11 @@
 
     <!-- Top Supermarket Counter Bar -->
     <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30 border-b-2 border-amber-400">
-      <div class="max-w-[1400px] mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
+      <div class="max-w-[1400px] mx-auto px-2.5 sm:px-5 py-2.5 flex items-center justify-between gap-1.5">
+        <div class="flex items-center gap-2 min-w-0">
           <img src="logo.png" alt="Logo" onerror="this.style.display='none'"
-            class="w-9 h-9 rounded-full bg-white p-0.5 object-cover shrink-0" />
-          <div class="min-w-0">
+            class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white p-0.5 object-cover shrink-0" />
+          <div class="min-w-0 hidden sm:block">
             <h1 class="text-sm sm:text-base font-black tracking-tight truncate text-amber-300">
               ANVI SUPERMARKET & CSC POS
             </h1>
@@ -92,24 +126,28 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <span id="syncBadge" class="hidden md:inline-flex items-center gap-1 bg-white/10 px-2.5 py-1 rounded-full text-[11px] text-emerald-300 font-semibold">
-            ● Counter Ready
+        <div class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto">
+          <span id="syncBadge" class="hidden lg:inline-flex items-center gap-1 bg-white/10 px-2.5 py-1 rounded-full text-[11px] text-emerald-300 font-semibold mr-1">
+            ● Ready
           </span>
           <button type="button" id="navPosBtn" onclick="switchView('pos')"
-            class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-extrabold shadow">
+            class="px-2.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-extrabold shadow shrink-0">
             🛒 Billing
           </button>
           <button type="button" id="navCustomersBtn" onclick="switchView('customers')"
-            class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold">
+            class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold shrink-0">
             👥 Customers
           </button>
+          <button type="button" id="navCashbookBtn" onclick="switchView('cashbook')"
+            class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold shrink-0">
+            📒 Cashbook
+          </button>
           <button type="button" id="navAdminBtn" onclick="switchView('admin')"
-            class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold">
+            class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold shrink-0">
             ⚙️ Rate & Hisab
           </button>
           <button type="button" onclick="lockCounter()"
-            class="px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold" title="Counter Lock Karein">
+            class="px-2 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold shrink-0" title="Counter Lock Karein">
             🔒
           </button>
         </div>
@@ -283,14 +321,13 @@
       </aside>
     </main>
 
-    <!-- ==================== VIEW 2: CUSTOMERS REGISTER (PERMANENT DIRECTORY) ==================== -->
+    <!-- ==================== VIEW 2: CUSTOMERS REGISTER & UDHAAR PART-PAYMENT ==================== -->
     <section id="customersView" class="hidden max-w-6xl w-full mx-auto p-3 sm:p-5 space-y-4">
 
-      <!-- Top Header -->
       <div class="bg-white rounded-2xl border border-slate-300 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-lg font-black text-slate-900">👥 Customers Register (Permanent Record)</h2>
-          <p class="text-xs text-slate-500">Sabhi grahakon ka naam, mobile number, total kharidari aur udhaar hamesha save rehta hai</p>
+          <h2 class="text-lg font-black text-slate-900">👥 Customers Register & Udhaar Khata</h2>
+          <p class="text-xs text-slate-500">Thoda-thoda udhaar jama karein, khata dekhein aur WhatsApp par receipt bhejein</p>
         </div>
         <button type="button" onclick="exportCustomersCSV()"
           class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
@@ -366,11 +403,10 @@
             <thead>
               <tr class="border-b border-slate-200 text-slate-500 bg-slate-50">
                 <th class="p-2.5">Customer Naam & Pata</th>
-                <th class="p-2.5">Mobile Number</th>
-                <th class="p-2.5 text-center">Bills</th>
+                <th class="p-2.5">Mobile</th>
                 <th class="p-2.5 text-right">Total Kharidari</th>
                 <th class="p-2.5 text-right">Baaki Udhaar</th>
-                <th class="p-2.5 text-right">Action</th>
+                <th class="p-2.5 text-right">Udhaar Jama & Action</th>
               </tr>
             </thead>
             <tbody id="customersTableBody" class="divide-y divide-slate-100"></tbody>
@@ -379,13 +415,122 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW 3: RATE LIST, STOCK & HISAB PANEL ==================== -->
+    <!-- ==================== VIEW 3: COUNTER CASHBOOK (AEPS & DUKAN KHARCH) ==================== -->
+    <section id="cashbookView" class="hidden max-w-6xl w-full mx-auto p-3 sm:p-5 space-y-4">
+
+      <div class="bg-white rounded-2xl border border-slate-300 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-black text-slate-900">📒 Counter Cashbook (AEPS & Dukan Kharch)</h2>
+          <p class="text-xs text-slate-500">Raat ko galla (cash box) milane ke liye rozana ka cash hisab</p>
+        </div>
+        <button type="button" onclick="exportCashbookCSV()"
+          class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+          📥 Cashbook Excel Download
+        </button>
+      </div>
+
+      <!-- Today's Galla (Cash Drawer) Live Reconciliation Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+        <div class="bg-slate-900 text-white rounded-2xl p-3.5 border-2 border-amber-400 col-span-2 sm:col-span-1 lg:col-span-2">
+          <div class="text-[11px] font-bold text-amber-300 uppercase">💰 Galla Mein Net Cash (Aaj)</div>
+          <div id="cbNetGallaCash" class="text-2xl sm:text-3xl font-black text-white mt-1">₹0</div>
+          <div class="text-[10px] text-slate-300 mt-1">(Cash Bikri + Jama + Cash In) − (AEPS + Kharch)</div>
+        </div>
+
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+          <div class="text-[11px] font-bold text-emerald-700">+ Cash Bikri & Jama</div>
+          <div id="cbTodayCashSales" class="text-lg font-black text-emerald-900 mt-1">₹0</div>
+          <div id="cbTodayCashInExtra" class="text-[10px] text-emerald-700 mt-0.5">+ Extra Cash In: ₹0</div>
+        </div>
+
+        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3">
+          <div class="text-[11px] font-bold text-blue-700">🏧 AEPS Cash Nikasi (-)</div>
+          <div id="cbTodayAepsOut" class="text-lg font-black text-blue-900 mt-1">₹0</div>
+          <div class="text-[10px] text-blue-600 mt-0.5">Galla se grahak ko diya</div>
+        </div>
+
+        <div class="bg-red-50 border border-red-200 rounded-2xl p-3">
+          <div class="text-[11px] font-bold text-red-700">💸 Dukan Kharch (-)</div>
+          <div id="cbTodayExpense" class="text-lg font-black text-red-800 mt-1">₹0</div>
+          <div class="text-[10px] text-red-600 mt-0.5">Bhada, bijli, chai-pani</div>
+        </div>
+
+        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3">
+          <div class="text-[11px] font-bold text-indigo-700">📱 Aaj UPI Total</div>
+          <div id="cbTodayUpiTotal" class="text-lg font-black text-indigo-900 mt-1">₹0</div>
+          <div class="text-[10px] text-indigo-600 mt-0.5">Seedha bank mein aaya</div>
+        </div>
+      </div>
+
+      <!-- Add Cashbook Entry Form -->
+      <div class="bg-white rounded-2xl border border-slate-300 p-4 shadow-sm space-y-3">
+        <h3 class="text-sm font-extrabold text-indigo-950">➕ Nayi Cashbook Entry Jodein</h3>
+
+        <!-- 4 Entry Type Buttons -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button type="button" id="cbType-expense" onclick="setCashbookType('expense')"
+            class="cb-type-btn py-2.5 px-3 rounded-xl border-2 border-red-600 bg-red-50 text-red-900 text-xs font-extrabold">
+            💸 Dukan Kharch (-)
+          </button>
+          <button type="button" id="cbType-aeps_out" onclick="setCashbookType('aeps_out')"
+            class="cb-type-btn py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-xs font-extrabold">
+            🏧 AEPS Cash Nikasi (-)
+          </button>
+          <button type="button" id="cbType-cash_in" onclick="setCashbookType('cash_in')"
+            class="cb-type-btn py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-xs font-extrabold">
+            💵 Cash Aaya / Opening (+)
+          </button>
+          <button type="button" id="cbType-bank_deposit" onclick="setCashbookType('bank_deposit')"
+            class="cb-type-btn py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-xs font-extrabold">
+            🏦 Bank / Distributor Jama (-)
+          </button>
+        </div>
+
+        <!-- Quick Reason Chips -->
+        <div class="flex flex-wrap gap-1.5 items-center text-[11px]">
+          <span class="text-slate-400 font-bold">Quick:</span>
+          <button type="button" onclick="fillCashbookQuick('expense', 'Maal Bhada / Auto')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 font-semibold">Maal Bhada</button>
+          <button type="button" onclick="fillCashbookQuick('expense', 'Chai-Pani / Nasta')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 font-semibold">Chai-Pani</button>
+          <button type="button" onclick="fillCashbookQuick('expense', 'Bijli / Internet Recharge')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 font-semibold">Bijli/Net</button>
+          <button type="button" onclick="fillCashbookQuick('aeps_out', 'AEPS Aadhaar Nikasi')" class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-800 hover:bg-blue-100 font-semibold">AEPS Nikasi</button>
+          <button type="button" onclick="fillCashbookQuick('cash_in', 'Subah Galla Opening Cash')" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 hover:bg-emerald-100 font-semibold">Opening Cash</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+          <input id="cbAmountInput" type="number" step="any" min="1" placeholder="Amount ₹ (jaise: 500)*"
+            class="px-3.5 py-2.5 rounded-xl border-2 border-indigo-400 bg-indigo-50/30 text-sm font-black text-slate-900" />
+          <input id="cbTitleInput" type="text" placeholder="Kis kaam ke liye (jaise: AEPS Ramesh / Bhada)*"
+            class="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold" />
+          <button type="button" onclick="addCashbookEntry()"
+            class="py-2.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow">
+            💾 Cashbook Mein Save Karein
+          </button>
+        </div>
+      </div>
+
+      <!-- Cashbook Register List -->
+      <div class="bg-white rounded-2xl border border-slate-300 p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-slate-800">Cashbook Entries Register</h3>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="cbFilterTodayBtn" onclick="setCashbookDateFilter('today')"
+              class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold">Aaj Ki Entries</button>
+            <button type="button" id="cbFilterAllBtn" onclick="setCashbookDateFilter('all')"
+              class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">Sabhi Entries</button>
+          </div>
+        </div>
+
+        <div id="cashbookEntriesList" class="space-y-2 max-h-96 overflow-y-auto"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: RATE LIST, STOCK, STICKERS & HISAB PANEL ==================== -->
     <section id="adminView" class="hidden max-w-6xl w-full mx-auto p-3 sm:p-5 space-y-4">
 
       <div class="bg-white rounded-2xl border border-slate-300 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-lg font-black text-slate-900">⚙️ Rate List, Stock Manager & Daily Hisab</h2>
-          <p class="text-xs text-slate-500">Kitna stock hai, kitna bacha hai, rate update aur daily bikri</p>
+          <h2 class="text-lg font-black text-slate-900">⚙️ Rate List, Stock, Stickers & Daily Hisab</h2>
+          <p class="text-xs text-slate-500">Kitna stock hai, A4 price sticker print, rate update aur daily bikri</p>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" id="tabItemsBtn" onclick="switchAdminTab('items')"
@@ -470,17 +615,21 @@
         <!-- Master Table -->
         <div class="bg-white rounded-2xl border border-slate-300 p-4 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <h3 class="text-sm font-bold text-slate-800">Master Stock List (<span id="totalItemsCount">0</span>)</h3>
               <button type="button" id="lowStockFilterBtn" onclick="toggleLowStockFilter()"
                 class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-extrabold hover:bg-amber-200">
                 ⚠️ Sirf Kam Stock Dikhao
               </button>
+              <button type="button" onclick="openStickerModal()"
+                class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold shadow">
+                🏷️ A4 Sticker Print
+              </button>
             </div>
             <div class="flex items-center gap-2 w-full sm:w-auto">
               <input id="adminItemSearch" type="text" oninput="renderAdminItemsList()"
                 placeholder="🔍 Code ya naam se khojein..."
-                class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs flex-1 sm:w-56" />
+                class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs flex-1 sm:w-52" />
               <button type="button" onclick="exportStockCSV()"
                 class="px-3 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold shrink-0">
                 📥 Stock Excel
@@ -540,6 +689,136 @@
     </section>
   </div>
 
+  <!-- ==================== MODAL: UDHAAR PART-PAYMENT (THODA-THODA JAMA) ==================== -->
+  <div id="udhaarJamaModal" class="hidden fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border-2 border-amber-500 overflow-hidden">
+      <div class="bg-gradient-to-r from-amber-600 to-orange-600 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <span class="bg-white/20 text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full">
+            💰 Udhaar Jama (Part-Payment)
+          </span>
+          <h3 id="ujCustName" class="text-base font-black mt-1">Customer Name</h3>
+          <p id="ujCustPhone" class="text-xs text-amber-100">9876543210</p>
+        </div>
+        <button type="button" onclick="closeUdhaarJamaModal()"
+          class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-bold text-sm">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="bg-red-50 border border-red-200 rounded-2xl p-3 flex items-center justify-between">
+          <span class="text-xs font-bold text-red-800">Abhi Kul Baaki Udhaar:</span>
+          <span id="ujCurrentDueText" class="text-xl font-black text-red-700">₹0</span>
+        </div>
+
+        <div>
+          <label for="ujAmountInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">
+            Aaj Kitna Rupaya (₹) Jama Kiya:
+          </label>
+          <input id="ujAmountInput" type="number" step="any" inputmode="decimal" min="1"
+            oninput="updateUdhaarRemainingPreview()"
+            placeholder="Amount likhein (jaise: 500)"
+            class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border-2 border-emerald-500 text-lg font-black text-slate-900 focus:outline-none focus:bg-white" />
+
+          <!-- Quick Amount Chips -->
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <button type="button" onclick="setUjQuickAmount(100)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">₹100</button>
+            <button type="button" onclick="setUjQuickAmount(200)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">₹200</button>
+            <button type="button" onclick="setUjQuickAmount(500)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">₹500</button>
+            <button type="button" onclick="setUjQuickAmount(1000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">₹1000</button>
+            <button type="button" onclick="setUjFullAmount()" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-extrabold">✓ Poora Jama</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <span class="block text-[11px] font-bold text-slate-600 mb-1">Kaise Jama Kiya:</span>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" id="ujMode-Cash" onclick="setUjMode('Cash')"
+                class="uj-mode-btn py-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 text-xs font-extrabold">
+                💵 Cash
+              </button>
+              <button type="button" id="ujMode-UPI" onclick="setUjMode('UPI')"
+                class="uj-mode-btn py-2 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-xs font-extrabold">
+                📱 UPI
+              </button>
+            </div>
+          </div>
+          <div>
+            <label for="ujNoteInput" class="block text-[11px] font-bold text-slate-600 mb-1">Note (Optional):</label>
+            <input id="ujNoteInput" type="text" placeholder="jaise: Ghar se bheja"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+        </div>
+
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 flex items-center justify-between text-xs">
+          <span class="font-bold text-emerald-900">Jama Ke Baad Bacha Udhaar:</span>
+          <span id="ujRemainingAfterText" class="text-base font-black text-emerald-800">₹0</span>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2">
+          <button type="button" onclick="confirmUdhaarJama(true)"
+            class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-lg">
+            💬 Jama Save Karein & WhatsApp Receipt Bhejein
+          </button>
+          <button type="button" onclick="confirmUdhaarJama(false)"
+            class="w-full py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold">
+            💾 Sirf Jama Save Karein
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: A4 PRICE & CODE STICKER PRINT ==================== -->
+  <div id="stickerModal" class="hidden fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div id="stickerModalBox" class="bg-white w-full max-w-5xl rounded-3xl shadow-2xl overflow-hidden my-auto">
+      <!-- Top Controls (Hidden when printing) -->
+      <div class="no-print bg-slate-900 text-white px-4 py-3.5 flex flex-wrap items-center justify-between gap-2 border-b-2 border-amber-400">
+        <div>
+          <h3 class="text-sm sm:text-base font-black text-amber-300">🏷️ A4 Price & Item Code Sticker Sheet</h3>
+          <p class="text-[11px] text-slate-300">Canon G3010 par A4 sheet print karke dabbon aur shelf par chipkayein</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="stickerCopiesSelect" onchange="renderStickerSheet()"
+            class="px-2.5 py-1.5 rounded-lg bg-white text-slate-900 text-xs font-extrabold">
+            <option value="1">Har Item: 1 Sticker</option>
+            <option value="2">Har Item: 2 Stickers</option>
+            <option value="3">Har Item: 3 Stickers</option>
+            <option value="4">Har Item: 4 Stickers</option>
+          </select>
+          <button type="button" onclick="printStickerSheet()"
+            class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black shadow">
+            🖨️ Print A4 Stickers
+          </button>
+          <button type="button" onclick="closeStickerModal()"
+            class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold">
+            ✕ Band
+          </button>
+        </div>
+      </div>
+
+      <!-- Item Filter Strip (Hidden when printing) -->
+      <div class="no-print bg-slate-100 px-4 py-2.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="font-bold text-slate-600">Category:</span>
+          <button type="button" onclick="setStickerCategory('all')" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold">Sabhi</button>
+          <button type="button" onclick="setStickerCategory('general')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 font-bold">Rashan</button>
+          <button type="button" onclick="setStickerCategory('cosmetics')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 font-bold">Cosmetics</button>
+          <button type="button" onclick="setStickerCategory('drinks')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 font-bold">Drinks</button>
+          <button type="button" onclick="setStickerCategory('csc')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 font-bold">CSC</button>
+        </div>
+        <span id="stickerTotalBadge" class="font-extrabold text-indigo-800">0 Stickers Ready</span>
+      </div>
+
+      <!-- Printable A4 Sticker Grid -->
+      <div class="max-h-[75vh] overflow-y-auto bg-white">
+        <div id="printableStickerSheet" class="p-4 grid grid-cols-2 sm:grid-cols-3 gap-3 bg-white"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL: POST-BILL CUSTOMER DETAILS OR SKIP (AUTO-FILL) ==================== -->
   <div id="customerDetailsModal" class="hidden fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-3">
     <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border-2 border-emerald-500 overflow-hidden">
@@ -567,7 +846,6 @@
             placeholder="10 digit number (jaise: 9876543210)"
             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border-2 border-emerald-400 text-base font-black tracking-wider text-slate-900 focus:outline-none focus:bg-white" />
 
-          <!-- Auto-match feedback / quick suggestion pills -->
           <div id="postCustMatchBox" class="hidden mt-1.5"></div>
         </div>
 
@@ -582,13 +860,11 @@
             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:border-indigo-500" />
         </div>
 
-        <!-- Primary Action: Direct Send to Customer WhatsApp -->
         <button type="button" onclick="saveCustomerAndWhatsApp()"
           class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-lg transition flex items-center justify-center gap-2">
           <span>💬 Save & Direct WhatsApp Par Bhejein</span>
         </button>
 
-        <!-- Secondary Actions: Save & Print OR Skip -->
         <div class="grid grid-cols-2 gap-2.5 pt-1">
           <button type="button" onclick="saveCustomerAndShowReceipt()"
             class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow">
@@ -603,12 +879,12 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: SINGLE CUSTOMER BILL HISTORY ==================== -->
+  <!-- ==================== MODAL: SINGLE CUSTOMER FULL KHATA (BILLS + JAMA HISTORY) ==================== -->
   <div id="customerBillsModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-3">
     <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden">
       <div class="bg-indigo-800 text-white px-5 py-4 flex items-center justify-between">
         <div>
-          <h3 id="cbModalTitle" class="text-base font-black">Customer Bills</h3>
+          <h3 id="cbModalTitle" class="text-base font-black">Customer Khata</h3>
           <p id="cbModalSub" class="text-xs text-indigo-100 mt-0.5">-</p>
         </div>
         <button type="button" onclick="closeCustomerBillsModal()"
@@ -616,7 +892,7 @@
           ✕
         </button>
       </div>
-      <div id="cbModalList" class="p-4 space-y-2 max-h-96 overflow-y-auto bg-slate-50"></div>
+      <div id="cbModalList" class="p-4 space-y-2.5 max-h-[70vh] overflow-y-auto bg-slate-50"></div>
     </div>
   </div>
 
@@ -868,6 +1144,12 @@
       return c.exactTotal != null ? round2(c.exactTotal) : round2(Number(c.price) * Number(c.qty));
     }
 
+    function getBillDueAmount(b) {
+      if (b.paymentMode !== "Udhaar" || b.isPaid) return 0;
+      const paid = round2(b.paidAmount || 0);
+      return Math.max(0, round2(Number(b.grandTotal || 0) - paid));
+    }
+
     function normalizeItem(itm) {
       const hasNumStock = typeof itm.stockQty === "number" && !Number.isNaN(itm.stockQty);
       const stockQty = hasNumStock ? round3(itm.stockQty) : itm.inStock === false ? 0 : 25;
@@ -887,6 +1169,8 @@
     let itemsList = (savedV3 || savedV2 || DEFAULT_ITEMS).map(normalizeItem);
     let billsList = JSON.parse(localStorage.getItem("anvi_pos_bills_v2") || "[]");
     let customersList = JSON.parse(localStorage.getItem("anvi_pos_customers_v1") || "[]");
+    let udhaarPaymentsList = JSON.parse(localStorage.getItem("anvi_pos_udhaar_payments_v1") || "[]");
+    let cashbookList = JSON.parse(localStorage.getItem("anvi_pos_cashbook_v1") || "[]");
     let heldBills = JSON.parse(localStorage.getItem("anvi_pos_held_v2") || "[]");
 
     let posCategory = "all";
@@ -896,6 +1180,19 @@
     let paymentMode = "Cash";
     let activeBillForReceipt = null;
     window.postCustNameEdited = false;
+
+    // Udhaar Jama Modal State
+    let ujTargetPhone = "";
+    let ujTargetName = "";
+    let ujCurrentDue = 0;
+    let ujMode = "Cash";
+
+    // Cashbook State
+    let cbEntryType = "expense";
+    let cbDateFilter = "today";
+
+    // Sticker Modal State
+    let stickerCategory = "all";
 
     // Weight Modal State
     let wmItem = null;
@@ -912,6 +1209,14 @@
 
     function persistCustomers() {
       localStorage.setItem("anvi_pos_customers_v1", JSON.stringify(customersList));
+    }
+
+    function persistUdhaarPayments() {
+      localStorage.setItem("anvi_pos_udhaar_payments_v1", JSON.stringify(udhaarPaymentsList));
+    }
+
+    function persistCashbook() {
+      localStorage.setItem("anvi_pos_cashbook_v1", JSON.stringify(cashbookList));
     }
 
     // ==================== LOCK / UNLOCK COUNTER ====================
@@ -944,12 +1249,12 @@
       if (pinEl) pinEl.focus();
     }, 100);
 
-    // ==================== CLOUD SYNC (ITEMS, BILLS & CUSTOMERS) ====================
+    // ==================== CLOUD SYNC ====================
     const syncBadge = document.getElementById("syncBadge");
     onSnapshot(
       collection(db, "pos_items"),
       (snap) => {
-        syncBadge.textContent = "☁️ Cloud Synced";
+        syncBadge.textContent = "☁️ Synced";
         if (snap.empty) {
           itemsList.forEach((itm) => setDoc(doc(db, "pos_items", itm.id), itm).catch(() => {}));
         } else {
@@ -964,7 +1269,7 @@
         }
       },
       () => {
-        syncBadge.textContent = "💻 Offline Counter Mode";
+        syncBadge.textContent = "💻 Offline";
       }
     );
 
@@ -978,6 +1283,7 @@
           persistBills();
           renderSalesDashboard();
           renderCustomersRegister();
+          renderCashbook();
         }
       },
       () => {}
@@ -999,30 +1305,66 @@
       () => {}
     );
 
+    onSnapshot(
+      query(collection(db, "pos_udhaar_payments"), orderBy("createdAtMs", "desc"), limit(500)),
+      (snap) => {
+        if (!snap.empty) {
+          const list = [];
+          snap.forEach((d) => list.push(d.data()));
+          udhaarPaymentsList = list;
+          persistUdhaarPayments();
+          renderCustomersRegister();
+          renderCashbook();
+        }
+      },
+      () => {}
+    );
+
+    onSnapshot(
+      query(collection(db, "pos_cashbook"), orderBy("createdAtMs", "desc"), limit(500)),
+      (snap) => {
+        if (!snap.empty) {
+          const list = [];
+          snap.forEach((d) => list.push(d.data()));
+          cashbookList = list;
+          persistCashbook();
+          renderCashbook();
+        }
+      },
+      () => {}
+    );
+
     // ==================== VIEW & TAB SWITCHERS ====================
     window.switchView = (view) => {
       document.getElementById("posView").classList.toggle("hidden", view !== "pos");
       document.getElementById("customersView").classList.toggle("hidden", view !== "customers");
+      document.getElementById("cashbookView").classList.toggle("hidden", view !== "cashbook");
       document.getElementById("adminView").classList.toggle("hidden", view !== "admin");
 
       document.getElementById("navPosBtn").className =
         view === "pos"
-          ? "px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-extrabold shadow"
-          : "px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold";
+          ? "px-2.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-extrabold shadow shrink-0"
+          : "px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold shrink-0";
       document.getElementById("navCustomersBtn").className =
         view === "customers"
-          ? "px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-extrabold shadow"
-          : "px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold";
+          ? "px-2.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-extrabold shadow shrink-0"
+          : "px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold shrink-0";
+      document.getElementById("navCashbookBtn").className =
+        view === "cashbook"
+          ? "px-2.5 py-1.5 rounded-lg bg-sky-400 text-slate-950 text-xs font-extrabold shadow shrink-0"
+          : "px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold shrink-0";
       document.getElementById("navAdminBtn").className =
         view === "admin"
-          ? "px-3 py-1.5 rounded-lg bg-indigo-500 text-white text-xs font-extrabold shadow"
-          : "px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold";
+          ? "px-2.5 py-1.5 rounded-lg bg-indigo-500 text-white text-xs font-extrabold shadow shrink-0"
+          : "px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold shrink-0";
 
       if (view === "pos") {
         renderPosCatalog();
         setTimeout(() => document.getElementById("posSearchInput").focus(), 100);
       } else if (view === "customers") {
         renderCustomersRegister();
+      } else if (view === "cashbook") {
+        renderCashbook();
       } else {
         renderAdminItemsList();
         renderSalesDashboard();
@@ -1043,11 +1385,10 @@
       if (tab === "sales") renderSalesDashboard();
     };
 
-    // ==================== UNIFIED CUSTOMERS MERGE (PROFILES + BILLS) ====================
+    // ==================== UNIFIED CUSTOMERS MERGE ====================
     function getAllCustomersMerged() {
       const map = new Map();
 
-      // 1. Load saved customer profiles
       customersList.forEach((c) => {
         const phone = clean10Phone(c.phone);
         if (phone.length === 10) {
@@ -1065,7 +1406,6 @@
         }
       });
 
-      // 2. Aggregate all bills (so historical customers & live totals are always exact)
       billsList.forEach((b) => {
         const phone = clean10Phone(b.customerPhone);
         if (phone.length !== 10) return;
@@ -1094,9 +1434,8 @@
         }
         entry.billCount += 1;
         entry.totalSpent = round2(entry.totalSpent + Number(b.grandTotal || 0));
-        if (b.paymentMode === "Udhaar" && !b.isPaid) {
-          entry.dueAmount = round2(entry.dueAmount + Number(b.grandTotal || 0));
-        }
+        entry.dueAmount = round2(entry.dueAmount + getBillDueAmount(b));
+
         if (Number(b.createdAtMs || 0) >= entry.lastVisitMs) {
           entry.lastVisitMs = Number(b.createdAtMs || 0);
           entry.lastVisitStr = b.dateStr || entry.lastVisitStr;
@@ -1456,9 +1795,7 @@
             const qtyText = formatQtyLabel(c.qty, c.unit);
             return `
               <tr class="hover:bg-slate-50">
-                <td class="py-2 px-2.5 font-bold text-slate-800">
-                  <div>${escapeHtml(c.name)}</div>
-                </td>
+                <td class="py-2 px-2.5 font-bold text-slate-800">${escapeHtml(c.name)}</td>
                 <td class="py-2 px-1 text-center whitespace-nowrap">
                   <div class="inline-flex items-center gap-1 bg-slate-100 rounded-lg p-0.5 border border-slate-200">
                     <button type="button" onclick="changeCartQty(${idx}, -1)" class="w-6 h-6 rounded bg-white font-black text-xs">-</button>
@@ -1556,7 +1893,7 @@
       renderPosCatalog();
     };
 
-    // ==================== FINALIZE BILL -> POST-BILL AUTO-FILL MODAL ====================
+    // ==================== FINALIZE BILL -> POST-BILL MODAL ====================
     window.finalizeBill = () => {
       if (cart.length === 0) return;
       const subTotal = round2(cart.reduce((sum, c) => sum + getCartLineTotal(c), 0));
@@ -1565,7 +1902,6 @@
       const cashGiven = round2(Number(document.getElementById("cashGivenInput").value || 0));
       const changeReturn = paymentMode === "Cash" && cashGiven > grandTotal ? round2(cashGiven - grandTotal) : 0;
 
-      // Auto deduct sold quantities from remaining stock
       let stockChanged = false;
       cart.forEach((soldItem) => {
         if (String(soldItem.id).startsWith("custom_")) return;
@@ -1583,6 +1919,7 @@
 
       const now = new Date();
       const billNo = "SM-" + String(now.getTime()).slice(-6);
+      const isPaid = paymentMode !== "Udhaar";
       const billObj = {
         billNo,
         customerName: "Walk-in",
@@ -1591,10 +1928,11 @@
         subTotal,
         discount,
         grandTotal,
+        paidAmount: isPaid ? grandTotal : 0,
         cashGiven,
         changeReturn,
         paymentMode,
-        isPaid: paymentMode !== "Udhaar",
+        isPaid,
         dateStr: now.toLocaleString("hi-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }),
         createdAtMs: now.getTime()
       };
@@ -1621,7 +1959,6 @@
       setTimeout(() => document.getElementById("postCustPhone").focus(), 100);
     }
 
-    // Auto-fill Customer Name when typing mobile number
     window.onPostCustPhoneInput = () => {
       const digits = clean10Phone(document.getElementById("postCustPhone").value);
       const matchBox = document.getElementById("postCustMatchBox");
@@ -1730,6 +2067,132 @@
       showReceipt(activeBillForReceipt);
     };
 
+    // ==================== UDHAAR PART-PAYMENT (THODA-THODA JAMA) ====================
+    window.openUdhaarJamaModal = (phone10) => {
+      const cust = getAllCustomersMerged().find((c) => c.phone === phone10);
+      if (!cust || cust.dueAmount <= 0) {
+        alert("Is customer par koi udhaar baaki nahi hai.");
+        return;
+      }
+      ujTargetPhone = cust.phone;
+      ujTargetName = cust.name;
+      ujCurrentDue = round2(cust.dueAmount);
+      ujMode = "Cash";
+
+      document.getElementById("ujCustName").textContent = cust.name;
+      document.getElementById("ujCustPhone").textContent = "+91 " + cust.phone;
+      document.getElementById("ujCurrentDueText").textContent = `₹${fmtMoney(ujCurrentDue)}`;
+      document.getElementById("ujAmountInput").value = "";
+      document.getElementById("ujNoteInput").value = "";
+      setUjMode("Cash");
+      updateUdhaarRemainingPreview();
+
+      document.getElementById("udhaarJamaModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("ujAmountInput").focus(), 100);
+    };
+
+    window.closeUdhaarJamaModal = () => {
+      document.getElementById("udhaarJamaModal").classList.add("hidden");
+    };
+
+    window.setUjMode = (mode) => {
+      ujMode = mode;
+      document.querySelectorAll(".uj-mode-btn").forEach((b) => {
+        b.className = "uj-mode-btn py-2 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-xs font-extrabold";
+      });
+      document.getElementById("ujMode-" + mode).className =
+        "uj-mode-btn py-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 text-xs font-extrabold";
+    };
+
+    window.setUjQuickAmount = (amt) => {
+      const safeAmt = Math.min(ujCurrentDue, round2(amt));
+      document.getElementById("ujAmountInput").value = fmtMoney(safeAmt);
+      updateUdhaarRemainingPreview();
+    };
+
+    window.setUjFullAmount = () => {
+      document.getElementById("ujAmountInput").value = fmtMoney(ujCurrentDue);
+      updateUdhaarRemainingPreview();
+    };
+
+    window.updateUdhaarRemainingPreview = () => {
+      const entered = Math.max(0, round2(Number(document.getElementById("ujAmountInput").value || 0)));
+      const rem = Math.max(0, round2(ujCurrentDue - entered));
+      document.getElementById("ujRemainingAfterText").textContent = `₹${fmtMoney(rem)}`;
+    };
+
+    window.confirmUdhaarJama = (sendWhatsApp = false) => {
+      const jamaAmt = round2(Number(document.getElementById("ujAmountInput").value || 0));
+      if (jamaAmt <= 0) {
+        alert("Sahi jama amount (₹) dalein!");
+        return;
+      }
+      if (jamaAmt > ujCurrentDue + 0.01) {
+        alert(`Customer ka kul udhaar ₹${fmtMoney(ujCurrentDue)} hi hai. Usse zyada jama nahi kar sakte.`);
+        return;
+      }
+
+      // Allocate payment across oldest unpaid Udhaar bills of this customer
+      const unpaidBills = billsList
+        .filter((b) => clean10Phone(b.customerPhone) === ujTargetPhone && getBillDueAmount(b) > 0)
+        .sort((a, b) => Number(a.createdAtMs || 0) - Number(b.createdAtMs || 0));
+
+      let remainingToAllocate = jamaAmt;
+      unpaidBills.forEach((b) => {
+        if (remainingToAllocate <= 0) return;
+        const dueOnBill = getBillDueAmount(b);
+        const payNow = Math.min(dueOnBill, remainingToAllocate);
+        b.paidAmount = round2(Number(b.paidAmount || 0) + payNow);
+        if (b.paidAmount >= round2(Number(b.grandTotal || 0)) - 0.01) {
+          b.isPaid = true;
+        }
+        remainingToAllocate = round2(remainingToAllocate - payNow);
+        setDoc(doc(db, "pos_bills", b.billNo), b).catch(() => {});
+      });
+
+      persistBills();
+
+      // Save Jama Transaction Record
+      const now = new Date();
+      const payId = "JAM-" + String(now.getTime()).slice(-6);
+      const newRemainingDue = Math.max(0, round2(ujCurrentDue - jamaAmt));
+      const noteText = document.getElementById("ujNoteInput").value.trim();
+
+      const jamaRecord = {
+        id: payId,
+        phone: ujTargetPhone,
+        customerName: ujTargetName,
+        amount: jamaAmt,
+        mode: ujMode,
+        remainingAfter: newRemainingDue,
+        note: noteText,
+        dateStr: now.toLocaleString("hi-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+        createdAtMs: now.getTime()
+      };
+
+      udhaarPaymentsList.unshift(jamaRecord);
+      persistUdhaarPayments();
+      setDoc(doc(db, "pos_udhaar_payments", payId), jamaRecord).catch(() => {});
+
+      closeUdhaarJamaModal();
+      renderCustomersRegister();
+      renderSalesDashboard();
+      renderCashbook();
+
+      if (sendWhatsApp) {
+        const waMsg =
+          `*${CONFIG.shopName}*\nDamakunda, Sonaraithari, Deoghar\n\n` +
+          `Namaste *${ujTargetName}* ji,\n` +
+          `Aapke Udhaar khate mein *₹${fmtMoney(jamaAmt)}* (${ujMode}) jama ho gaya hai.\n` +
+          `Receipt No: ${payId}\n` +
+          `Date: ${jamaRecord.dateStr}\n` +
+          `------------------------\n` +
+          `*Ab Baaki Udhaar: ₹${fmtMoney(newRemainingDue)}*\n` +
+          `Dhanyawad! 🙏`;
+        window.open(`https://wa.me/91${ujTargetPhone}?text=${encodeURIComponent(waMsg)}`, "_blank");
+      }
+    };
+
     // ==================== CUSTOMERS REGISTER VIEW & CRUD ====================
     window.saveCustomerProfile = () => {
       const oldPhone = clean10Phone(document.getElementById("editCustOldPhone").value);
@@ -1827,7 +2290,7 @@
       document.getElementById("filteredCustCount").textContent = filtered.length;
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-slate-400 py-8">Abhi koi customer record nahi mila.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center text-slate-400 py-8">Abhi koi customer record nahi mila.</td></tr>`;
         return;
       }
 
@@ -1837,14 +2300,9 @@
           <tr class="hover:bg-slate-50">
             <td class="p-2.5">
               <div class="font-extrabold text-slate-900">${escapeHtml(c.name)}</div>
-              ${
-                c.address || c.note
-                  ? `<div class="text-[11px] text-slate-500">${escapeHtml([c.address, c.note].filter(Boolean).join(" • "))}</div>`
-                  : `<div class="text-[10px] text-slate-400">Last: ${escapeHtml(c.lastVisitStr)}</div>`
-              }
+              <div class="text-[11px] text-slate-500">${escapeHtml([c.address, `${c.billCount} Bills`].filter(Boolean).join(" • "))}</div>
             </td>
             <td class="p-2.5 font-mono font-bold text-indigo-700">${escapeHtml(c.phone)}</td>
-            <td class="p-2.5 text-center font-bold text-slate-700">${c.billCount}</td>
             <td class="p-2.5 text-right font-extrabold text-slate-900">₹${fmtMoney(c.totalSpent)}</td>
             <td class="p-2.5 text-right">
               ${
@@ -1854,12 +2312,18 @@
               }
             </td>
             <td class="p-2.5 text-right space-x-1 whitespace-nowrap">
+              ${
+                c.dueAmount > 0
+                  ? `<button type="button" onclick="openUdhaarJamaModal('${c.phone}')"
+                      class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-extrabold">💰 Jama</button>`
+                  : ""
+              }
               <button type="button" onclick="sendCustomerWhatsApp('${c.phone}')"
-                class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold hover:bg-emerald-700" title="WhatsApp Message">💬 WA</button>
+                class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold hover:bg-emerald-700" title="WhatsApp">💬 WA</button>
               <button type="button" onclick="openCustomerBillsModal('${c.phone}')"
-                class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold hover:bg-indigo-700">🧾 Bills</button>
+                class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold hover:bg-indigo-700">📒 Khata</button>
               <button type="button" onclick="editCustomerProfile('${c.phone}')"
-                class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 font-bold hover:bg-slate-300">Edit</button>
+                class="px-2 py-1 rounded-lg bg-slate-200 text-slate-800 font-bold hover:bg-slate-300">Edit</button>
               <button type="button" onclick="deleteCustomerProfile('${c.phone}')"
                 class="px-2 py-1 rounded-lg bg-red-50 text-red-600 font-bold hover:bg-red-100">✕</button>
             </td>
@@ -1882,31 +2346,63 @@
     window.openCustomerBillsModal = (phone10) => {
       const cust = getAllCustomersMerged().find((c) => c.phone === phone10);
       const custBills = billsList.filter((b) => clean10Phone(b.customerPhone) === phone10);
+      const custJamas = udhaarPaymentsList.filter((p) => clean10Phone(p.phone) === phone10);
 
       document.getElementById("cbModalTitle").textContent = `${cust ? cust.name : "Customer"} (${phone10})`;
       document.getElementById("cbModalSub").textContent =
-        `Total Bills: ${custBills.length} • Kharidari: ₹${fmtMoney(cust?.totalSpent || 0)} • Baaki Udhaar: ₹${fmtMoney(cust?.dueAmount || 0)}`;
+        `Total Kharidari: ₹${fmtMoney(cust?.totalSpent || 0)} • Abhi Baaki Udhaar: ₹${fmtMoney(cust?.dueAmount || 0)}`;
 
       const listEl = document.getElementById("cbModalList");
+      let html = "";
+
+      if (cust && cust.dueAmount > 0) {
+        html += `
+          <div class="bg-amber-50 border border-amber-300 p-3 rounded-2xl flex items-center justify-between">
+            <div class="text-xs font-extrabold text-amber-950">Baaki Udhaar: ₹${fmtMoney(cust.dueAmount)}</div>
+            <button type="button" onclick="closeCustomerBillsModal(); openUdhaarJamaModal('${phone10}');"
+              class="px-3.5 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-extrabold shadow">
+              💰 Thoda / Poora Jama Karein
+            </button>
+          </div>
+        `;
+      }
+
+      if (custJamas.length > 0) {
+        html += `<div class="text-[11px] font-extrabold text-emerald-800 uppercase pt-1">✅ Udhaar Jama History (${custJamas.length})</div>`;
+        html += custJamas
+          .map(
+            (p) => `
+            <div class="bg-emerald-50/70 p-2.5 rounded-xl border border-emerald-200 flex items-center justify-between text-xs">
+              <div>
+                <div class="font-extrabold text-emerald-900">+ ₹${fmtMoney(p.amount)} Jama (${escapeHtml(p.mode)})</div>
+                <div class="text-[10px] text-emerald-700">${escapeHtml(p.dateStr)}${p.note ? ` • ${escapeHtml(p.note)}` : ""}</div>
+              </div>
+              <span class="text-[11px] font-bold text-slate-600">Baaki: ₹${fmtMoney(p.remainingAfter)}</span>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      html += `<div class="text-[11px] font-extrabold text-slate-600 uppercase pt-1">🧾 Sabhi Bills (${custBills.length})</div>`;
       if (custBills.length === 0) {
-        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Is customer ka abhi koi bill nahi bana hai.</p>`;
+        html += `<p class="text-xs text-slate-400 text-center py-4">Abhi koi bill nahi bana hai.</p>`;
       } else {
-        listEl.innerHTML = custBills
+        html += custBills
           .map((b) => {
             const globalIdx = billsList.findIndex((x) => x.billNo === b.billNo);
+            const dueLeft = getBillDueAmount(b);
             return `
               <div class="bg-white p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2 text-xs">
                 <div>
                   <div class="font-extrabold text-slate-800">${escapeHtml(b.billNo)} • ${escapeHtml(b.dateStr)}</div>
-                  <div class="text-[11px] text-slate-500 mt-0.5">${b.items.length} items • <b>${escapeHtml(b.paymentMode)}</b> ${b.isPaid ? "(Paid)" : "(Due)"}</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">
+                    ${b.items.length} items • <b>${escapeHtml(b.paymentMode)}</b>
+                    ${dueLeft > 0 ? `<span class="text-red-600 font-bold">(Baaki: ₹${fmtMoney(dueLeft)})</span>` : `<span class="text-emerald-600 font-bold">(Paid)</span>`}
+                  </div>
                 </div>
                 <div class="flex items-center gap-1.5">
                   <span class="font-black text-indigo-700 mr-1">₹${fmtMoney(b.grandTotal)}</span>
-                  ${
-                    b.paymentMode === "Udhaar" && !b.isPaid && globalIdx >= 0
-                      ? `<button type="button" onclick="markUdhaarPaid(${globalIdx}); openCustomerBillsModal('${phone10}');" class="px-2 py-1 rounded-lg bg-amber-500 text-white font-bold">✓ Paid</button>`
-                      : ""
-                  }
                   ${
                     globalIdx >= 0
                       ? `<button type="button" onclick="reopenReceipt(${globalIdx})" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold">🖨️ Bill</button>`
@@ -1919,6 +2415,7 @@
           .join("");
       }
 
+      listEl.innerHTML = html;
       document.getElementById("customerBillsModal").classList.remove("hidden");
     };
 
@@ -1952,6 +2449,257 @@
       document.body.removeChild(link);
     };
 
+    // ==================== COUNTER CASHBOOK (AEPS & DUKAN KHARCH) ====================
+    window.setCashbookType = (type) => {
+      cbEntryType = type;
+      const styles = {
+        expense: "cb-type-btn py-2.5 px-3 rounded-xl border-2 border-red-600 bg-red-50 text-red-900 text-xs font-extrabold",
+        aeps_out: "cb-type-btn py-2.5 px-3 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-900 text-xs font-extrabold",
+        cash_in: "cb-type-btn py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 text-xs font-extrabold",
+        bank_deposit: "cb-type-btn py-2.5 px-3 rounded-xl border-2 border-amber-600 bg-amber-50 text-amber-900 text-xs font-extrabold"
+      };
+      document.querySelectorAll(".cb-type-btn").forEach((b) => {
+        b.className = "cb-type-btn py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-xs font-extrabold";
+      });
+      document.getElementById("cbType-" + type).className = styles[type];
+    };
+
+    window.fillCashbookQuick = (type, title) => {
+      setCashbookType(type);
+      document.getElementById("cbTitleInput").value = title;
+      document.getElementById("cbAmountInput").focus();
+    };
+
+    window.setCashbookDateFilter = (filter) => {
+      cbDateFilter = filter;
+      document.getElementById("cbFilterTodayBtn").className =
+        filter === "today"
+          ? "px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold"
+          : "px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold";
+      document.getElementById("cbFilterAllBtn").className =
+        filter === "all"
+          ? "px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold"
+          : "px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold";
+      renderCashbook();
+    };
+
+    window.addCashbookEntry = () => {
+      const amt = round2(Number(document.getElementById("cbAmountInput").value || 0));
+      const title = document.getElementById("cbTitleInput").value.trim();
+
+      if (amt <= 0 || !title) {
+        alert("Sahi amount (₹) aur kis kaam ke liye hai woh likhein!");
+        return;
+      }
+
+      const now = new Date();
+      const id = "CB-" + String(now.getTime()).slice(-7);
+      const entryObj = {
+        id,
+        type: cbEntryType,
+        amount: amt,
+        title,
+        dateStr: now.toLocaleString("hi-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+        createdAtMs: now.getTime()
+      };
+
+      cashbookList.unshift(entryObj);
+      persistCashbook();
+      setDoc(doc(db, "pos_cashbook", id), entryObj).catch(() => {});
+
+      document.getElementById("cbAmountInput").value = "";
+      document.getElementById("cbTitleInput").value = "";
+      renderCashbook();
+    };
+
+    window.deleteCashbookEntry = (id) => {
+      if (!confirm("Kya aap is Cashbook entry ko delete karna chahte hain?")) return;
+      cashbookList = cashbookList.filter((c) => c.id !== id);
+      persistCashbook();
+      deleteDoc(doc(db, "pos_cashbook", id)).catch(() => {});
+      renderCashbook();
+    };
+
+    window.renderCashbook = () => {
+      const listEl = document.getElementById("cashbookEntriesList");
+      if (!listEl) return;
+
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+
+      // 1. Today's POS Cash Sales & UPI Sales
+      let posCashToday = 0;
+      let posUpiToday = 0;
+      billsList.forEach((b) => {
+        if (Number(b.createdAtMs || 0) >= startOfToday) {
+          if (b.paymentMode === "Cash") posCashToday = round2(posCashToday + Number(b.grandTotal || 0));
+          else if (b.paymentMode === "UPI") posUpiToday = round2(posUpiToday + Number(b.grandTotal || 0));
+        }
+      });
+
+      // 2. Today's Udhaar Jama collections
+      let udhaarJamaCashToday = 0;
+      let udhaarJamaUpiToday = 0;
+      udhaarPaymentsList.forEach((p) => {
+        if (Number(p.createdAtMs || 0) >= startOfToday) {
+          if (p.mode === "Cash") udhaarJamaCashToday = round2(udhaarJamaCashToday + Number(p.amount || 0));
+          else if (p.mode === "UPI") udhaarJamaUpiToday = round2(udhaarJamaUpiToday + Number(p.amount || 0));
+        }
+      });
+
+      // 3. Today's Manual Cashbook Entries
+      let extraCashInToday = 0;
+      let aepsOutToday = 0;
+      let expenseToday = 0;
+      let bankDepositToday = 0;
+
+      cashbookList.forEach((c) => {
+        if (Number(c.createdAtMs || 0) >= startOfToday) {
+          const amt = round2(c.amount || 0);
+          if (c.type === "cash_in") extraCashInToday = round2(extraCashInToday + amt);
+          else if (c.type === "aeps_out") aepsOutToday = round2(aepsOutToday + amt);
+          else if (c.type === "expense") expenseToday = round2(expenseToday + amt);
+          else if (c.type === "bank_deposit") bankDepositToday = round2(bankDepositToday + amt);
+        }
+      });
+
+      const totalCashInflow = round2(posCashToday + udhaarJamaCashToday + extraCashInToday);
+      const totalCashOutflow = round2(aepsOutToday + expenseToday + bankDepositToday);
+      const netGallaCash = round2(totalCashInflow - totalCashOutflow);
+
+      document.getElementById("cbNetGallaCash").textContent = `₹${fmtMoney(netGallaCash)}`;
+      document.getElementById("cbTodayCashSales").textContent = `₹${fmtMoney(round2(posCashToday + udhaarJamaCashToday))}`;
+      document.getElementById("cbTodayCashInExtra").textContent = `+ Opening/Cash In: ₹${fmtMoney(extraCashInToday)}`;
+      document.getElementById("cbTodayAepsOut").textContent = `₹${fmtMoney(aepsOutToday)}`;
+      document.getElementById("cbTodayExpense").textContent = `₹${fmtMoney(round2(expenseToday + bankDepositToday))}`;
+      document.getElementById("cbTodayUpiTotal").textContent = `₹${fmtMoney(round2(posUpiToday + udhaarJamaUpiToday))}`;
+
+      const filtered = cashbookList.filter((c) =>
+        cbDateFilter === "today" ? Number(c.createdAtMs || 0) >= startOfToday : true
+      );
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Abhi koi Cashbook entry nahi hai.</p>`;
+        return;
+      }
+
+      const typeMeta = {
+        expense: { label: "💸 Dukan Kharch", sign: "-", cls: "bg-red-100 text-red-700", amtCls: "text-red-700" },
+        aeps_out: { label: "🏧 AEPS Nikasi", sign: "-", cls: "bg-blue-100 text-blue-700", amtCls: "text-blue-700" },
+        cash_in: { label: "💵 Cash Aaya", sign: "+", cls: "bg-emerald-100 text-emerald-700", amtCls: "text-emerald-700" },
+        bank_deposit: { label: "🏦 Bank/Dist. Jama", sign: "-", cls: "bg-amber-100 text-amber-800", amtCls: "text-amber-800" }
+      };
+
+      listEl.innerHTML = filtered
+        .map((c) => {
+          const m = typeMeta[c.type] || typeMeta.expense;
+          return `
+            <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${m.cls}">${m.label}</span>
+                  <span class="font-extrabold text-slate-800 truncate">${escapeHtml(c.title)}</span>
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(c.dateStr)}</div>
+              </div>
+              <div class="flex items-center gap-2.5 shrink-0">
+                <span class="text-sm font-black ${m.amtCls}">${m.sign}₹${fmtMoney(c.amount)}</span>
+                <button type="button" onclick="deleteCashbookEntry('${c.id}')"
+                  class="px-2 py-1 rounded-lg bg-red-50 text-red-600 font-bold hover:bg-red-100">✕</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    };
+
+    window.exportCashbookCSV = () => {
+      if (cashbookList.length === 0) {
+        alert("Export karne ke liye koi Cashbook entry nahi hai.");
+        return;
+      }
+      const rows = [["Entry ID", "Date", "Type", "Description", "Amount"]];
+      cashbookList.forEach((c) => {
+        rows.push([c.id, `"${c.dateStr}"`, c.type, `"${c.title}"`, fmtMoney(c.amount)]);
+      });
+      const csvContent = "data:text/csv;charset=utf-8," + rows.map((e) => e.join(",")).join("\n");
+      const link = document.createElement("a");
+      link.setAttribute("href", encodeURI(csvContent));
+      link.setAttribute("download", "Anvi_Store_Cashbook.csv");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    };
+
+    // ==================== A4 PRICE & CODE STICKER GENERATOR ====================
+    window.openStickerModal = () => {
+      stickerCategory = "all";
+      renderStickerSheet();
+      document.getElementById("stickerModal").classList.remove("hidden");
+    };
+
+    window.closeStickerModal = () => {
+      document.getElementById("stickerModal").classList.add("hidden");
+    };
+
+    window.setStickerCategory = (cat) => {
+      stickerCategory = cat;
+      renderStickerSheet();
+    };
+
+    window.renderStickerSheet = () => {
+      const copies = Math.max(1, Number(document.getElementById("stickerCopiesSelect").value || 1));
+      const filtered = itemsList.filter((i) => stickerCategory === "all" || i.cat === stickerCategory);
+      const sheet = document.getElementById("printableStickerSheet");
+
+      const stickers = [];
+      filtered.forEach((item) => {
+        for (let k = 0; k < copies; k++) {
+          stickers.push(item);
+        }
+      });
+
+      document.getElementById("stickerTotalBadge").textContent = `${stickers.length} Stickers Ready`;
+
+      if (stickers.length === 0) {
+        sheet.innerHTML = `<p class="col-span-full text-center text-xs text-slate-400 py-8">Koi item nahi mila.</p>`;
+        return;
+      }
+
+      sheet.innerHTML = stickers
+        .map(
+          (i) => `
+          <div class="sticker-card border-2 border-dashed border-slate-400 rounded-xl p-2.5 bg-white flex flex-col justify-between text-center">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-1">
+              <span class="text-[9px] font-black uppercase text-slate-600 truncate">ANVI GENERAL STORE</span>
+              <span class="text-[10px] font-mono font-black bg-slate-900 text-white px-1.5 py-0.5 rounded">#${escapeHtml(i.code || "-")}</span>
+            </div>
+            <div class="py-1.5">
+              <div class="text-xs font-extrabold text-slate-900 line-clamp-1">${escapeHtml(i.name)}</div>
+              <div class="text-xl font-black text-slate-950 mt-0.5">
+                ₹${fmtMoney(i.price)} <span class="text-[11px] font-bold text-slate-600">/ ${escapeHtml(i.unit || "pc")}</span>
+              </div>
+            </div>
+            <div class="pt-1 border-t border-slate-100 flex flex-col items-center">
+              <div class="h-3.5 w-32 bg-[repeating-linear-gradient(90deg,#0f172a_0px,#0f172a_2px,transparent_2px,transparent_4px,#0f172a_4px,#0f172a_5px,transparent_5px,transparent_8px)]"></div>
+              <span class="text-[8px] font-mono text-slate-500 mt-0.5">CODE: ${escapeHtml(i.code || "000")}</span>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    };
+
+    window.printStickerSheet = () => {
+      document.body.classList.add("printing-stickers");
+      window.print();
+      setTimeout(() => document.body.classList.remove("printing-stickers"), 500);
+    };
+
+    window.addEventListener("afterprint", () => {
+      document.body.classList.remove("printing-stickers");
+    });
+
     // ==================== RECEIPT & DIRECT WHATSAPP ====================
     window.showReceipt = (bill) => {
       activeBillForReceipt = bill;
@@ -1966,8 +2714,14 @@
         phoneRow.classList.add("hidden");
       }
 
+      const dueLeft = getBillDueAmount(bill);
       document.getElementById("recDate").textContent = bill.dateStr;
-      document.getElementById("recPayMode").textContent = bill.paymentMode + (bill.isPaid ? "" : " (DUE)");
+      document.getElementById("recPayMode").textContent =
+        bill.paymentMode === "Udhaar"
+          ? dueLeft > 0
+            ? `Udhaar (Due ₹${fmtMoney(dueLeft)})`
+            : "Udhaar (PAID)"
+          : bill.paymentMode;
       document.getElementById("recItemCount").textContent = `${bill.items.length} Items`;
 
       document.getElementById("recItemsBody").innerHTML = bill.items
@@ -2244,7 +2998,7 @@
           if (b.paymentMode === "Cash") todayCash = round2(todayCash + amt);
           else if (b.paymentMode === "UPI") todayUpi = round2(todayUpi + amt);
         }
-        if (b.paymentMode === "Udhaar" && !b.isPaid) totalUdhaar = round2(totalUdhaar + amt);
+        totalUdhaar = round2(totalUdhaar + getBillDueAmount(b));
       });
 
       document.getElementById("statTodayTotal").textContent = `₹${fmtMoney(todayTotal)}`;
@@ -2260,28 +3014,35 @@
 
       listEl.innerHTML = billsList
         .slice(0, 50)
-        .map(
-          (b, idx) => `
-          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-            <div>
-              <div class="font-extrabold text-slate-800">${escapeHtml(b.billNo)} • ${escapeHtml(b.customerName)} ${b.customerPhone ? `(${escapeHtml(b.customerPhone)})` : ""}</div>
-              <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(b.dateStr)} • ${b.items.length} items • <b>${escapeHtml(b.paymentMode)}</b></div>
+        .map((b, idx) => {
+          const dueLeft = getBillDueAmount(b);
+          const phone10 = clean10Phone(b.customerPhone);
+          return `
+            <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+              <div>
+                <div class="font-extrabold text-slate-800">${escapeHtml(b.billNo)} • ${escapeHtml(b.customerName)} ${phone10 ? `(${escapeHtml(phone10)})` : ""}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">
+                  ${escapeHtml(b.dateStr)} • ${b.items.length} items • <b>${escapeHtml(b.paymentMode)}</b>
+                  ${dueLeft > 0 ? `<span class="text-red-600 font-bold">(Baaki: ₹${fmtMoney(dueLeft)})</span>` : ""}
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm font-black text-indigo-700 mr-1">₹${fmtMoney(b.grandTotal)}</span>
+                ${
+                  dueLeft > 0
+                    ? phone10.length === 10
+                      ? `<button type="button" onclick="openUdhaarJamaModal('${phone10}')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-white font-bold">💰 Jama</button>`
+                      : `<button type="button" onclick="markUdhaarPaid(${idx})" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-white font-bold">✓ Paid</button>`
+                    : ""
+                }
+                <button type="button" onclick="sendHistoryBillWhatsApp(${idx})"
+                  class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white font-bold" title="WhatsApp Par Bhejein">💬 WA</button>
+                <button type="button" onclick="reopenReceipt(${idx})"
+                  class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white font-bold">🖨️ Bill</button>
+              </div>
             </div>
-            <div class="flex items-center gap-1.5">
-              <span class="text-sm font-black text-indigo-700 mr-1">₹${fmtMoney(b.grandTotal)}</span>
-              ${
-                b.paymentMode === "Udhaar" && !b.isPaid
-                  ? `<button type="button" onclick="markUdhaarPaid(${idx})" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-white font-bold">✓ Paid</button>`
-                  : ""
-              }
-              <button type="button" onclick="sendHistoryBillWhatsApp(${idx})"
-                class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white font-bold" title="WhatsApp Par Bhejein">💬 WA</button>
-              <button type="button" onclick="reopenReceipt(${idx})"
-                class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white font-bold">🖨️ Bill</button>
-            </div>
-          </div>
-        `
-        )
+          `;
+        })
         .join("");
     };
 
@@ -2297,7 +3058,7 @@
       const b = billsList[idx];
       if (!b) return;
       b.isPaid = true;
-      b.paymentMode = "Cash";
+      b.paidAmount = round2(b.grandTotal || 0);
       persistBills();
       setDoc(doc(db, "pos_bills", b.billNo), b).catch(() => {});
       renderSalesDashboard();
@@ -2309,16 +3070,18 @@
         alert("Export karne ke liye koi bill nahi hai.");
         return;
       }
-      const rows = [["Bill No", "Date", "Customer", "Phone", "Mode", "Status", "Total"]];
+      const rows = [["Bill No", "Date", "Customer", "Phone", "Mode", "Status", "Total", "Due Left"]];
       billsList.forEach((b) => {
+        const dueLeft = getBillDueAmount(b);
         rows.push([
           b.billNo,
           `"${b.dateStr}"`,
           `"${b.customerName}"`,
           b.customerPhone || "",
           b.paymentMode,
-          b.isPaid ? "Paid" : "Due",
-          fmtMoney(b.grandTotal)
+          dueLeft <= 0 ? "Paid" : "Due",
+          fmtMoney(b.grandTotal),
+          fmtMoney(dueLeft)
         ]);
       });
       const csvContent = "data:text/csv;charset=utf-8," + rows.map((e) => e.join(",")).join("\n");
