@@ -123,7 +123,7 @@
               <input id="posSearchInput" type="text"
                 oninput="renderPosCatalog()"
                 onkeydown="handleSearchEnter(event)"
-                placeholder="🔍 Item Code (101) ya Naam likhkar Enter dabayein..."
+                placeholder="🔍 Item Code (106) ya Naam likhkar Enter dabayein..."
                 class="w-full pl-3.5 pr-16 py-2.5 rounded-xl bg-slate-50 border-2 border-indigo-400 text-sm font-semibold focus:outline-none focus:bg-white" />
               <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-bold bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded">
                 ENTER ↵
@@ -149,7 +149,7 @@
           <div class="pt-2 border-t border-slate-100 flex flex-wrap sm:flex-nowrap items-center gap-2">
             <input id="customItemName" type="text" placeholder="+ Khulla / Alag saaman naam"
               class="flex-1 min-w-[130px] px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs font-medium" />
-            <input id="customItemPrice" type="number" min="1" placeholder="Rate ₹"
+            <input id="customItemPrice" type="number" step="any" min="0.5" placeholder="Rate ₹"
               onkeydown="if(event.key==='Enter') addCustomItemToCart()"
               class="w-24 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs font-bold" />
             <button type="button" onclick="addCustomItemToCart()"
@@ -172,7 +172,7 @@
               <div class="flex items-center gap-2">
                 <span class="text-sm font-black text-slate-900">🧾 CURRENT BILL</span>
                 <span id="billCountsBadge" class="bg-indigo-100 text-indigo-800 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">
-                  0 Items • 0 Qty
+                  0 Items
                 </span>
               </div>
 
@@ -207,7 +207,7 @@
                   <thead class="bg-slate-100 text-slate-600 sticky top-0 border-b border-slate-200">
                     <tr>
                       <th class="py-2 px-2.5">Item</th>
-                      <th class="py-2 px-1 text-center">Qty</th>
+                      <th class="py-2 px-1 text-center">Qty / Wazan</th>
                       <th class="py-2 px-2 text-right">Rate</th>
                       <th class="py-2 px-2 text-right">Total</th>
                       <th class="py-2 px-1.5 text-center"></th>
@@ -234,7 +234,7 @@
               </div>
               <div class="flex items-center justify-between pl-1">
                 <label for="discountInput" class="text-slate-600 font-semibold">Discount (₹):</label>
-                <input id="discountInput" type="number" min="0" value="0" oninput="updateCartTotals()"
+                <input id="discountInput" type="number" step="any" min="0" value="0" oninput="updateCartTotals()"
                   class="w-16 px-2 py-0.5 rounded bg-white border border-slate-300 text-right font-extrabold text-emerald-700" />
               </div>
             </div>
@@ -260,7 +260,7 @@
               <div id="cashReturnBox" class="flex items-center justify-between gap-2 bg-amber-50 border border-amber-200 px-2.5 py-1.5 rounded-xl text-xs">
                 <div class="flex items-center gap-1">
                   <span class="text-slate-700 font-semibold">Diye ₹:</span>
-                  <input id="cashGivenInput" type="number" min="0" placeholder="0" oninput="updateCartTotals()"
+                  <input id="cashGivenInput" type="number" step="any" min="0" placeholder="0" oninput="updateCartTotals()"
                     class="w-16 px-1.5 py-0.5 rounded bg-white border border-amber-300 text-right font-extrabold text-slate-900" />
                 </div>
                 <div class="text-right">
@@ -337,9 +337,9 @@
 
           <input type="hidden" id="editItemId" value="" />
           <div class="grid grid-cols-1 sm:grid-cols-6 gap-2.5">
-            <input id="itemCodeInput" type="text" placeholder="Code (101)"
+            <input id="itemCodeInput" type="text" placeholder="Code (106)"
               class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono font-bold" />
-            <input id="itemNameInput" type="text" placeholder="Saaman ka naam"
+            <input id="itemNameInput" type="text" placeholder="Saaman ka naam (jaise: Chini / Sugar)"
               class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
             <select id="itemCatInput" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white font-semibold">
               <option value="general">🛒 Rashan & Kirana</option>
@@ -348,18 +348,25 @@
               <option value="csc">🖥️ CSC & Print</option>
             </select>
             <div class="flex gap-2">
-              <input id="itemPriceInput" type="number" min="1" placeholder="Rate ₹"
+              <input id="itemPriceInput" type="number" step="any" min="0.5" placeholder="Rate ₹"
                 class="w-1/2 px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-              <input id="itemUnitInput" type="text" placeholder="Unit"
-                class="w-1/2 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <select id="itemUnitInput" class="w-1/2 px-2 py-2 rounded-xl border border-slate-300 text-xs bg-white font-bold">
+                <option value="kg">kg (Wazan)</option>
+                <option value="L">L (Litre)</option>
+                <option value="pcs">pcs</option>
+                <option value="pkt">pkt</option>
+                <option value="btl">btl</option>
+                <option value="set">set</option>
+                <option value="page">page</option>
+              </select>
             </div>
-            <input id="itemStockQtyInput" type="number" min="0" placeholder="Stock Qty (jaise: 25)"
+            <input id="itemStockQtyInput" type="number" step="any" min="0" placeholder="Stock Qty (40)"
               class="px-3 py-2 rounded-xl border-2 border-emerald-400 bg-emerald-50/40 text-xs font-extrabold text-emerald-900" />
           </div>
 
           <div class="flex items-center justify-between pt-1">
             <span class="text-[11px] text-slate-500">
-              * Bikri hone par is Stock Qty se apne aap minus hota jayega
+              * Unit <b>kg</b> ya <b>L</b> rakhne par billing mein 100g, 250g, 500g ka option apne aap khulega
             </span>
             <button type="button" onclick="saveAdminItem()"
               class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow">
@@ -441,6 +448,71 @@
     </section>
   </div>
 
+  <!-- ==================== MODAL: WEIGHT / LOOSE ITEM CALCULATOR ==================== -->
+  <div id="weightModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border-2 border-indigo-500 overflow-hidden">
+      <div class="bg-indigo-700 text-white px-5 py-3.5 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">
+            ⚖️ Wazan / Loose Calculator
+          </span>
+          <h3 id="wmItemName" class="text-base font-black mt-1">Chini / Sugar (1 kg)</h3>
+          <p id="wmRateInfo" class="text-xs text-indigo-100">Rate: ₹70 / kg • Stock: 40 kg</p>
+        </div>
+        <button type="button" onclick="closeWeightModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-bold text-sm">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-4 space-y-4">
+        <!-- Quick Preset Buttons (100g, 250g, 500g, 750g, 1kg, 2kg, 5kg) -->
+        <div>
+          <div class="text-[11px] font-bold text-slate-500 mb-2">Ek Tap Mein Wazan Chunein:</div>
+          <div id="wmQuickButtonsGrid" class="grid grid-cols-4 gap-2"></div>
+        </div>
+
+        <!-- Custom Gram & Rupees Inputs -->
+        <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+          <div>
+            <label id="wmGramsLabel" for="wmGramsInput" class="block text-[11px] font-extrabold text-slate-700 mb-1">
+              Wazan (Gram mein):
+            </label>
+            <input id="wmGramsInput" type="number" inputmode="numeric" min="1" placeholder="250"
+              oninput="onWeightGramsInput()"
+              onkeydown="if(event.key==='Enter') confirmWeightAdd()"
+              class="w-full px-3 py-2 rounded-xl bg-white border-2 border-indigo-400 text-sm font-black text-slate-900 focus:outline-none" />
+          </div>
+          <div>
+            <label for="wmRupeesInput" class="block text-[11px] font-extrabold text-emerald-800 mb-1">
+              Ya Rupaye (₹) se:
+            </label>
+            <input id="wmRupeesInput" type="number" step="any" inputmode="decimal" min="1" placeholder="17.50"
+              oninput="onWeightRupeesInput()"
+              onkeydown="if(event.key==='Enter') confirmWeightAdd()"
+              class="w-full px-3 py-2 rounded-xl bg-white border-2 border-emerald-400 text-sm font-black text-emerald-900 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Live Calculation Summary -->
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 flex items-center justify-between">
+          <div>
+            <div class="text-[11px] text-amber-800 font-bold">Chuna Gaya Wazan:</div>
+            <div id="wmSummaryWeight" class="text-base font-black text-slate-900">250 g (0.25 kg)</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[11px] text-amber-800 font-bold">Bill Amount:</div>
+            <div id="wmSummaryPrice" class="text-2xl font-black text-emerald-700">₹17.50</div>
+          </div>
+        </div>
+
+        <button type="button" id="wmConfirmBtn" onclick="confirmWeightAdd()"
+          class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-lg transition">
+          ✅ Bill Mein Jodein
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL: HELD BILLS LIST ==================== -->
   <div id="heldModal" class="hidden fixed inset-0 bg-slate-900/70 z-50 flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-4 space-y-3">
@@ -489,8 +561,8 @@
 
         <div class="border-t-2 border-dashed border-slate-400 pt-2 space-y-1 text-[11px]">
           <div class="flex justify-between">
-            <span>Items / Qty:</span>
-            <span id="recItemCount">0 / 0</span>
+            <span>Total Items:</span>
+            <span id="recItemCount">0</span>
           </div>
           <div class="flex justify-between">
             <span>Sub Total:</span>
@@ -562,9 +634,9 @@
       { id: "itm_101", code: "101", name: "Aashirvaad Atta (5 kg)", cat: "general", price: 235, unit: "pkt", stockQty: 20 },
       { id: "itm_102", code: "102", name: "Chawal / Rice (1 kg)", cat: "general", price: 45, unit: "kg", stockQty: 50 },
       { id: "itm_103", code: "103", name: "Arhar Dal (1 kg)", cat: "general", price: 140, unit: "kg", stockQty: 25 },
-      { id: "itm_104", code: "104", name: "Sarso Tel / Mustard Oil (1 L)", cat: "general", price: 145, unit: "btl", stockQty: 30 },
-      { id: "itm_105", code: "105", name: "Refined Oil (1 L)", cat: "general", price: 125, unit: "pkt", stockQty: 30 },
-      { id: "itm_106", code: "106", name: "Chini / Sugar (1 kg)", cat: "general", price: 46, unit: "kg", stockQty: 40 },
+      { id: "itm_104", code: "104", name: "Sarso Tel / Mustard Oil (1 L)", cat: "general", price: 145, unit: "L", stockQty: 30 },
+      { id: "itm_105", code: "105", name: "Refined Oil (1 L)", cat: "general", price: 125, unit: "L", stockQty: 30 },
+      { id: "itm_106", code: "106", name: "Chini / Sugar (1 kg)", cat: "general", price: 70, unit: "kg", stockQty: 40 },
       { id: "itm_107", code: "107", name: "Chai Patti (250 g)", cat: "general", price: 95, unit: "pkt", stockQty: 25 },
       { id: "itm_108", code: "108", name: "Tata Namak (1 kg)", cat: "general", price: 28, unit: "pkt", stockQty: 35 },
       { id: "itm_201", code: "201", name: "Biscuit Family Pack", cat: "drinks", price: 30, unit: "pkt", stockQty: 40 },
@@ -586,9 +658,43 @@
       { id: "itm_405", code: "405", name: "PAN Card Apply / Correction", cat: "csc", price: 150, unit: "form", stockQty: 99 }
     ];
 
+    function round2(n) {
+      return Math.round((Number(n || 0) + Number.EPSILON) * 100) / 100;
+    }
+
+    function round3(n) {
+      return Math.round((Number(n || 0) + Number.EPSILON) * 1000) / 1000;
+    }
+
+    function fmtMoney(n) {
+      const val = round2(n);
+      return Number.isInteger(val) ? String(val) : val.toFixed(2);
+    }
+
+    function isWeightUnit(unit) {
+      const u = String(unit || "").trim().toLowerCase();
+      return u === "kg" || u === "l" || u === "ltr" || u === "litre";
+    }
+
+    function formatQtyLabel(qty, unit) {
+      const q = round3(qty);
+      if (isWeightUnit(unit)) {
+        const u = String(unit).trim().toLowerCase();
+        const small = u === "kg" ? "g" : "ml";
+        const big = u === "kg" ? "kg" : "L";
+        if (q < 1) return `${Math.round(q * 1000)} ${small}`;
+        return `${q} ${big}`;
+      }
+      return `${q} ${unit || "pcs"}`;
+    }
+
+    function getCartLineTotal(c) {
+      return c.exactTotal != null ? round2(c.exactTotal) : round2(Number(c.price) * Number(c.qty));
+    }
+
     function normalizeItem(itm) {
       const hasNumStock = typeof itm.stockQty === "number" && !Number.isNaN(itm.stockQty);
-      const stockQty = hasNumStock ? itm.stockQty : itm.inStock === false ? 0 : 25;
+      const stockQty = hasNumStock ? round3(itm.stockQty) : itm.inStock === false ? 0 : 25;
       return {
         ...itm,
         price: Number(itm.price || 0),
@@ -610,6 +716,11 @@
     let cart = [];
     let paymentMode = "Cash";
     let activeBillForReceipt = null;
+
+    // Weight Modal State
+    let wmItem = null;
+    let wmSelectedQty = 0.25;
+    let wmExactTotal = null;
 
     function persistItems() {
       localStorage.setItem("anvi_pos_items_v3", JSON.stringify(itemsList));
@@ -710,7 +821,7 @@
       if (tab === "sales") renderSalesDashboard();
     };
 
-    // ==================== POS CATALOG & STOCK CHECK ====================
+    // ==================== POS CATALOG & WEIGHT MODAL ====================
     window.setPosCategory = (cat) => {
       posCategory = cat;
       document.querySelectorAll(".pcat-btn").forEach((b) => {
@@ -742,9 +853,19 @@
       );
       const target = exactCode || getFilteredPosItems().find((i) => i.stockQty > 0);
       if (target) {
-        addToCart(target.id);
+        handlePosItemClick(target.id);
         document.getElementById("posSearchInput").value = "";
         renderPosCatalog();
+      }
+    };
+
+    window.handlePosItemClick = (id) => {
+      const item = itemsList.find((i) => i.id === id);
+      if (!item || item.stockQty <= 0) return;
+      if (isWeightUnit(item.unit)) {
+        openWeightModal(id);
+      } else {
+        addToCart(id, 1, null);
       }
     };
 
@@ -760,9 +881,10 @@
       grid.innerHTML = filtered
         .map((item) => {
           const inCart = cart.find((c) => c.id === item.id);
-          const stock = Number(item.stockQty || 0);
+          const stock = round3(item.stockQty || 0);
           const outOfStock = stock <= 0;
           const isLow = stock > 0 && stock <= 5;
+          const isW = isWeightUnit(item.unit);
           const stockBadgeClass = outOfStock
             ? "bg-red-100 text-red-700"
             : isLow
@@ -770,7 +892,7 @@
             : "bg-emerald-50 text-emerald-700";
 
           return `
-            <button type="button" onclick="addToCart('${item.id}')" ${outOfStock ? "disabled" : ""}
+            <button type="button" onclick="handlePosItemClick('${item.id}')" ${outOfStock ? "disabled" : ""}
               class="text-left p-2.5 rounded-xl border transition flex flex-col justify-between ${
                 outOfStock
                   ? "bg-slate-100 border-slate-200 opacity-60 cursor-not-allowed"
@@ -784,17 +906,17 @@
                     #${escapeHtml(item.code || "-")}
                   </span>
                   <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded ${stockBadgeClass}">
-                    ${outOfStock ? "0 Stock" : `Bacha: ${stock}`}
+                    ${outOfStock ? "0 Stock" : `${stock} ${escapeHtml(item.unit || "pcs")}`}
                   </span>
                 </div>
                 <div class="text-xs font-bold text-slate-800 mt-1.5 line-clamp-2 leading-snug">${escapeHtml(item.name)}</div>
               </div>
               <div class="mt-2 pt-1.5 border-t border-slate-100 flex items-center justify-between">
-                <span class="text-sm font-black text-emerald-700">₹${item.price}</span>
+                <span class="text-sm font-black text-emerald-700">₹${fmtMoney(item.price)}<span class="text-[10px] font-normal text-slate-500">/${escapeHtml(item.unit || "pc")}</span></span>
                 ${
                   inCart
-                    ? `<span class="text-xs font-black text-indigo-700 bg-indigo-100 px-1.5 py-0.5 rounded">Bill: ×${inCart.qty}</span>`
-                    : `<span class="text-[11px] font-extrabold text-indigo-600">${outOfStock ? "Out" : "+ Add"}</span>`
+                    ? `<span class="text-[11px] font-black text-indigo-700 bg-indigo-100 px-1.5 py-0.5 rounded">${escapeHtml(formatQtyLabel(inCart.qty, inCart.unit))}</span>`
+                    : `<span class="text-[11px] font-extrabold text-indigo-600">${outOfStock ? "Out" : isW ? "⚖️ Wazan" : "+ Add"}</span>`
                 }
               </div>
             </button>
@@ -803,17 +925,146 @@
         .join("");
     };
 
-    window.addToCart = (id) => {
+    // ==================== WEIGHT / LOOSE MODAL LOGIC ====================
+    window.openWeightModal = (id) => {
+      const item = itemsList.find((i) => i.id === id);
+      if (!item) return;
+      wmItem = item;
+      const u = String(item.unit || "kg").trim().toLowerCase();
+      const isKg = u === "kg";
+      const bigLabel = isKg ? "kg" : "L";
+      const smallLabel = isKg ? "g" : "ml";
+
+      document.getElementById("wmItemName").textContent = item.name;
+      document.getElementById("wmRateInfo").textContent = `Rate: ₹${fmtMoney(item.price)} / ${bigLabel} • Bacha Stock: ${item.stockQty} ${bigLabel}`;
+      document.getElementById("wmGramsLabel").textContent = isKg ? "Wazan (Gram mein):" : "Matra (ml mein):";
+
+      const presets = [
+        { label: `100 ${smallLabel}`, qty: 0.1 },
+        { label: `250 ${smallLabel}`, qty: 0.25 },
+        { label: `500 ${smallLabel}`, qty: 0.5 },
+        { label: `750 ${smallLabel}`, qty: 0.75 },
+        { label: `1 ${bigLabel}`, qty: 1 },
+        { label: `1.5 ${bigLabel}`, qty: 1.5 },
+        { label: `2 ${bigLabel}`, qty: 2 },
+        { label: `5 ${bigLabel}`, qty: 5 }
+      ];
+
+      document.getElementById("wmQuickButtonsGrid").innerHTML = presets
+        .map((p) => {
+          const disabled = p.qty > item.stockQty;
+          const pCost = fmtMoney(p.qty * item.price);
+          return `
+            <button type="button" onclick="selectQuickWeight(${p.qty})" ${disabled ? "disabled" : ""}
+              class="p-2 rounded-xl border text-center transition ${
+                disabled
+                  ? "bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed"
+                  : "bg-indigo-50/60 hover:bg-indigo-600 hover:text-white border-indigo-200 text-slate-800 group"
+              }">
+              <div class="text-xs font-black">${p.label}</div>
+              <div class="text-[11px] font-bold text-emerald-700 group-hover:text-amber-300">₹${pCost}</div>
+            </button>
+          `;
+        })
+        .join("");
+
+      // Default select 250g (or max available if < 0.25)
+      const defaultQty = item.stockQty >= 0.25 ? 0.25 : item.stockQty;
+      selectQuickWeight(defaultQty);
+      document.getElementById("weightModal").classList.remove("hidden");
+    };
+
+    window.closeWeightModal = () => {
+      document.getElementById("weightModal").classList.add("hidden");
+      wmItem = null;
+    };
+
+    function updateWeightSummaryUI() {
+      if (!wmItem) return;
+      const u = String(wmItem.unit || "kg").trim().toLowerCase();
+      const bigLabel = u === "kg" ? "kg" : "L";
+      const total = wmExactTotal != null ? wmExactTotal : round2(wmSelectedQty * wmItem.price);
+      const niceLabel = formatQtyLabel(wmSelectedQty, wmItem.unit);
+
+      document.getElementById("wmSummaryWeight").textContent = `${niceLabel} (${round3(wmSelectedQty)} ${bigLabel})`;
+      document.getElementById("wmSummaryPrice").textContent = `₹${fmtMoney(total)}`;
+      document.getElementById("wmConfirmBtn").disabled = wmSelectedQty <= 0 || wmSelectedQty > wmItem.stockQty;
+    }
+
+    window.selectQuickWeight = (qty) => {
+      if (!wmItem) return;
+      wmSelectedQty = round3(qty);
+      wmExactTotal = null;
+      document.getElementById("wmGramsInput").value = Math.round(wmSelectedQty * 1000);
+      document.getElementById("wmRupeesInput").value = fmtMoney(wmSelectedQty * wmItem.price);
+      updateWeightSummaryUI();
+    };
+
+    window.onWeightGramsInput = () => {
+      if (!wmItem) return;
+      const grams = Number(document.getElementById("wmGramsInput").value || 0);
+      wmSelectedQty = round3(grams / 1000);
+      wmExactTotal = null;
+      document.getElementById("wmRupeesInput").value = wmSelectedQty > 0 ? fmtMoney(wmSelectedQty * wmItem.price) : "";
+      updateWeightSummaryUI();
+    };
+
+    window.onWeightRupeesInput = () => {
+      if (!wmItem) return;
+      const rupees = Number(document.getElementById("wmRupeesInput").value || 0);
+      if (rupees > 0 && wmItem.price > 0) {
+        wmSelectedQty = round3(rupees / wmItem.price);
+        wmExactTotal = round2(rupees);
+        document.getElementById("wmGramsInput").value = Math.round(wmSelectedQty * 1000);
+      } else {
+        wmSelectedQty = 0;
+        wmExactTotal = null;
+        document.getElementById("wmGramsInput").value = "";
+      }
+      updateWeightSummaryUI();
+    };
+
+    window.confirmWeightAdd = () => {
+      if (!wmItem || wmSelectedQty <= 0) return;
+      if (wmSelectedQty > wmItem.stockQty) {
+        alert(`"${wmItem.name}" ka sirf ${wmItem.stockQty} ${wmItem.unit} stock bacha hai!`);
+        return;
+      }
+      addToCart(wmItem.id, wmSelectedQty, wmExactTotal);
+      closeWeightModal();
+    };
+
+    // ==================== CART MANAGEMENT ====================
+    window.addToCart = (id, addQty = 1, exactTotal = null) => {
       const item = itemsList.find((i) => i.id === id);
       if (!item || item.stockQty <= 0) return;
       const existing = cart.find((c) => c.id === id);
-      const nextQty = (existing ? existing.qty : 0) + 1;
+      const nextQty = round3((existing ? existing.qty : 0) + Number(addQty));
+
       if (nextQty > item.stockQty) {
         alert(`"${item.name}" ka sirf ${item.stockQty} ${item.unit || "pcs"} stock bacha hai!`);
         return;
       }
-      if (existing) existing.qty = nextQty;
-      else cart.push({ id: item.id, code: item.code || "", name: item.name, price: Number(item.price), qty: 1 });
+
+      if (existing) {
+        const prevTotal = getCartLineTotal(existing);
+        existing.qty = nextQty;
+        if (exactTotal != null) {
+          existing.exactTotal = round2(prevTotal + exactTotal);
+        } else {
+          existing.exactTotal = null;
+        }
+      } else {
+        cart.push({
+          id: item.id,
+          code: item.code || "",
+          name: item.name,
+          unit: item.unit || "pcs",
+          price: Number(item.price),
+          qty: round3(addQty),
+          exactTotal: exactTotal != null ? round2(exactTotal) : null
+        });
+      }
       renderCart();
       renderPosCatalog();
     };
@@ -822,29 +1073,33 @@
       const nameEl = document.getElementById("customItemName");
       const priceEl = document.getElementById("customItemPrice");
       const name = nameEl.value.trim();
-      const price = Number(priceEl.value);
+      const price = round2(Number(priceEl.value));
       if (!name || price <= 0) {
         alert("Saaman ka naam aur sahi rate dalein.");
         return;
       }
-      cart.push({ id: "custom_" + Date.now(), code: "LOOSE", name, price, qty: 1 });
+      cart.push({ id: "custom_" + Date.now(), code: "LOOSE", name, unit: "pcs", price, qty: 1, exactTotal: null });
       nameEl.value = "";
       priceEl.value = "";
       renderCart();
     };
 
-    window.changeCartQty = (idx, delta) => {
+    window.changeCartQty = (idx, direction) => {
       const c = cart[idx];
       if (!c) return;
-      const nextQty = c.qty + delta;
-      if (delta > 0 && !String(c.id).startsWith("custom_")) {
+      const step = isWeightUnit(c.unit) ? 0.25 : 1;
+      const nextQty = round3(c.qty + direction * step);
+
+      if (direction > 0 && !String(c.id).startsWith("custom_")) {
         const master = itemsList.find((i) => i.id === c.id);
         if (master && nextQty > master.stockQty) {
-          alert(`"${master.name}" ka sirf ${master.stockQty} stock bacha hai!`);
+          alert(`"${master.name}" ka sirf ${master.stockQty} ${master.unit} stock bacha hai!`);
           return;
         }
       }
+
       c.qty = nextQty;
+      c.exactTotal = null;
       if (c.qty <= 0) cart.splice(idx, 1);
       renderCart();
       renderPosCatalog();
@@ -888,25 +1143,29 @@
           </tr>`;
       } else {
         tbody.innerHTML = cart
-          .map(
-            (c, idx) => `
-            <tr class="hover:bg-slate-50">
-              <td class="py-2 px-2.5 font-bold text-slate-800">${escapeHtml(c.name)}</td>
-              <td class="py-2 px-1 text-center whitespace-nowrap">
-                <div class="inline-flex items-center gap-1 bg-slate-100 rounded-lg p-0.5 border border-slate-200">
-                  <button type="button" onclick="changeCartQty(${idx}, -1)" class="w-6 h-6 rounded bg-white font-black text-xs">-</button>
-                  <span class="w-5 text-center font-extrabold text-xs">${c.qty}</span>
-                  <button type="button" onclick="changeCartQty(${idx}, 1)" class="w-6 h-6 rounded bg-white font-black text-xs">+</button>
-                </div>
-              </td>
-              <td class="py-2 px-2 text-right text-slate-600">₹${c.price}</td>
-              <td class="py-2 px-2 text-right font-black text-slate-900">₹${c.price * c.qty}</td>
-              <td class="py-2 px-1.5 text-center">
-                <button type="button" onclick="removeCartRow(${idx})" class="text-red-500 hover:text-red-700 font-bold">✕</button>
-              </td>
-            </tr>
-          `
-          )
+          .map((c, idx) => {
+            const lineAmt = getCartLineTotal(c);
+            const qtyText = formatQtyLabel(c.qty, c.unit);
+            return `
+              <tr class="hover:bg-slate-50">
+                <td class="py-2 px-2.5 font-bold text-slate-800">
+                  <div>${escapeHtml(c.name)}</div>
+                </td>
+                <td class="py-2 px-1 text-center whitespace-nowrap">
+                  <div class="inline-flex items-center gap-1 bg-slate-100 rounded-lg p-0.5 border border-slate-200">
+                    <button type="button" onclick="changeCartQty(${idx}, -1)" class="w-6 h-6 rounded bg-white font-black text-xs">-</button>
+                    <span class="px-1.5 text-center font-extrabold text-[11px]">${escapeHtml(qtyText)}</span>
+                    <button type="button" onclick="changeCartQty(${idx}, 1)" class="w-6 h-6 rounded bg-white font-black text-xs">+</button>
+                  </div>
+                </td>
+                <td class="py-2 px-2 text-right text-slate-600">₹${fmtMoney(c.price)}</td>
+                <td class="py-2 px-2 text-right font-black text-slate-900">₹${fmtMoney(lineAmt)}</td>
+                <td class="py-2 px-1.5 text-center">
+                  <button type="button" onclick="removeCartRow(${idx})" class="text-red-500 hover:text-red-700 font-bold">✕</button>
+                </td>
+              </tr>
+            `;
+          })
           .join("");
       }
       updateCartTotals();
@@ -914,18 +1173,17 @@
 
     window.updateCartTotals = () => {
       const totalItems = cart.length;
-      const totalQty = cart.reduce((sum, c) => sum + c.qty, 0);
-      const subTotal = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
-      const discount = Math.max(0, Number(document.getElementById("discountInput").value || 0));
-      const grandTotal = Math.max(0, subTotal - discount);
+      const subTotal = round2(cart.reduce((sum, c) => sum + getCartLineTotal(c), 0));
+      const discount = Math.max(0, round2(Number(document.getElementById("discountInput").value || 0)));
+      const grandTotal = Math.max(0, round2(subTotal - discount));
 
-      const cashGiven = Number(document.getElementById("cashGivenInput").value || 0);
-      const changeReturn = cashGiven > grandTotal ? cashGiven - grandTotal : 0;
+      const cashGiven = round2(Number(document.getElementById("cashGivenInput").value || 0));
+      const changeReturn = cashGiven > grandTotal ? round2(cashGiven - grandTotal) : 0;
 
-      document.getElementById("billCountsBadge").textContent = `${totalItems} Items • ${totalQty} Qty`;
-      document.getElementById("subTotalDisplay").textContent = `₹${subTotal}`;
-      document.getElementById("grandTotalDisplay").textContent = `₹${grandTotal}`;
-      document.getElementById("changeReturnDisplay").textContent = `₹${changeReturn}`;
+      document.getElementById("billCountsBadge").textContent = `${totalItems} Items`;
+      document.getElementById("subTotalDisplay").textContent = `₹${fmtMoney(subTotal)}`;
+      document.getElementById("grandTotalDisplay").textContent = `₹${fmtMoney(grandTotal)}`;
+      document.getElementById("changeReturnDisplay").textContent = `₹${fmtMoney(changeReturn)}`;
       document.getElementById("generateBillBtn").disabled = cart.length === 0;
     };
 
@@ -994,23 +1252,22 @@
       renderPosCatalog();
     };
 
-    // ==================== FINALIZE BILL & AUTO DEDUCT STOCK ====================
+    // ==================== FINALIZE BILL & AUTO DEDUCT DECIMAL STOCK ====================
     window.finalizeBill = () => {
       if (cart.length === 0) return;
-      const totalQty = cart.reduce((sum, c) => sum + c.qty, 0);
-      const subTotal = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
-      const discount = Math.max(0, Number(document.getElementById("discountInput").value || 0));
-      const grandTotal = Math.max(0, subTotal - discount);
-      const cashGiven = Number(document.getElementById("cashGivenInput").value || 0);
-      const changeReturn = paymentMode === "Cash" && cashGiven > grandTotal ? cashGiven - grandTotal : 0;
+      const subTotal = round2(cart.reduce((sum, c) => sum + getCartLineTotal(c), 0));
+      const discount = Math.max(0, round2(Number(document.getElementById("discountInput").value || 0)));
+      const grandTotal = Math.max(0, round2(subTotal - discount));
+      const cashGiven = round2(Number(document.getElementById("cashGivenInput").value || 0));
+      const changeReturn = paymentMode === "Cash" && cashGiven > grandTotal ? round2(cashGiven - grandTotal) : 0;
 
-      // Auto deduct sold quantities from remaining stock
+      // Auto deduct sold quantities (including decimal kg/L weights) from stock
       let stockChanged = false;
       cart.forEach((soldItem) => {
         if (String(soldItem.id).startsWith("custom_")) return;
         const master = itemsList.find((m) => m.id === soldItem.id);
         if (master) {
-          master.stockQty = Math.max(0, Number(master.stockQty || 0) - Number(soldItem.qty || 0));
+          master.stockQty = Math.max(0, round3(Number(master.stockQty || 0) - Number(soldItem.qty || 0)));
           master.inStock = master.stockQty > 0;
           stockChanged = true;
           setDoc(doc(db, "pos_items", master.id), master).catch(() => {});
@@ -1026,8 +1283,7 @@
         billNo,
         customerName: document.getElementById("custName").value.trim() || "Walk-in",
         customerPhone: document.getElementById("custPhone").value.trim(),
-        items: cart.map((c) => ({ ...c })),
-        totalQty,
+        items: cart.map((c) => ({ ...c, lineTotal: getCartLineTotal(c) })),
         subTotal,
         discount,
         grandTotal,
@@ -1053,35 +1309,37 @@
       document.getElementById("recCustName").textContent = bill.customerName;
       document.getElementById("recDate").textContent = bill.dateStr;
       document.getElementById("recPayMode").textContent = bill.paymentMode + (bill.isPaid ? "" : " (DUE)");
-      document.getElementById("recItemCount").textContent = `${bill.items.length} / ${bill.totalQty || bill.items.length}`;
+      document.getElementById("recItemCount").textContent = `${bill.items.length} Items`;
 
       document.getElementById("recItemsBody").innerHTML = bill.items
-        .map(
-          (i) => `
-          <tr>
-            <td class="py-1 font-semibold">${escapeHtml(i.name)}</td>
-            <td class="py-1 text-center">${i.qty}</td>
-            <td class="py-1 text-right">₹${i.price}</td>
-            <td class="py-1 text-right font-bold">₹${i.price * i.qty}</td>
-          </tr>
-        `
-        )
+        .map((i) => {
+          const amt = i.lineTotal != null ? i.lineTotal : getCartLineTotal(i);
+          const qtyDisp = formatQtyLabel(i.qty, i.unit);
+          return `
+            <tr>
+              <td class="py-1 font-semibold">${escapeHtml(i.name)}</td>
+              <td class="py-1 text-center whitespace-nowrap">${escapeHtml(qtyDisp)}</td>
+              <td class="py-1 text-right">₹${fmtMoney(i.price)}</td>
+              <td class="py-1 text-right font-bold">₹${fmtMoney(amt)}</td>
+            </tr>
+          `;
+        })
         .join("");
 
-      document.getElementById("recSubTotal").textContent = `₹${bill.subTotal}`;
+      document.getElementById("recSubTotal").textContent = `₹${fmtMoney(bill.subTotal)}`;
       if (bill.discount > 0) {
         document.getElementById("recDiscountRow").classList.remove("hidden");
-        document.getElementById("recDiscount").textContent = `-₹${bill.discount}`;
+        document.getElementById("recDiscount").textContent = `-₹${fmtMoney(bill.discount)}`;
       } else {
         document.getElementById("recDiscountRow").classList.add("hidden");
       }
-      document.getElementById("recGrandTotal").textContent = `₹${bill.grandTotal}`;
+      document.getElementById("recGrandTotal").textContent = `₹${fmtMoney(bill.grandTotal)}`;
 
       const cashRow = document.getElementById("recCashInfoRow");
       if (bill.paymentMode === "Cash" && bill.cashGiven > 0) {
         cashRow.classList.remove("hidden");
-        document.getElementById("recCashGivenText").textContent = `Cash: ₹${bill.cashGiven}`;
-        document.getElementById("recChangeText").textContent = `Wapas: ₹${bill.changeReturn || 0}`;
+        document.getElementById("recCashGivenText").textContent = `Cash: ₹${fmtMoney(bill.cashGiven)}`;
+        document.getElementById("recChangeText").textContent = `Wapas: ₹${fmtMoney(bill.changeReturn || 0)}`;
       } else {
         cashRow.classList.add("hidden");
       }
@@ -1089,7 +1347,7 @@
       const qrBox = document.getElementById("recQrBox");
       qrBox.innerHTML = "";
       if (bill.grandTotal > 0) {
-        const upiUrl = `upi://pay?pa=${encodeURIComponent(CONFIG.upiId)}&pn=${encodeURIComponent(CONFIG.shopName)}&am=${bill.grandTotal}&cu=INR&tn=${encodeURIComponent(bill.billNo)}`;
+        const upiUrl = `upi://pay?pa=${encodeURIComponent(CONFIG.upiId)}&pn=${encodeURIComponent(CONFIG.shopName)}&am=${fmtMoney(bill.grandTotal)}&cu=INR&tn=${encodeURIComponent(bill.billNo)}`;
         new QRCode(qrBox, { text: upiUrl, width: 95, height: 95 });
       }
 
@@ -1104,13 +1362,18 @@
     window.shareBillWhatsApp = () => {
       if (!activeBillForReceipt) return;
       const b = activeBillForReceipt;
-      const itemLines = b.items.map((i, idx) => `${idx + 1}. ${i.name} (${i.qty} × ₹${i.price}) = ₹${i.price * i.qty}`).join("\n");
+      const itemLines = b.items
+        .map((i, idx) => {
+          const amt = i.lineTotal != null ? i.lineTotal : getCartLineTotal(i);
+          return `${idx + 1}. ${i.name} (${formatQtyLabel(i.qty, i.unit)} × ₹${fmtMoney(i.price)}) = ₹${fmtMoney(amt)}`;
+        })
+        .join("\n");
       const text =
         `*${CONFIG.shopName}*\nDamakunda, Sonaraithari, Deoghar\n` +
         `Bill: *${b.billNo}* | ${b.dateStr}\n` +
         `------------------------\n${itemLines}\n------------------------\n` +
-        (b.discount > 0 ? `Discount: -₹${b.discount}\n` : "") +
-        `*Grand Total: ₹${b.grandTotal}* (${b.paymentMode})\n` +
+        (b.discount > 0 ? `Discount: -₹${fmtMoney(b.discount)}\n` : "") +
+        `*Grand Total: ₹${fmtMoney(b.grandTotal)}* (${b.paymentMode})\n` +
         `Dhanyawad! 🙏`;
 
       const cleanPhone = (b.customerPhone || "").replace(/\D/g, "");
@@ -1124,10 +1387,10 @@
       const code = document.getElementById("itemCodeInput").value.trim() || String(100 + itemsList.length + 1);
       const name = document.getElementById("itemNameInput").value.trim();
       const cat = document.getElementById("itemCatInput").value;
-      const price = Number(document.getElementById("itemPriceInput").value);
-      const unit = document.getElementById("itemUnitInput").value.trim() || "pcs";
+      const price = round2(Number(document.getElementById("itemPriceInput").value));
+      const unit = document.getElementById("itemUnitInput").value || "pcs";
       const stockRaw = document.getElementById("itemStockQtyInput").value;
-      const stockQty = stockRaw === "" ? 10 : Math.max(0, Number(stockRaw));
+      const stockQty = stockRaw === "" ? 10 : Math.max(0, round3(Number(stockRaw)));
 
       if (!name || price <= 0) {
         alert("Saaman ka naam aur sahi rate dalein!");
@@ -1162,7 +1425,7 @@
         alert("Sahi ginti dalein (jaise 10 ya 20).");
         return;
       }
-      itm.stockQty = Number(itm.stockQty || 0) + addNum;
+      itm.stockQty = round3(Number(itm.stockQty || 0) + addNum);
       itm.inStock = itm.stockQty > 0;
       persistItems();
       setDoc(doc(db, "pos_items", itm.id), itm).catch(() => {});
@@ -1178,8 +1441,15 @@
       document.getElementById("itemNameInput").value = itm.name;
       document.getElementById("itemCatInput").value = itm.cat;
       document.getElementById("itemPriceInput").value = itm.price;
-      document.getElementById("itemUnitInput").value = itm.unit || "pcs";
-      document.getElementById("itemStockQtyInput").value = Number(itm.stockQty || 0);
+      const unitSelect = document.getElementById("itemUnitInput");
+      if (![...unitSelect.options].some((o) => o.value === itm.unit)) {
+        const opt = document.createElement("option");
+        opt.value = itm.unit;
+        opt.textContent = itm.unit;
+        unitSelect.appendChild(opt);
+      }
+      unitSelect.value = itm.unit || "pcs";
+      document.getElementById("itemStockQtyInput").value = round3(itm.stockQty || 0);
       document.getElementById("itemFormTitle").textContent = "✏️ Saaman, Rate & Stock Edit Karein";
       document.getElementById("cancelEditBtn").classList.remove("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1190,7 +1460,7 @@
       document.getElementById("itemCodeInput").value = "";
       document.getElementById("itemNameInput").value = "";
       document.getElementById("itemPriceInput").value = "";
-      document.getElementById("itemUnitInput").value = "";
+      document.getElementById("itemUnitInput").value = "kg";
       document.getElementById("itemStockQtyInput").value = "";
       document.getElementById("itemFormTitle").textContent = "➕ Naya Saaman & Stock Jodein";
       document.getElementById("cancelEditBtn").classList.add("hidden");
@@ -1222,7 +1492,7 @@
       let lowCount = 0;
       let outCount = 0;
       itemsList.forEach((i) => {
-        const s = Number(i.stockQty || 0);
+        const s = round3(i.stockQty || 0);
         if (s <= 0) outCount++;
         else if (s <= 5) lowCount++;
       });
@@ -1233,7 +1503,7 @@
       document.getElementById("stockStatOut").textContent = outCount;
 
       const filtered = itemsList.filter((i) => {
-        const s = Number(i.stockQty || 0);
+        const s = round3(i.stockQty || 0);
         const matchStock = !showOnlyLowStock || s <= 5;
         const matchQ =
           !q || i.name.toLowerCase().includes(q) || String(i.code || "").toLowerCase().includes(q);
@@ -1247,7 +1517,7 @@
 
       tbody.innerHTML = filtered
         .map((i) => {
-          const s = Number(i.stockQty || 0);
+          const s = round3(i.stockQty || 0);
           const badgeCls =
             s <= 0
               ? "bg-red-100 text-red-700"
@@ -1259,7 +1529,7 @@
             <tr class="hover:bg-slate-50">
               <td class="p-2.5 font-mono font-bold text-indigo-700">#${escapeHtml(i.code || "-")}</td>
               <td class="p-2.5 font-bold text-slate-800">${escapeHtml(i.name)}</td>
-              <td class="p-2.5 font-extrabold text-slate-900">₹${i.price}</td>
+              <td class="p-2.5 font-extrabold text-slate-900">₹${fmtMoney(i.price)}/${escapeHtml(i.unit || "pc")}</td>
               <td class="p-2.5">
                 <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${badgeCls}">
                   ${s} ${escapeHtml(i.unit || "pcs")} bacha
@@ -1286,8 +1556,8 @@
           i.code || "",
           `"${i.name}"`,
           i.cat,
-          i.price,
-          Number(i.stockQty || 0),
+          fmtMoney(i.price),
+          round3(i.stockQty || 0),
           i.unit || "pcs"
         ]);
       });
@@ -1308,19 +1578,19 @@
       let todayTotal = 0, todayCash = 0, todayUpi = 0, totalUdhaar = 0;
 
       billsList.forEach((b) => {
-        const amt = Number(b.grandTotal || 0);
+        const amt = round2(b.grandTotal || 0);
         if (b.createdAtMs >= startOfToday) {
-          todayTotal += amt;
-          if (b.paymentMode === "Cash") todayCash += amt;
-          else if (b.paymentMode === "UPI") todayUpi += amt;
+          todayTotal = round2(todayTotal + amt);
+          if (b.paymentMode === "Cash") todayCash = round2(todayCash + amt);
+          else if (b.paymentMode === "UPI") todayUpi = round2(todayUpi + amt);
         }
-        if (b.paymentMode === "Udhaar" && !b.isPaid) totalUdhaar += amt;
+        if (b.paymentMode === "Udhaar" && !b.isPaid) totalUdhaar = round2(totalUdhaar + amt);
       });
 
-      document.getElementById("statTodayTotal").textContent = `₹${todayTotal}`;
-      document.getElementById("statTodayCash").textContent = `₹${todayCash}`;
-      document.getElementById("statTodayUpi").textContent = `₹${todayUpi}`;
-      document.getElementById("statTotalUdhaar").textContent = `₹${totalUdhaar}`;
+      document.getElementById("statTodayTotal").textContent = `₹${fmtMoney(todayTotal)}`;
+      document.getElementById("statTodayCash").textContent = `₹${fmtMoney(todayCash)}`;
+      document.getElementById("statTodayUpi").textContent = `₹${fmtMoney(todayUpi)}`;
+      document.getElementById("statTotalUdhaar").textContent = `₹${fmtMoney(totalUdhaar)}`;
 
       const listEl = document.getElementById("billsHistoryList");
       if (billsList.length === 0) {
@@ -1338,7 +1608,7 @@
               <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(b.dateStr)} • ${b.items.length} items • <b>${escapeHtml(b.paymentMode)}</b></div>
             </div>
             <div class="flex items-center gap-2">
-              <span class="text-sm font-black text-indigo-700">₹${b.grandTotal}</span>
+              <span class="text-sm font-black text-indigo-700">₹${fmtMoney(b.grandTotal)}</span>
               ${
                 b.paymentMode === "Udhaar" && !b.isPaid
                   ? `<button type="button" onclick="markUdhaarPaid(${idx})" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-white font-bold">✓ Paid</button>`
@@ -1381,7 +1651,7 @@
           b.customerPhone || "",
           b.paymentMode,
           b.isPaid ? "Paid" : "Due",
-          b.grandTotal
+          fmtMoney(b.grandTotal)
         ]);
       });
       const csvContent = "data:text/csv;charset=utf-8," + rows.map((e) => e.join(",")).join("\n");
