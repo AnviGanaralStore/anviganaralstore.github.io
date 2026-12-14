@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Supermarket POS & Stock - Anvi General Store & CSC Center</title>
+  <title>Supermarket POS & Customers - Anvi General Store & CSC Center</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -98,15 +98,19 @@
           </span>
           <button type="button" id="navPosBtn" onclick="switchView('pos')"
             class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-extrabold shadow">
-            🛒 Billing Counter
+            🛒 Billing
+          </button>
+          <button type="button" id="navCustomersBtn" onclick="switchView('customers')"
+            class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold">
+            👥 Customers
           </button>
           <button type="button" id="navAdminBtn" onclick="switchView('admin')"
             class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold">
-            ⚙️ Rate, Stock & Hisab
+            ⚙️ Rate & Hisab
           </button>
           <button type="button" onclick="lockCounter()"
             class="px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold" title="Counter Lock Karein">
-            🔒 Lock
+            🔒
           </button>
         </div>
       </div>
@@ -279,7 +283,103 @@
       </aside>
     </main>
 
-    <!-- ==================== VIEW 2: RATE LIST, STOCK & HISAB PANEL ==================== -->
+    <!-- ==================== VIEW 2: CUSTOMERS REGISTER (PERMANENT DIRECTORY) ==================== -->
+    <section id="customersView" class="hidden max-w-6xl w-full mx-auto p-3 sm:p-5 space-y-4">
+
+      <!-- Top Header -->
+      <div class="bg-white rounded-2xl border border-slate-300 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-black text-slate-900">👥 Customers Register (Permanent Record)</h2>
+          <p class="text-xs text-slate-500">Sabhi grahakon ka naam, mobile number, total kharidari aur udhaar hamesha save rehta hai</p>
+        </div>
+        <button type="button" onclick="exportCustomersCSV()"
+          class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+          📥 Customers Excel Download
+        </button>
+      </div>
+
+      <!-- Summary Stats -->
+      <div class="grid grid-cols-3 gap-2.5 text-center">
+        <div class="bg-white border border-slate-300 rounded-2xl p-3">
+          <div class="text-[11px] font-bold text-slate-500">Total Saved Customers</div>
+          <div id="custStatTotal" class="text-xl font-black text-indigo-700 mt-0.5">0</div>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+          <div class="text-[11px] font-bold text-amber-700">📒 Udhaar Wale Grahak</div>
+          <div id="custStatDueCount" class="text-xl font-black text-amber-800 mt-0.5">0</div>
+        </div>
+        <div class="bg-red-50 border border-red-200 rounded-2xl p-3">
+          <div class="text-[11px] font-bold text-red-700">Total Baaki Udhaar</div>
+          <div id="custStatDueAmount" class="text-xl font-black text-red-700 mt-0.5">₹0</div>
+        </div>
+      </div>
+
+      <!-- Add / Edit Customer Form -->
+      <div class="bg-white rounded-2xl border border-slate-300 p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 id="custFormTitle" class="text-sm font-extrabold text-indigo-900">➕ Naya Customer Jodein / Edit Karein</h3>
+          <button type="button" id="cancelCustEditBtn" onclick="resetCustomerForm()" class="hidden text-xs text-red-600 font-bold">
+            ✕ Cancel
+          </button>
+        </div>
+
+        <input type="hidden" id="editCustOldPhone" value="" />
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+          <input id="regCustPhoneInput" type="tel" inputmode="numeric" maxlength="10"
+            placeholder="Mobile Number (10 digit)*"
+            class="px-3 py-2 rounded-xl border-2 border-emerald-400 bg-emerald-50/30 text-xs font-mono font-bold" />
+          <input id="regCustNameInput" type="text"
+            placeholder="Customer Ka Naam*"
+            class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+          <input id="regCustAddressInput" type="text"
+            placeholder="Gaon / Pata (jaise: Damakunda)"
+            class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          <div class="flex gap-2">
+            <input id="regCustNoteInput" type="text"
+              placeholder="Note (Optional)"
+              class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            <button type="button" onclick="saveCustomerProfile()"
+              class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow shrink-0">
+              💾 Save
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search & Customer Directory Table -->
+      <div class="bg-white rounded-2xl border border-slate-300 p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h3 class="text-sm font-bold text-slate-800">Saved Customers List (<span id="filteredCustCount">0</span>)</h3>
+            <button type="button" id="udhaarCustFilterBtn" onclick="toggleUdhaarCustomerFilter()"
+              class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-extrabold hover:bg-amber-200">
+              📒 Sirf Udhaar Wale Dikhao
+            </button>
+          </div>
+          <input id="custSearchInput" type="text" oninput="renderCustomersRegister()"
+            placeholder="🔍 Naam, mobile number ya gaon khojein..."
+            class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs w-full sm:w-64" />
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500 bg-slate-50">
+                <th class="p-2.5">Customer Naam & Pata</th>
+                <th class="p-2.5">Mobile Number</th>
+                <th class="p-2.5 text-center">Bills</th>
+                <th class="p-2.5 text-right">Total Kharidari</th>
+                <th class="p-2.5 text-right">Baaki Udhaar</th>
+                <th class="p-2.5 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="customersTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: RATE LIST, STOCK & HISAB PANEL ==================== -->
     <section id="adminView" class="hidden max-w-6xl w-full mx-auto p-3 sm:p-5 space-y-4">
 
       <div class="bg-white rounded-2xl border border-slate-300 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
@@ -440,10 +540,9 @@
     </section>
   </div>
 
-  <!-- ==================== MODAL: POST-BILL CUSTOMER DETAILS OR SKIP ==================== -->
+  <!-- ==================== MODAL: POST-BILL CUSTOMER DETAILS OR SKIP (AUTO-FILL) ==================== -->
   <div id="customerDetailsModal" class="hidden fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-3">
     <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border-2 border-emerald-500 overflow-hidden">
-      <!-- Header -->
       <div class="bg-gradient-to-r from-emerald-700 to-teal-600 text-white px-5 py-4">
         <div class="flex items-center justify-between">
           <span class="bg-white/20 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">
@@ -453,27 +552,31 @@
         </div>
         <h3 class="text-base font-black mt-2">Customer Details Dalein Ya Skip Karein</h3>
         <p class="text-xs text-emerald-100 mt-0.5">
-          Mobile number dalne par bill seedha customer ke WhatsApp par chala jayega
+          Purana number dalte hi naam apne aap aa jayega aur record hamesha save rahega
         </p>
       </div>
 
-      <!-- Inputs -->
       <div class="p-5 space-y-3.5">
         <div>
           <label for="postCustPhone" class="block text-xs font-extrabold text-slate-700 mb-1">
             📱 Customer WhatsApp Mobile Number:
           </label>
           <input id="postCustPhone" type="tel" inputmode="numeric" maxlength="10"
+            oninput="onPostCustPhoneInput()"
             onkeydown="if(event.key==='Enter') saveCustomerAndWhatsApp()"
             placeholder="10 digit number (jaise: 9876543210)"
             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border-2 border-emerald-400 text-base font-black tracking-wider text-slate-900 focus:outline-none focus:bg-white" />
+
+          <!-- Auto-match feedback / quick suggestion pills -->
+          <div id="postCustMatchBox" class="hidden mt-1.5"></div>
         </div>
 
         <div>
           <label for="postCustName" class="block text-xs font-extrabold text-slate-700 mb-1">
-            👤 Customer Ka Naam (Optional):
+            👤 Customer Ka Naam (Auto-fill / Optional):
           </label>
           <input id="postCustName" type="text"
+            oninput="postCustNameEdited = true"
             onkeydown="if(event.key==='Enter') saveCustomerAndWhatsApp()"
             placeholder="Naam likhein (jaise: Rahul Kumar)"
             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:border-indigo-500" />
@@ -497,6 +600,23 @@
           </button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SINGLE CUSTOMER BILL HISTORY ==================== -->
+  <div id="customerBillsModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-3">
+    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden">
+      <div class="bg-indigo-800 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 id="cbModalTitle" class="text-base font-black">Customer Bills</h3>
+          <p id="cbModalSub" class="text-xs text-indigo-100 mt-0.5">-</p>
+        </div>
+        <button type="button" onclick="closeCustomerBillsModal()"
+          class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-bold text-sm">
+          ✕
+        </button>
+      </div>
+      <div id="cbModalList" class="p-4 space-y-2 max-h-96 overflow-y-auto bg-slate-50"></div>
     </div>
   </div>
 
@@ -721,6 +841,12 @@
       return Number.isInteger(val) ? String(val) : val.toFixed(2);
     }
 
+    function clean10Phone(raw) {
+      const digits = String(raw || "").replace(/\D/g, "");
+      if (digits.length === 12 && digits.startsWith("91")) return digits.slice(2);
+      return digits;
+    }
+
     function isWeightUnit(unit) {
       const u = String(unit || "").trim().toLowerCase();
       return u === "kg" || u === "l" || u === "ltr" || u === "litre";
@@ -760,12 +886,16 @@
     const savedV2 = JSON.parse(localStorage.getItem("anvi_pos_items_v2") || "null");
     let itemsList = (savedV3 || savedV2 || DEFAULT_ITEMS).map(normalizeItem);
     let billsList = JSON.parse(localStorage.getItem("anvi_pos_bills_v2") || "[]");
+    let customersList = JSON.parse(localStorage.getItem("anvi_pos_customers_v1") || "[]");
     let heldBills = JSON.parse(localStorage.getItem("anvi_pos_held_v2") || "[]");
+
     let posCategory = "all";
     let showOnlyLowStock = false;
+    let showOnlyUdhaarCustomers = false;
     let cart = [];
     let paymentMode = "Cash";
     let activeBillForReceipt = null;
+    window.postCustNameEdited = false;
 
     // Weight Modal State
     let wmItem = null;
@@ -778,6 +908,10 @@
 
     function persistBills() {
       localStorage.setItem("anvi_pos_bills_v2", JSON.stringify(billsList));
+    }
+
+    function persistCustomers() {
+      localStorage.setItem("anvi_pos_customers_v1", JSON.stringify(customersList));
     }
 
     // ==================== LOCK / UNLOCK COUNTER ====================
@@ -810,7 +944,7 @@
       if (pinEl) pinEl.focus();
     }, 100);
 
-    // Cloud Sync
+    // ==================== CLOUD SYNC (ITEMS, BILLS & CUSTOMERS) ====================
     const syncBadge = document.getElementById("syncBadge");
     onSnapshot(
       collection(db, "pos_items"),
@@ -835,7 +969,7 @@
     );
 
     onSnapshot(
-      query(collection(db, "pos_bills"), orderBy("createdAtMs", "desc"), limit(100)),
+      query(collection(db, "pos_bills"), orderBy("createdAtMs", "desc"), limit(1000)),
       (snap) => {
         const cloudBills = [];
         snap.forEach((d) => cloudBills.push(d.data()));
@@ -843,18 +977,52 @@
           billsList = cloudBills;
           persistBills();
           renderSalesDashboard();
+          renderCustomersRegister();
         }
       },
       () => {}
     );
 
-    // View & Tab Switchers
+    onSnapshot(
+      collection(db, "pos_customers"),
+      (snap) => {
+        if (!snap.empty) {
+          const cloudCusts = [];
+          snap.forEach((d) => cloudCusts.push(d.data()));
+          if (cloudCusts.length > 0) {
+            customersList = cloudCusts;
+            persistCustomers();
+            renderCustomersRegister();
+          }
+        }
+      },
+      () => {}
+    );
+
+    // ==================== VIEW & TAB SWITCHERS ====================
     window.switchView = (view) => {
       document.getElementById("posView").classList.toggle("hidden", view !== "pos");
+      document.getElementById("customersView").classList.toggle("hidden", view !== "customers");
       document.getElementById("adminView").classList.toggle("hidden", view !== "admin");
+
+      document.getElementById("navPosBtn").className =
+        view === "pos"
+          ? "px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-extrabold shadow"
+          : "px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold";
+      document.getElementById("navCustomersBtn").className =
+        view === "customers"
+          ? "px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-extrabold shadow"
+          : "px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold";
+      document.getElementById("navAdminBtn").className =
+        view === "admin"
+          ? "px-3 py-1.5 rounded-lg bg-indigo-500 text-white text-xs font-extrabold shadow"
+          : "px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold";
+
       if (view === "pos") {
         renderPosCatalog();
         setTimeout(() => document.getElementById("posSearchInput").focus(), 100);
+      } else if (view === "customers") {
+        renderCustomersRegister();
       } else {
         renderAdminItemsList();
         renderSalesDashboard();
@@ -874,6 +1042,95 @@
           : "px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold";
       if (tab === "sales") renderSalesDashboard();
     };
+
+    // ==================== UNIFIED CUSTOMERS MERGE (PROFILES + BILLS) ====================
+    function getAllCustomersMerged() {
+      const map = new Map();
+
+      // 1. Load saved customer profiles
+      customersList.forEach((c) => {
+        const phone = clean10Phone(c.phone);
+        if (phone.length === 10) {
+          map.set(phone, {
+            phone,
+            name: c.name || "Customer",
+            address: c.address || "",
+            note: c.note || "",
+            billCount: 0,
+            totalSpent: 0,
+            dueAmount: 0,
+            lastVisitMs: Number(c.updatedAtMs || c.createdAtMs || 0),
+            lastVisitStr: "-"
+          });
+        }
+      });
+
+      // 2. Aggregate all bills (so historical customers & live totals are always exact)
+      billsList.forEach((b) => {
+        const phone = clean10Phone(b.customerPhone);
+        if (phone.length !== 10) return;
+
+        if (!map.has(phone)) {
+          map.set(phone, {
+            phone,
+            name: b.customerName && b.customerName !== "Walk-in" ? b.customerName : "Customer",
+            address: "",
+            note: "",
+            billCount: 0,
+            totalSpent: 0,
+            dueAmount: 0,
+            lastVisitMs: Number(b.createdAtMs || 0),
+            lastVisitStr: b.dateStr || "-"
+          });
+        }
+
+        const entry = map.get(phone);
+        if (
+          (entry.name === "Customer" || entry.name === "Walk-in") &&
+          b.customerName &&
+          b.customerName !== "Walk-in"
+        ) {
+          entry.name = b.customerName;
+        }
+        entry.billCount += 1;
+        entry.totalSpent = round2(entry.totalSpent + Number(b.grandTotal || 0));
+        if (b.paymentMode === "Udhaar" && !b.isPaid) {
+          entry.dueAmount = round2(entry.dueAmount + Number(b.grandTotal || 0));
+        }
+        if (Number(b.createdAtMs || 0) >= entry.lastVisitMs) {
+          entry.lastVisitMs = Number(b.createdAtMs || 0);
+          entry.lastVisitStr = b.dateStr || entry.lastVisitStr;
+        }
+      });
+
+      return Array.from(map.values()).sort((a, b) => b.lastVisitMs - a.lastVisitMs);
+    }
+
+    function upsertCustomerProfile(phone10, name, address = null, note = null) {
+      const phone = clean10Phone(phone10);
+      if (phone.length !== 10) return;
+      const idx = customersList.findIndex((c) => clean10Phone(c.phone) === phone);
+      const existing = idx >= 0 ? customersList[idx] : null;
+      const cleanName = (name || "").trim();
+
+      const profileObj = {
+        phone,
+        name:
+          cleanName && cleanName !== "Walk-in"
+            ? cleanName
+            : existing?.name || "Customer",
+        address: address !== null ? address : existing?.address || "",
+        note: note !== null ? note : existing?.note || "",
+        createdAtMs: existing?.createdAtMs || Date.now(),
+        updatedAtMs: Date.now()
+      };
+
+      if (idx >= 0) customersList[idx] = profileObj;
+      else customersList.unshift(profileObj);
+
+      persistCustomers();
+      setDoc(doc(db, "pos_customers", phone), profileObj).catch(() => {});
+    }
 
     // ==================== POS CATALOG & WEIGHT MODAL ====================
     window.setPosCategory = (cat) => {
@@ -1299,7 +1556,7 @@
       renderPosCatalog();
     };
 
-    // ==================== FINALIZE BILL -> OPEN CUSTOMER DETAILS OR SKIP ====================
+    // ==================== FINALIZE BILL -> POST-BILL AUTO-FILL MODAL ====================
     window.finalizeBill = () => {
       if (cart.length === 0) return;
       const subTotal = round2(cart.reduce((sum, c) => sum + getCartLineTotal(c), 0));
@@ -1352,35 +1609,101 @@
     };
 
     function openPostBillCustomerModal(bill) {
+      window.postCustNameEdited = false;
       document.getElementById("postBillNoText").textContent = bill.billNo;
       document.getElementById("postBillAmountBadge").textContent = `₹${fmtMoney(bill.grandTotal)}`;
       document.getElementById("postCustPhone").value = "";
       document.getElementById("postCustName").value = "";
+      const matchBox = document.getElementById("postCustMatchBox");
+      matchBox.classList.add("hidden");
+      matchBox.innerHTML = "";
       document.getElementById("customerDetailsModal").classList.remove("hidden");
       setTimeout(() => document.getElementById("postCustPhone").focus(), 100);
     }
 
+    // Auto-fill Customer Name when typing mobile number
+    window.onPostCustPhoneInput = () => {
+      const digits = clean10Phone(document.getElementById("postCustPhone").value);
+      const matchBox = document.getElementById("postCustMatchBox");
+      const nameInput = document.getElementById("postCustName");
+      const allCusts = getAllCustomersMerged();
+
+      if (digits.length === 10) {
+        const exact = allCusts.find((c) => c.phone === digits);
+        if (exact) {
+          if (!window.postCustNameEdited || !nameInput.value.trim()) {
+            nameInput.value = exact.name;
+          }
+          matchBox.classList.remove("hidden");
+          matchBox.innerHTML = `
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-[11px] text-emerald-900 flex items-center justify-between">
+              <span>✅ <b>Purana Customer:</b> ${escapeHtml(exact.name)} (${exact.billCount} Bills)</span>
+              <span class="font-extrabold">${exact.dueAmount > 0 ? `Udhaar: ₹${fmtMoney(exact.dueAmount)}` : `Total: ₹${fmtMoney(exact.totalSpent)}`}</span>
+            </div>
+          `;
+        } else {
+          matchBox.classList.remove("hidden");
+          matchBox.innerHTML = `
+            <div class="bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-1.5 text-[11px] text-indigo-800">
+              🆕 Naya Customer — naam likhein, agle bill par apne aap bhar jayega
+            </div>
+          `;
+        }
+        return;
+      }
+
+      if (digits.length >= 4) {
+        const partials = allCusts.filter((c) => c.phone.includes(digits)).slice(0, 3);
+        if (partials.length > 0) {
+          matchBox.classList.remove("hidden");
+          matchBox.innerHTML = `
+            <div class="flex flex-wrap gap-1.5 pt-0.5">
+              ${partials
+                .map(
+                  (p) => `
+                  <button type="button" onclick="selectSuggestedCustomer('${p.phone}')"
+                    class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-[11px] font-bold">
+                    👤 ${escapeHtml(p.name)} (${p.phone})
+                  </button>
+                `
+                )
+                .join("")}
+            </div>
+          `;
+          return;
+        }
+      }
+
+      matchBox.classList.add("hidden");
+      matchBox.innerHTML = "";
+    };
+
+    window.selectSuggestedCustomer = (phone10) => {
+      document.getElementById("postCustPhone").value = phone10;
+      window.postCustNameEdited = false;
+      onPostCustPhoneInput();
+    };
+
     function applyCustomerDetailsToActiveBill() {
       if (!activeBillForReceipt) return;
-      const rawPhone = document.getElementById("postCustPhone").value.replace(/\D/g, "");
+      const clean10 = clean10Phone(document.getElementById("postCustPhone").value);
       const nameVal = document.getElementById("postCustName").value.trim();
-
-      let clean10 = rawPhone;
-      if (rawPhone.length === 12 && rawPhone.startsWith("91")) {
-        clean10 = rawPhone.slice(2);
-      }
 
       activeBillForReceipt.customerName = nameVal || "Walk-in";
       activeBillForReceipt.customerPhone = clean10;
 
       persistBills();
       setDoc(doc(db, "pos_bills", activeBillForReceipt.billNo), activeBillForReceipt).catch(() => {});
+
+      if (clean10.length === 10) {
+        upsertCustomerProfile(clean10, nameVal || "Customer");
+      }
+      renderCustomersRegister();
     }
 
     window.saveCustomerAndWhatsApp = () => {
       if (!activeBillForReceipt) return;
-      const rawPhone = document.getElementById("postCustPhone").value.replace(/\D/g, "");
-      const clean10 = rawPhone.length === 12 && rawPhone.startsWith("91") ? rawPhone.slice(2) : rawPhone;
+      const clean10 = clean10Phone(document.getElementById("postCustPhone").value);
 
       if (clean10.length !== 10) {
         alert("Direct WhatsApp bhejne ke liye customer ka 10-digit mobile number dalein, ya 'Skip (Walk-in)' dabayein.");
@@ -1405,6 +1728,228 @@
       if (!activeBillForReceipt) return;
       document.getElementById("customerDetailsModal").classList.add("hidden");
       showReceipt(activeBillForReceipt);
+    };
+
+    // ==================== CUSTOMERS REGISTER VIEW & CRUD ====================
+    window.saveCustomerProfile = () => {
+      const oldPhone = clean10Phone(document.getElementById("editCustOldPhone").value);
+      const phone = clean10Phone(document.getElementById("regCustPhoneInput").value);
+      const name = document.getElementById("regCustNameInput").value.trim();
+      const address = document.getElementById("regCustAddressInput").value.trim();
+      const note = document.getElementById("regCustNoteInput").value.trim();
+
+      if (phone.length !== 10 || !name) {
+        alert("Sahi 10-digit mobile number aur customer ka naam dalein!");
+        return;
+      }
+
+      if (oldPhone && oldPhone !== phone) {
+        customersList = customersList.filter((c) => clean10Phone(c.phone) !== oldPhone);
+        deleteDoc(doc(db, "pos_customers", oldPhone)).catch(() => {});
+      }
+
+      upsertCustomerProfile(phone, name, address, note);
+      resetCustomerForm();
+      renderCustomersRegister();
+    };
+
+    window.editCustomerProfile = (phone10) => {
+      const all = getAllCustomersMerged();
+      const cust = all.find((c) => c.phone === phone10);
+      if (!cust) return;
+      document.getElementById("editCustOldPhone").value = cust.phone;
+      document.getElementById("regCustPhoneInput").value = cust.phone;
+      document.getElementById("regCustNameInput").value = cust.name;
+      document.getElementById("regCustAddressInput").value = cust.address || "";
+      document.getElementById("regCustNoteInput").value = cust.note || "";
+      document.getElementById("custFormTitle").textContent = "✏️ Customer Details Edit Karein";
+      document.getElementById("cancelCustEditBtn").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.resetCustomerForm = () => {
+      document.getElementById("editCustOldPhone").value = "";
+      document.getElementById("regCustPhoneInput").value = "";
+      document.getElementById("regCustNameInput").value = "";
+      document.getElementById("regCustAddressInput").value = "";
+      document.getElementById("regCustNoteInput").value = "";
+      document.getElementById("custFormTitle").textContent = "➕ Naya Customer Jodein / Edit Karein";
+      document.getElementById("cancelCustEditBtn").classList.add("hidden");
+    };
+
+    window.deleteCustomerProfile = (phone10) => {
+      if (!confirm("Kya aap is customer ko Customers Register se hatana chahte hain?")) return;
+      customersList = customersList.filter((c) => clean10Phone(c.phone) !== phone10);
+      persistCustomers();
+      deleteDoc(doc(db, "pos_customers", phone10)).catch(() => {});
+      renderCustomersRegister();
+    };
+
+    window.toggleUdhaarCustomerFilter = () => {
+      showOnlyUdhaarCustomers = !showOnlyUdhaarCustomers;
+      const btn = document.getElementById("udhaarCustFilterBtn");
+      btn.className = showOnlyUdhaarCustomers
+        ? "px-2.5 py-1 rounded-lg bg-amber-500 text-white text-[11px] font-extrabold shadow"
+        : "px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-extrabold hover:bg-amber-200";
+      btn.textContent = showOnlyUdhaarCustomers ? "✓ Sabhi Customers Dikhao" : "📒 Sirf Udhaar Wale Dikhao";
+      renderCustomersRegister();
+    };
+
+    window.renderCustomersRegister = () => {
+      const q = (document.getElementById("custSearchInput")?.value || "").trim().toLowerCase();
+      const tbody = document.getElementById("customersTableBody");
+      if (!tbody) return;
+
+      const all = getAllCustomersMerged();
+      let dueCount = 0;
+      let totalDue = 0;
+      all.forEach((c) => {
+        if (c.dueAmount > 0) {
+          dueCount += 1;
+          totalDue = round2(totalDue + c.dueAmount);
+        }
+      });
+
+      document.getElementById("custStatTotal").textContent = all.length;
+      document.getElementById("custStatDueCount").textContent = dueCount;
+      document.getElementById("custStatDueAmount").textContent = `₹${fmtMoney(totalDue)}`;
+
+      const filtered = all.filter((c) => {
+        const matchDue = !showOnlyUdhaarCustomers || c.dueAmount > 0;
+        const matchQ =
+          !q ||
+          c.name.toLowerCase().includes(q) ||
+          c.phone.includes(q) ||
+          (c.address || "").toLowerCase().includes(q);
+        return matchDue && matchQ;
+      });
+
+      document.getElementById("filteredCustCount").textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-slate-400 py-8">Abhi koi customer record nahi mila.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map(
+          (c) => `
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5">
+              <div class="font-extrabold text-slate-900">${escapeHtml(c.name)}</div>
+              ${
+                c.address || c.note
+                  ? `<div class="text-[11px] text-slate-500">${escapeHtml([c.address, c.note].filter(Boolean).join(" • "))}</div>`
+                  : `<div class="text-[10px] text-slate-400">Last: ${escapeHtml(c.lastVisitStr)}</div>`
+              }
+            </td>
+            <td class="p-2.5 font-mono font-bold text-indigo-700">${escapeHtml(c.phone)}</td>
+            <td class="p-2.5 text-center font-bold text-slate-700">${c.billCount}</td>
+            <td class="p-2.5 text-right font-extrabold text-slate-900">₹${fmtMoney(c.totalSpent)}</td>
+            <td class="p-2.5 text-right">
+              ${
+                c.dueAmount > 0
+                  ? `<span class="px-2.5 py-1 rounded-full bg-red-100 text-red-700 font-black">₹${fmtMoney(c.dueAmount)}</span>`
+                  : `<span class="text-emerald-600 font-bold">₹0</span>`
+              }
+            </td>
+            <td class="p-2.5 text-right space-x-1 whitespace-nowrap">
+              <button type="button" onclick="sendCustomerWhatsApp('${c.phone}')"
+                class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold hover:bg-emerald-700" title="WhatsApp Message">💬 WA</button>
+              <button type="button" onclick="openCustomerBillsModal('${c.phone}')"
+                class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold hover:bg-indigo-700">🧾 Bills</button>
+              <button type="button" onclick="editCustomerProfile('${c.phone}')"
+                class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 font-bold hover:bg-slate-300">Edit</button>
+              <button type="button" onclick="deleteCustomerProfile('${c.phone}')"
+                class="px-2 py-1 rounded-lg bg-red-50 text-red-600 font-bold hover:bg-red-100">✕</button>
+            </td>
+          </tr>
+        `
+        )
+        .join("");
+    };
+
+    window.sendCustomerWhatsApp = (phone10) => {
+      const cust = getAllCustomersMerged().find((c) => c.phone === phone10);
+      if (!cust) return;
+      const text =
+        cust.dueAmount > 0
+          ? `Namaste *${cust.name}* ji,\n*${CONFIG.shopName}* (Damakunda) par aapka kul Udhaar *₹${fmtMoney(cust.dueAmount)}* baaki hai.\nKripya suvidha anusar bhugtan kar dein.\nUPI ID: ${CONFIG.upiId}\nDhanyawad! 🙏`
+          : `Namaste *${cust.name}* ji,\n*${CONFIG.shopName}* (Damakunda, Deoghar) se judne ke liye dhanyawad! 🙏`;
+      window.open(`https://wa.me/91${cust.phone}?text=${encodeURIComponent(text)}`, "_blank");
+    };
+
+    window.openCustomerBillsModal = (phone10) => {
+      const cust = getAllCustomersMerged().find((c) => c.phone === phone10);
+      const custBills = billsList.filter((b) => clean10Phone(b.customerPhone) === phone10);
+
+      document.getElementById("cbModalTitle").textContent = `${cust ? cust.name : "Customer"} (${phone10})`;
+      document.getElementById("cbModalSub").textContent =
+        `Total Bills: ${custBills.length} • Kharidari: ₹${fmtMoney(cust?.totalSpent || 0)} • Baaki Udhaar: ₹${fmtMoney(cust?.dueAmount || 0)}`;
+
+      const listEl = document.getElementById("cbModalList");
+      if (custBills.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Is customer ka abhi koi bill nahi bana hai.</p>`;
+      } else {
+        listEl.innerHTML = custBills
+          .map((b) => {
+            const globalIdx = billsList.findIndex((x) => x.billNo === b.billNo);
+            return `
+              <div class="bg-white p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2 text-xs">
+                <div>
+                  <div class="font-extrabold text-slate-800">${escapeHtml(b.billNo)} • ${escapeHtml(b.dateStr)}</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">${b.items.length} items • <b>${escapeHtml(b.paymentMode)}</b> ${b.isPaid ? "(Paid)" : "(Due)"}</div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="font-black text-indigo-700 mr-1">₹${fmtMoney(b.grandTotal)}</span>
+                  ${
+                    b.paymentMode === "Udhaar" && !b.isPaid && globalIdx >= 0
+                      ? `<button type="button" onclick="markUdhaarPaid(${globalIdx}); openCustomerBillsModal('${phone10}');" class="px-2 py-1 rounded-lg bg-amber-500 text-white font-bold">✓ Paid</button>`
+                      : ""
+                  }
+                  ${
+                    globalIdx >= 0
+                      ? `<button type="button" onclick="reopenReceipt(${globalIdx})" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold">🖨️ Bill</button>`
+                      : ""
+                  }
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      document.getElementById("customerBillsModal").classList.remove("hidden");
+    };
+
+    window.closeCustomerBillsModal = () => {
+      document.getElementById("customerBillsModal").classList.add("hidden");
+    };
+
+    window.exportCustomersCSV = () => {
+      const all = getAllCustomersMerged();
+      if (all.length === 0) {
+        alert("Export karne ke liye koi customer record nahi hai.");
+        return;
+      }
+      const rows = [["Customer Name", "Mobile Number", "Address", "Total Bills", "Total Kharidari", "Baaki Udhaar"]];
+      all.forEach((c) => {
+        rows.push([
+          `"${c.name}"`,
+          c.phone,
+          `"${c.address || ""}"`,
+          c.billCount,
+          fmtMoney(c.totalSpent),
+          fmtMoney(c.dueAmount)
+        ]);
+      });
+      const csvContent = "data:text/csv;charset=utf-8," + rows.map((e) => e.join(",")).join("\n");
+      const link = document.createElement("a");
+      link.setAttribute("href", encodeURI(csvContent));
+      link.setAttribute("download", "Anvi_Store_Customers_Register.csv");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
     };
 
     // ==================== RECEIPT & DIRECT WHATSAPP ====================
@@ -1491,8 +2036,8 @@
         `*Grand Total: ₹${fmtMoney(b.grandTotal)}* (${b.paymentMode})\n` +
         `UPI ID: ${CONFIG.upiId}\nDhanyawad! 🙏`;
 
-      const cleanPhone = String(b.customerPhone || "").replace(/\D/g, "");
-      const waTarget = cleanPhone.length === 10 ? "91" + cleanPhone : cleanPhone.length === 12 ? cleanPhone : "";
+      const clean10 = clean10Phone(b.customerPhone);
+      const waTarget = clean10.length === 10 ? "91" + clean10 : "";
       window.open(`https://wa.me/${waTarget}?text=${encodeURIComponent(text)}`, "_blank");
     };
 
@@ -1714,7 +2259,7 @@
       }
 
       listEl.innerHTML = billsList
-        .slice(0, 30)
+        .slice(0, 50)
         .map(
           (b, idx) => `
           <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
@@ -1756,6 +2301,7 @@
       persistBills();
       setDoc(doc(db, "pos_bills", b.billNo), b).catch(() => {});
       renderSalesDashboard();
+      renderCustomersRegister();
     };
 
     window.exportBillsCSV = () => {
