@@ -72,7 +72,7 @@
     .sum-box small { font-size: 12px; font-weight: 600; display: block; margin-bottom: 4px; }
     .sum-box strong { font-size: 20px; }
 
-    /* Search & Add */
+    /* Search & Backup */
     .search-bar { display: flex; gap: 8px; margin-bottom: 14px; }
     .search-bar input {
       flex: 1; padding: 11px 14px; border-radius: 10px; border: 1px solid #cbd5e1;
@@ -89,7 +89,6 @@
       display: flex; align-items: center; justify-content: space-between;
       box-shadow: 0 1px 4px rgba(0,0,0,0.05); cursor: pointer; transition: 0.15s;
     }
-    .cust-card:active { transform: scale(0.99); }
     .cust-info h3 { font-size: 15px; margin-bottom: 3px; }
     .cust-info p { font-size: 12px; color: var(--muted); }
     .cust-bal { text-align: right; }
@@ -131,13 +130,14 @@
     }
     .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
     .btn {
-      padding: 12px; border: none; border-radius: 10px; font-size: 14px; font-weight: 600;
+      padding: 11px; border: none; border-radius: 10px; font-size: 13px; font-weight: 600;
       color: #fff; cursor: pointer; text-align: center; text-decoration: none; display: inline-block;
     }
     .btn-red { background: var(--red); }
     .btn-green { background: var(--green); }
     .btn-primary { background: var(--primary); width: 100%; }
-    .btn-wa { background: #25D366; }
+    .btn-wa { background: #16a34a; }
+    .btn-photo { background: #7c3aed; }
     .btn-sms { background: #0284c7; }
 
     /* Ledger History */
@@ -147,8 +147,17 @@
       padding: 10px; border-radius: 8px; background: #f8fafc; margin-bottom: 8px; font-size: 13px;
     }
     .tx-meta small { display: block; color: var(--muted); font-size: 11px; }
-    .tx-del { background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 14px; margin-left: 8px; }
+    .tx-actions { display: flex; align-items: center; gap: 6px; }
+    .tx-bill-btn {
+      background: #ede9fe; color: #6d28d9; border: none; padding: 5px 8px;
+      border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .tx-del { background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 14px; }
     .empty { text-align: center; padding: 35px 15px; color: var(--muted); font-size: 14px; }
+
+    /* Bill Preview Modal */
+    #billPreviewModal .modal-content { max-width: 440px; text-align: center; }
+    #billPreviewImg { width: 100%; border-radius: 10px; border: 1px solid #cbd5e1; margin-bottom: 12px; }
   </style>
 </head>
 <body>
@@ -156,7 +165,7 @@
 <!-- Password Lock -->
 <div id="lockScreen">
   <div class="lock-box">
-    <img src="https://anviganaralstore.github.io/logo.png" alt="Logo">
+    <img src="https://anviganaralstore.github.io/logo.png" alt="Logo" crossorigin="anonymous">
     <h2>Anvi Khata Book</h2>
     <p>Anvi General Store & CSC Center</p>
     <input type="password" id="pinInput" maxlength="6" placeholder="PIN" inputmode="numeric">
@@ -168,7 +177,7 @@
 <!-- Header -->
 <header>
   <div class="brand">
-    <img src="https://anviganaralstore.github.io/logo.png" alt="Logo">
+    <img id="shopLogoImg" src="logo.png" alt="Logo" crossorigin="anonymous">
     <div>
       <h1>Anvi Khata Book</h1>
       <span>Damakunda, Sonaraithari</span>
@@ -178,7 +187,6 @@
 </header>
 
 <div class="container">
-  <!-- Total Balance -->
   <div class="summary-card">
     <div class="sum-box sum-give">
       <small>Kul Baaki (Lene Hain)</small>
@@ -190,13 +198,11 @@
     </div>
   </div>
 
-  <!-- Search & Backup -->
   <div class="search-bar">
     <input type="text" id="searchInput" placeholder="Customer ka naam ya number khojein..." oninput="renderCustomers()">
     <button class="btn-backup" onclick="exportBackup()">Backup</button>
   </div>
 
-  <!-- Customer List -->
   <div id="customerList"><div class="empty">Data load ho raha hai...</div></div>
 </div>
 
@@ -236,14 +242,15 @@
       <button class="close-btn" onclick="closeModal('detailModal')">&times;</button>
     </div>
 
-    <div class="summary-card" style="margin-bottom:12px; background:#f8fafc;">
-      <div>
-        <small style="color:#64748b;">Current Balance</small>
-        <strong id="detBal" style="font-size:20px;">₹0</strong>
+    <div style="background:#f8fafc; padding:12px; border-radius:12px; margin-bottom:12px; border:1px solid #e2e8f0;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <small style="color:#64748b; font-weight:600;">Current Balance:</small>
+        <strong id="detBal" style="font-size:19px;">₹0</strong>
       </div>
-      <div style="display:flex; gap:6px; align-items:center; justify-content:flex-end;">
-        <a id="waShareBtn" href="#" target="_blank" class="btn btn-wa" style="padding:9px 12px; font-size:12px;">WhatsApp</a>
-        <a id="smsShareBtn" href="#" class="btn btn-sms" style="padding:9px 12px; font-size:12px;">SMS</a>
+      <div style="display:grid; grid-template-columns: 1.4fr 1fr 0.7fr; gap:6px;">
+        <button onclick="openBillPreview(null)" class="btn btn-photo">🖼️ Photo Bill</button>
+        <a id="waShareBtn" href="#" target="_blank" class="btn btn-wa">Text Bill</a>
+        <a id="smsShareBtn" href="#" class="btn btn-sms">SMS</a>
       </div>
     </div>
 
@@ -269,15 +276,29 @@
   </div>
 </div>
 
+<!-- Photo Bill Preview Modal -->
+<div class="modal" id="billPreviewModal" style="z-index:300;">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Digital Bill Preview</h3>
+      <button class="close-btn" onclick="closeModal('billPreviewModal')">&times;</button>
+    </div>
+    <img id="billPreviewImg" src="" alt="Bill Preview">
+    <div class="btn-row">
+      <button class="btn btn-wa" onclick="shareBillPhotoAndText()">📤 WhatsApp Share</button>
+      <button class="btn btn-primary" onclick="downloadBillPhoto()">⬇️ Photo Save</button>
+    </div>
+  </div>
+</div>
+
+<canvas id="billCanvas" width="760" height="980" style="display:none;"></canvas>
+
 <!-- Firebase SDK -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getDatabase, ref, push, set, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-  const ADMIN_PIN = "6200"; // Yahan apna pasandida PIN badal sakte hain
-  const SHOP_NAME = "Anvi General Store & CSC Center (Damakunda)";
-  const SHOP_PHONE = "+916200076771";
-
+  const ADMIN_PIN = "6200";
   const firebaseConfig = {
     databaseURL: "https://anvi-khata-default-rtdb.asia-southeast1.firebasedatabase.app"
   };
@@ -288,6 +309,9 @@
 
   let allCustomers = {};
   let activeCustId = null;
+  let currentBillBlob = null;
+  let currentBillText = "";
+  let currentBillFilename = "Anvi-Bill.png";
 
   // Unlock Logic
   window.unlockApp = function() {
@@ -303,7 +327,7 @@
     document.getElementById("lockScreen").style.display = "none";
   }
 
-  // Real-Time Listener (Mobile & Laptop Sync)
+  // Real-Time Sync
   onValue(customersRef, (snapshot) => {
     allCustomers = snapshot.val() || {};
     document.getElementById("syncDot").style.background = "#4ade80";
@@ -312,13 +336,11 @@
     if (activeCustId && allCustomers[activeCustId]) {
       renderCustomerDetail(activeCustId);
     }
-  }, (error) => {
+  }, () => {
     document.getElementById("syncDot").style.background = "#f87171";
     document.getElementById("syncText").innerText = "Offline";
-    alert("Database error: Firebase Rules check karein.");
   });
 
-  // Render List
   window.renderCustomers = function() {
     const listEl = document.getElementById("customerList");
     const q = document.getElementById("searchInput").value.toLowerCase().trim();
@@ -397,6 +419,57 @@
     document.getElementById("detailModal").classList.add("open");
   };
 
+  function buildBillText(c, bal, tx) {
+    const nowStr = tx && tx.date ? tx.date : new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const billNo = "INV-" + String(tx && tx.ts ? tx.ts : Date.now()).slice(-5);
+
+    let bill = `🧾 *DIGITAL PAYMENT / UDHAR RECEIPT*\n`;
+    bill += `🏪 *ANVI GENERAL STORE & CSC CENTER*\n`;
+    bill += `📍 Damakunda, Sonaraithari, Deoghar\n`;
+    bill += `👤 Pro: Nivas Kumar Rana | 📞 +916200076771\n`;
+    bill += `━━━━━━━━━━━━━━━━━━\n`;
+    bill += `*Bill No:* ${billNo}\n`;
+    bill += `*Customer:* ${c.name}\n`;
+    bill += `*Mobile:* ${c.phone}\n`;
+    bill += `*Date:* ${nowStr}\n`;
+    bill += `━━━━━━━━━━━━━━━━━━\n`;
+
+    if (tx) {
+      const statusText = tx.type === "give" ? "UDHAR DIYA (+)" : "JAMA HUA / PAID (-)";
+      const itemDesc = tx.note ? tx.note : (tx.type === "give" ? "Saman / Service" : "Cash / UPI Payment");
+      bill += `📌 *Aaj Ka Vivaran:*\n`;
+      bill += `• Kaam/Saman: ${itemDesc}\n`;
+      bill += `• Status: *${statusText}*\n`;
+      bill += `• Aaj Ki Rakam: *₹${Number(tx.amount).toLocaleString('en-IN')}*\n`;
+      bill += `━━━━━━━━━━━━━━━━━━\n`;
+    }
+
+    if (bal > 0) {
+      bill += `💰 *KUL BAAKI RASHI: ₹${bal.toLocaleString('en-IN')}*\n`;
+    } else if (bal < 0) {
+      bill += `✅ *ADVANCE JAMA: ₹${Math.abs(bal).toLocaleString('en-IN')}*\n`;
+    } else {
+      bill += `✅ *HISAB CLEAR (BAAKI: ₹0)*\n`;
+    }
+
+    bill += `━━━━━━━━━━━━━━━━━━\n`;
+    bill += `🙏 _Anvi General Store se judne ke liye dhanyawad!_\n`;
+    bill += `🌐 https://anviganaralstore.github.io`;
+    return bill;
+  }
+
+  function buildShortSmsText(c, bal, tx) {
+    let sms = `ANVI GENERAL STORE & CSC CENTER (Damakunda)\nCustomer: ${c.name}\n`;
+    if (tx) {
+      sms += tx.type === "give"
+        ? `Udhar: Rs.${tx.amount} (${tx.note || 'Saman'})\n`
+        : `Jama (Paid): Rs.${tx.amount}\n`;
+    }
+    sms += bal > 0 ? `Kul Baaki: Rs.${bal}\n` : `Hisab Clear (Baaki: Rs.0)\n`;
+    sms += `Pro: Nivas Kumar Rana (+916200076771)`;
+    return sms;
+  }
+
   function renderCustomerDetail(id) {
     const c = allCustomers[id];
     if (!c) return;
@@ -408,7 +481,14 @@
     balEl.innerText = "₹" + Math.abs(bal).toLocaleString('en-IN') + (bal > 0 ? " (Baaki)" : (bal < 0 ? " (Advance)" : " (Clear)"));
     balEl.style.color = bal > 0 ? "#d93025" : (bal < 0 ? "#188038" : "#1e293b");
 
-    updateShareLinks(c, bal, null);
+    let latestTx = null;
+    if (c.transactions) {
+      const keys = Object.keys(c.transactions);
+      latestTx = c.transactions[keys[keys.length - 1]];
+    }
+    const cleanPhone = "91" + c.phone.replace(/\D/g, "").slice(-10);
+    document.getElementById("waShareBtn").href = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(buildBillText(c, bal, latestTx))}`;
+    document.getElementById("smsShareBtn").href = `sms:${c.phone}?body=${encodeURIComponent(buildShortSmsText(c, bal, latestTx))}`;
 
     const histEl = document.getElementById("txHistory");
     if (!c.transactions) {
@@ -426,10 +506,11 @@
             <strong>${t.note || (isGive ? "Udhar Diya" : "Jama Hua")}</strong>
             <small>${t.date || ""}</small>
           </div>
-          <div style="display:flex; align-items:center;">
+          <div class="tx-actions">
             <strong style="color:${isGive ? '#d93025' : '#188038'};">
               ${isGive ? '+' : '-'}₹${Number(t.amount).toLocaleString('en-IN')}
             </strong>
+            <button class="tx-bill-btn" onclick="openBillPreview('${tid}')">🖼️ Bill</button>
             <button class="tx-del" onclick="deleteTx('${id}', '${tid}')" title="Delete">✕</button>
           </div>
         </div>
@@ -437,23 +518,236 @@
     }).join("");
   }
 
-  function updateShareLinks(c, bal, lastTx) {
-    let msg = `Namaste ${c.name} Ji,\n${SHOP_NAME}\n`;
-    if (lastTx) {
-      msg += lastTx.type === "give"
-        ? `Aapke khate mein Rs.${lastTx.amount} ka Udhar joda gaya hai.\n`
-        : `Aapka Rs.${lastTx.amount} Jama (Paid) ho gaya hai. Dhanyawad!\n`;
+  // Generate Professional Receipt Image on Canvas
+  window.openBillPreview = function(txId) {
+    if (!activeCustId) return;
+    const c = allCustomers[activeCustId];
+    const bal = calcBalance(c.transactions);
+    let tx = null;
+    if (txId && c.transactions && c.transactions[txId]) {
+      tx = c.transactions[txId];
+    } else if (c.transactions) {
+      const keys = Object.keys(c.transactions);
+      tx = c.transactions[keys[keys.length - 1]];
     }
-    msg += bal > 0
-      ? `Kul Baaki Rashi: Rs.${bal}\n`
-      : `Aapka hisab Clear hai (Advance: Rs.${Math.abs(bal)})\n`;
-    msg += `Sampark: ${SHOP_PHONE}`;
 
-    const encoded = encodeURIComponent(msg);
+    currentBillText = buildBillText(c, bal, tx);
+    currentBillFilename = `Bill-${c.name.replace(/\s+/g, '_')}.png`;
+
+    const canvas = document.getElementById("billCanvas");
+    const ctx = canvas.getContext("2d");
+
+    // White Paper Background
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, 760, 980);
+
+    // Outer Border
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(20, 20, 720, 940);
+
+    // Top Navy Header
+    ctx.fillStyle = "#0f4c81";
+    ctx.fillRect(20, 20, 720, 195);
+
+    // Gold Accent Bar
+    ctx.fillStyle = "#eab308";
+    ctx.fillRect(20, 215, 720, 10);
+
+    // Draw Shop Logo
+    const logoImg = document.getElementById("shopLogoImg");
+    try {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(105, 118, 56, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(logoImg, 49, 62, 112, 112);
+      ctx.restore();
+      ctx.strokeStyle = "#eab308";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(105, 118, 56, 0, Math.PI * 2);
+      ctx.stroke();
+    } catch (e) {}
+
+    // Header Texts
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 29px 'Segoe UI', sans-serif";
+    ctx.fillText("ANVI GENERAL STORE & CSC CENTER", 180, 82);
+
+    ctx.fillStyle = "#fde047";
+    ctx.font = "bold 19px 'Segoe UI', sans-serif";
+    ctx.fillText("Pro: Nivas Kumar Rana  |  Mob: +91 6200076771", 180, 120);
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "18px 'Segoe UI', sans-serif";
+    ctx.fillText("Damakunda, Sonaraithari, Deoghar, Jharkhand (814150)", 180, 155);
+
+    ctx.fillStyle = "#93c5fd";
+    ctx.font = "16px 'Segoe UI', sans-serif";
+    ctx.fillText("Cosmetics • General Store • CSC Pragya Kendra • Printout", 180, 186);
+
+    // Receipt Title Badge
+    ctx.fillStyle = "#f1f5f9";
+    ctx.fillRect(50, 250, 660, 48);
+    ctx.fillStyle = "#0f4c81";
+    ctx.font = "bold 21px 'Segoe UI', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("DIGITAL PAYMENT / UDHAR RECEIPT", 380, 282);
+    ctx.textAlign = "left";
+
+    // Customer & Bill Meta
+    const billNo = "INV-" + String(tx && tx.ts ? tx.ts : Date.now()).slice(-5);
+    const nowStr = tx && tx.date ? tx.date : new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+    ctx.fillStyle = "#334155";
+    ctx.font = "bold 20px 'Segoe UI', sans-serif";
+    ctx.fillText(`Customer: ${c.name}`, 55, 345);
+    ctx.font = "19px 'Segoe UI', sans-serif";
+    ctx.fillText(`Mobile: ${c.phone}`, 55, 380);
+    if (c.addr) ctx.fillText(`Address: ${c.addr}`, 55, 412);
+
+    ctx.textAlign = "right";
+    ctx.font = "bold 19px 'Segoe UI', sans-serif";
+    ctx.fillText(`Bill No: ${billNo}`, 705, 345);
+    ctx.font = "18px 'Segoe UI', sans-serif";
+    ctx.fillText(`Date: ${nowStr}`, 705, 380);
+    ctx.textAlign = "left";
+
+    // Divider
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(50, 438);
+    ctx.lineTo(710, 438);
+    ctx.stroke();
+
+    // Transaction Table Box
+    ctx.fillStyle = "#0f4c81";
+    ctx.fillRect(50, 460, 660, 46);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 19px 'Segoe UI', sans-serif";
+    ctx.fillText("Vivaran (Item / Kaam)", 70, 490);
+    ctx.textAlign = "right";
+    ctx.fillText("Rakam (Amount)", 690, 490);
+    ctx.textAlign = "left";
+
+    // Row Content
+    ctx.fillStyle = "#f8fafc";
+    ctx.fillRect(50, 506, 660, 120);
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.strokeRect(50, 506, 660, 120);
+
+    if (tx) {
+      const isGive = tx.type === "give";
+      ctx.fillStyle = "#1e293b";
+      ctx.font = "bold 22px 'Segoe UI', sans-serif";
+      ctx.fillText(tx.note || (isGive ? "Saman / Service" : "Cash / UPI Payment"), 70, 552);
+
+      ctx.fillStyle = isGive ? "#d93025" : "#188038";
+      ctx.font = "bold 18px 'Segoe UI', sans-serif";
+      ctx.fillText(isGive ? "Status: UDHAR DIYA (+)" : "Status: JAMA HUA / PAID (-)", 70, 592);
+
+      ctx.textAlign = "right";
+      ctx.font = "bold 28px 'Segoe UI', sans-serif";
+      ctx.fillText(`₹${Number(tx.amount).toLocaleString('en-IN')}`, 690, 572);
+      ctx.textAlign = "left";
+    } else {
+      ctx.fillStyle = "#475569";
+      ctx.font = "20px 'Segoe UI', sans-serif";
+      ctx.fillText("Kul Khata Balance Statement", 70, 572);
+    }
+
+    // Total Balance Highlight Box
+    const isDue = bal > 0;
+    ctx.fillStyle = isDue ? "#fef2f2" : "#f0fdf4";
+    ctx.fillRect(50, 655, 660, 95);
+    ctx.strokeStyle = isDue ? "#fca5a5" : "#86efac";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(50, 655, 660, 95);
+
+    ctx.fillStyle = isDue ? "#b91c1c" : "#15803d";
+    ctx.font = "bold 24px 'Segoe UI', sans-serif";
+    ctx.fillText(isDue ? "KUL BAAKI RASHI:" : (bal < 0 ? "ADVANCE JAMA:" : "HISAB CLEAR:"), 75, 712);
+
+    ctx.textAlign = "right";
+    ctx.font = "bold 34px 'Segoe UI', sans-serif";
+    ctx.fillText(`₹${Math.abs(bal).toLocaleString('en-IN')}`, 685, 715);
+    ctx.textAlign = "left";
+
+    // Stamp Badge
+    ctx.save();
+    ctx.translate(160, 835);
+    ctx.rotate(-0.08);
+    ctx.strokeStyle = isDue ? "#dc2626" : "#16a34a";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(-95, -28, 190, 52);
+    ctx.fillStyle = isDue ? "#dc2626" : "#16a34a";
+    ctx.font = "bold 22px 'Segoe UI', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(isDue ? "UDHAR BAAKI" : "PAID / CLEAR", 0, 6);
+    ctx.restore();
+
+    // Signature & Footer
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#334155";
+    ctx.font = "italic bold 20px 'Segoe UI', sans-serif";
+    ctx.fillText("Nivas Kumar Rana", 700, 825);
+    ctx.font = "16px 'Segoe UI', sans-serif";
+    ctx.fillStyle = "#64748b";
+    ctx.fillText("Authorized Signatory", 700, 850);
+
+    // Bottom Bar
+    ctx.fillStyle = "#0f4c81";
+    ctx.fillRect(20, 895, 720, 65);
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+    ctx.font = "bold 18px 'Segoe UI', sans-serif";
+    ctx.fillText("Anvi General Store se judne ke liye dhanyawad!", 380, 924);
+    ctx.fillStyle = "#fde047";
+    ctx.font = "16px 'Segoe UI', sans-serif";
+    ctx.fillText("Website: https://anviganaralstore.github.io", 380, 948);
+
+    // Export Image & Show Preview
+    canvas.toBlob((blob) => {
+      currentBillBlob = blob;
+      document.getElementById("billPreviewImg").src = URL.createObjectURL(blob);
+      document.getElementById("billPreviewModal").classList.add("open");
+    }, "image/png");
+  };
+
+  // Share Photo + Text Together on Mobile
+  window.shareBillPhotoAndText = async function() {
+    if (!currentBillBlob) return;
+    const file = new File([currentBillBlob], currentBillFilename, { type: "image/png" });
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: "Anvi General Store Bill",
+          text: currentBillText
+        });
+        return;
+      } catch (err) {
+        if (err.name === "AbortError") return;
+      }
+    }
+    // Fallback for Desktop Laptop: Download Image + Open WhatsApp Web
+    downloadBillPhoto();
+    const c = allCustomers[activeCustId];
     const cleanPhone = "91" + c.phone.replace(/\D/g, "").slice(-10);
-    document.getElementById("waShareBtn").href = `https://wa.me/${cleanPhone}?text=${encoded}`;
-    document.getElementById("smsShareBtn").href = `sms:${c.phone}?body=${encoded}`;
-  }
+    window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(currentBillText)}`, "_blank");
+  };
+
+  window.downloadBillPhoto = function() {
+    if (!currentBillBlob) return;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(currentBillBlob);
+    a.download = currentBillFilename;
+    a.click();
+  };
 
   window.addTransaction = async (type) => {
     if (!activeCustId) return;
@@ -470,10 +764,6 @@
 
     document.getElementById("txAmount").value = "";
     document.getElementById("txNote").value = "";
-
-    const c = allCustomers[activeCustId];
-    const newBal = calcBalance(c.transactions);
-    updateShareLinks(c, newBal, txData);
   };
 
   window.deleteTx = async (custId, txId) => {
