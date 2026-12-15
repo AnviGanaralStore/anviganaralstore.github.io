@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anvi Khata Book - Anvi General Store & CSC Center</title>
+  <link rel="icon" type="image/png" href="https://anviganaralstore.github.io/logo.png">
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #093256;
+      --red: #d93025;
+      --red-bg: #fce8e6;
+      --green: #188038;
+      --green-bg: #e6f4ea;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
+
+    /* Login Screen */
+    #lockScreen {
+      position: fixed; inset: 0; background: linear-gradient(135deg, #0f4c81, #093256);
+      display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 20px;
+    }
+    .lock-box {
+      background: #fff; padding: 28px 22px; border-radius: 16px; width: 100%; max-width: 360px;
+      text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+    .lock-box img { width: 72px; height: 72px; border-radius: 50%; margin-bottom: 10px; border: 2px solid #eab308; }
+    .lock-box h2 { font-size: 18px; color: var(--primary); margin-bottom: 4px; }
+    .lock-box p { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+    .lock-box input {
+      width: 100%; padding: 12px; font-size: 20px; text-align: center; letter-spacing: 6px;
+      border: 2px solid #cbd5e1; border-radius: 10px; margin-bottom: 14px; outline: none;
+    }
+    .lock-box button {
+      width: 100%; padding: 12px; background: var(--primary); color: #fff; border: none;
+      border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer;
+    }
+
+    /* Header */
+    header {
+      background: var(--primary); color: #fff; padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 38px; height: 38px; border-radius: 50%; background: #fff; }
+    .brand h1 { font-size: 16px; line-height: 1.2; }
+    .brand span { font-size: 11px; opacity: 0.85; display: block; }
+    .sync-badge {
+      font-size: 11px; background: rgba(255,255,255,0.18); padding: 4px 9px;
+      border-radius: 20px; display: flex; align-items: center; gap: 5px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; }
+
+    .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+
+    /* Summary Card */
+    .summary-card {
+      background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 14px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .sum-box { padding: 10px; border-radius: 10px; text-align: center; }
+    .sum-give { background: var(--red-bg); color: var(--red); }
+    .sum-got { background: var(--green-bg); color: var(--green); }
+    .sum-box small { font-size: 12px; font-weight: 600; display: block; margin-bottom: 4px; }
+    .sum-box strong { font-size: 20px; }
+
+    /* Search & Add */
+    .search-bar { display: flex; gap: 8px; margin-bottom: 14px; }
+    .search-bar input {
+      flex: 1; padding: 11px 14px; border-radius: 10px; border: 1px solid #cbd5e1;
+      font-size: 14px; outline: none; background: #fff;
+    }
+    .btn-backup {
+      background: #334155; color: #fff; border: none; padding: 0 12px;
+      border-radius: 10px; font-size: 12px; cursor: pointer;
+    }
+
+    /* Customer List */
+    .cust-card {
+      background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05); cursor: pointer; transition: 0.15s;
+    }
+    .cust-card:active { transform: scale(0.99); }
+    .cust-info h3 { font-size: 15px; margin-bottom: 3px; }
+    .cust-info p { font-size: 12px; color: var(--muted); }
+    .cust-bal { text-align: right; }
+    .cust-bal strong { font-size: 16px; display: block; }
+    .cust-bal span { font-size: 11px; }
+    .due { color: var(--red); }
+    .adv { color: var(--green); }
+
+    /* Floating Add Button */
+    .fab {
+      position: fixed; bottom: 20px; right: 20px; background: var(--primary); color: #fff;
+      border: none; padding: 14px 20px; border-radius: 50px; font-size: 15px; font-weight: 600;
+      box-shadow: 0 6px 18px rgba(15, 76, 129, 0.4); cursor: pointer; z-index: 90;
+    }
+
+    /* Modal */
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      z-index: 200; align-items: flex-end; justify-content: center;
+    }
+    .modal.open { display: flex; }
+    .modal-content {
+      background: #fff; width: 100%; max-width: 680px; border-radius: 18px 18px 0 0;
+      padding: 20px; max-height: 92vh; overflow-y: auto;
+    }
+    @media (min-width: 640px) {
+      .modal { align-items: center; padding: 20px; }
+      .modal-content { border-radius: 16px; }
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 14px;
+    }
+    .close-btn { background: none; border: none; font-size: 24px; cursor: pointer; color: var(--muted); }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #475569; }
+    .form-group input {
+      width: 100%; padding: 11px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 15px;
+    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .btn {
+      padding: 12px; border: none; border-radius: 10px; font-size: 14px; font-weight: 600;
+      color: #fff; cursor: pointer; text-align: center; text-decoration: none; display: inline-block;
+    }
+    .btn-red { background: var(--red); }
+    .btn-green { background: var(--green); }
+    .btn-primary { background: var(--primary); width: 100%; }
+    .btn-wa { background: #25D366; }
+    .btn-sms { background: #0284c7; }
+
+    /* Ledger History */
+    .tx-list { margin-top: 14px; border-top: 1px solid #e2e8f0; padding-top: 10px; }
+    .tx-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px; border-radius: 8px; background: #f8fafc; margin-bottom: 8px; font-size: 13px;
+    }
+    .tx-meta small { display: block; color: var(--muted); font-size: 11px; }
+    .tx-del { background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 14px; margin-left: 8px; }
+    .empty { text-align: center; padding: 35px 15px; color: var(--muted); font-size: 14px; }
+  </style>
+</head>
+<body>
+
+<!-- Password Lock -->
+<div id="lockScreen">
+  <div class="lock-box">
+    <img src="https://anviganaralstore.github.io/logo.png" alt="Logo">
+    <h2>Anvi Khata Book</h2>
+    <p>Anvi General Store & CSC Center</p>
+    <input type="password" id="pinInput" maxlength="6" placeholder="PIN" inputmode="numeric">
+    <button onclick="unlockApp()">Khata Kholein</button>
+    <p id="pinError" style="color:#d93025; margin-top:8px; display:none;">Galat PIN! Dubara try karein.</p>
+  </div>
+</div>
+
+<!-- Header -->
+<header>
+  <div class="brand">
+    <img src="https://anviganaralstore.github.io/logo.png" alt="Logo">
+    <div>
+      <h1>Anvi Khata Book</h1>
+      <span>Damakunda, Sonaraithari</span>
+    </div>
+  </div>
+  <div class="sync-badge"><span class="dot" id="syncDot"></span> <span id="syncText">Live Sync</span></div>
+</header>
+
+<div class="container">
+  <!-- Total Balance -->
+  <div class="summary-card">
+    <div class="sum-box sum-give">
+      <small>Kul Baaki (Lene Hain)</small>
+      <strong id="totalDue">₹0</strong>
+    </div>
+    <div class="sum-box sum-got">
+      <small>Kul Advance (Dene Hain)</small>
+      <strong id="totalAdv">₹0</strong>
+    </div>
+  </div>
+
+  <!-- Search & Backup -->
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Customer ka naam ya number khojein..." oninput="renderCustomers()">
+    <button class="btn-backup" onclick="exportBackup()">Backup</button>
+  </div>
+
+  <!-- Customer List -->
+  <div id="customerList"><div class="empty">Data load ho raha hai...</div></div>
+</div>
+
+<button class="fab" onclick="openAddCustomer()">+ Naya Customer</button>
+
+<!-- Add Customer Modal -->
+<div class="modal" id="addCustModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Naya Customer Jodein</h3>
+      <button class="close-btn" onclick="closeModal('addCustModal')">&times;</button>
+    </div>
+    <div class="form-group">
+      <label>Customer ka Naam *</label>
+      <input type="text" id="custName" placeholder="Jaise: Rahul Kumar">
+    </div>
+    <div class="form-group">
+      <label>Mobile Number (10 digit) *</label>
+      <input type="tel" id="custPhone" maxlength="10" placeholder="Jaise: 9876543210" inputmode="numeric">
+    </div>
+    <div class="form-group">
+      <label>Gaon / Pata (Optional)</label>
+      <input type="text" id="custAddr" placeholder="Jaise: Damakunda">
+    </div>
+    <button class="btn btn-primary" onclick="saveCustomer()">Customer Save Karein</button>
+  </div>
+</div>
+
+<!-- Customer Detail & Transaction Modal -->
+<div class="modal" id="detailModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div>
+        <h3 id="detName">Customer Name</h3>
+        <small id="detPhone" style="color:#64748b;"></small>
+      </div>
+      <button class="close-btn" onclick="closeModal('detailModal')">&times;</button>
+    </div>
+
+    <div class="summary-card" style="margin-bottom:12px; background:#f8fafc;">
+      <div>
+        <small style="color:#64748b;">Current Balance</small>
+        <strong id="detBal" style="font-size:20px;">₹0</strong>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center; justify-content:flex-end;">
+        <a id="waShareBtn" href="#" target="_blank" class="btn btn-wa" style="padding:9px 12px; font-size:12px;">WhatsApp</a>
+        <a id="smsShareBtn" href="#" class="btn btn-sms" style="padding:9px 12px; font-size:12px;">SMS</a>
+      </div>
+    </div>
+
+    <!-- Add Entry -->
+    <div class="form-group">
+      <label>Rakam (Amount ₹) *</label>
+      <input type="number" id="txAmount" placeholder="0" inputmode="numeric">
+    </div>
+    <div class="form-group">
+      <label>Saman / Kaam ka Vivaran (Note)</label>
+      <input type="text" id="txNote" placeholder="Jaise: Rashan, Recharge, Printout...">
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-red" onclick="addTransaction('give')">+ Udhar Diya (Gave)</button>
+      <button class="btn btn-green" onclick="addTransaction('got')">- Jama Hua (Paid)</button>
+    </div>
+
+    <!-- History -->
+    <div class="tx-list">
+      <h4 style="font-size:13px; color:#475569; margin-bottom:8px;">Len-Den History</h4>
+      <div id="txHistory"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase, ref, push, set, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  const ADMIN_PIN = "6200"; // Yahan apna pasandida PIN badal sakte hain
+  const SHOP_NAME = "Anvi General Store & CSC Center (Damakunda)";
+  const SHOP_PHONE = "+916200076771";
+
+  const firebaseConfig = {
+    databaseURL: "https://anvi-khata-default-rtdb.asia-southeast1.firebasedatabase.app"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const customersRef = ref(db, "customers");
+
+  let allCustomers = {};
+  let activeCustId = null;
+
+  // Unlock Logic
+  window.unlockApp = function() {
+    const val = document.getElementById("pinInput").value.trim();
+    if (val === ADMIN_PIN) {
+      sessionStorage.setItem("anvi_unlocked", "1");
+      document.getElementById("lockScreen").style.display = "none";
+    } else {
+      document.getElementById("pinError").style.display = "block";
+    }
+  };
+  if (sessionStorage.getItem("anvi_unlocked") === "1") {
+    document.getElementById("lockScreen").style.display = "none";
+  }
+
+  // Real-Time Listener (Mobile & Laptop Sync)
+  onValue(customersRef, (snapshot) => {
+    allCustomers = snapshot.val() || {};
+    document.getElementById("syncDot").style.background = "#4ade80";
+    document.getElementById("syncText").innerText = "Live Sync";
+    renderCustomers();
+    if (activeCustId && allCustomers[activeCustId]) {
+      renderCustomerDetail(activeCustId);
+    }
+  }, (error) => {
+    document.getElementById("syncDot").style.background = "#f87171";
+    document.getElementById("syncText").innerText = "Offline";
+    alert("Database error: Firebase Rules check karein.");
+  });
+
+  // Render List
+  window.renderCustomers = function() {
+    const listEl = document.getElementById("customerList");
+    const q = document.getElementById("searchInput").value.toLowerCase().trim();
+    let totalDue = 0, totalAdv = 0;
+    let html = "";
+
+    const ids = Object.keys(allCustomers).reverse();
+    ids.forEach(id => {
+      const c = allCustomers[id];
+      const bal = calcBalance(c.transactions);
+      if (bal > 0) totalDue += bal;
+      else if (bal < 0) totalAdv += Math.abs(bal);
+
+      if (q && !c.name.toLowerCase().includes(q) && !(c.phone || "").includes(q)) return;
+
+      const balClass = bal > 0 ? "due" : (bal < 0 ? "adv" : "");
+      const balLabel = bal > 0 ? "Baaki Hai" : (bal < 0 ? "Advance Jama" : "Clear");
+
+      html += `
+        <div class="cust-card" onclick="openDetail('${id}')">
+          <div class="cust-info">
+            <h3>${c.name}</h3>
+            <p>${c.phone || ""} ${c.addr ? "• " + c.addr : ""}</p>
+          </div>
+          <div class="cust-bal ${balClass}">
+            <strong>₹${Math.abs(bal).toLocaleString('en-IN')}</strong>
+            <span>${balLabel}</span>
+          </div>
+        </div>
+      `;
+    });
+
+    document.getElementById("totalDue").innerText = "₹" + totalDue.toLocaleString('en-IN');
+    document.getElementById("totalAdv").innerText = "₹" + totalAdv.toLocaleString('en-IN');
+    listEl.innerHTML = html || `<div class="empty">Koi customer nahi mila. "+ Naya Customer" dabayein.</div>`;
+  };
+
+  function calcBalance(txs) {
+    if (!txs) return 0;
+    let sum = 0;
+    Object.values(txs).forEach(t => {
+      if (t.type === "give") sum += Number(t.amount);
+      else sum -= Number(t.amount);
+    });
+    return sum;
+  }
+
+  window.openAddCustomer = () => {
+    document.getElementById("custName").value = "";
+    document.getElementById("custPhone").value = "";
+    document.getElementById("custAddr").value = "";
+    document.getElementById("addCustModal").classList.add("open");
+  };
+
+  window.closeModal = (id) => {
+    document.getElementById(id).classList.remove("open");
+    if (id === "detailModal") activeCustId = null;
+  };
+
+  window.saveCustomer = async () => {
+    const name = document.getElementById("custName").value.trim();
+    const phone = document.getElementById("custPhone").value.trim();
+    const addr = document.getElementById("custAddr").value.trim();
+    if (!name || phone.length < 10) {
+      alert("Customer ka naam aur 10 digit mobile number zaroor dalein.");
+      return;
+    }
+    const newRef = push(customersRef);
+    await set(newRef, { name, phone, addr, createdAt: Date.now() });
+    closeModal("addCustModal");
+  };
+
+  window.openDetail = (id) => {
+    activeCustId = id;
+    renderCustomerDetail(id);
+    document.getElementById("detailModal").classList.add("open");
+  };
+
+  function renderCustomerDetail(id) {
+    const c = allCustomers[id];
+    if (!c) return;
+    document.getElementById("detName").innerText = c.name;
+    document.getElementById("detPhone").innerText = (c.phone || "") + (c.addr ? " • " + c.addr : "");
+
+    const bal = calcBalance(c.transactions);
+    const balEl = document.getElementById("detBal");
+    balEl.innerText = "₹" + Math.abs(bal).toLocaleString('en-IN') + (bal > 0 ? " (Baaki)" : (bal < 0 ? " (Advance)" : " (Clear)"));
+    balEl.style.color = bal > 0 ? "#d93025" : (bal < 0 ? "#188038" : "#1e293b");
+
+    updateShareLinks(c, bal, null);
+
+    const histEl = document.getElementById("txHistory");
+    if (!c.transactions) {
+      histEl.innerHTML = `<p style="color:#94a3b8; font-size:13px;">Abhi tak koi entry nahi hai.</p>`;
+      return;
+    }
+
+    const txIds = Object.keys(c.transactions).reverse();
+    histEl.innerHTML = txIds.map(tid => {
+      const t = c.transactions[tid];
+      const isGive = t.type === "give";
+      return `
+        <div class="tx-item">
+          <div class="tx-meta">
+            <strong>${t.note || (isGive ? "Udhar Diya" : "Jama Hua")}</strong>
+            <small>${t.date || ""}</small>
+          </div>
+          <div style="display:flex; align-items:center;">
+            <strong style="color:${isGive ? '#d93025' : '#188038'};">
+              ${isGive ? '+' : '-'}₹${Number(t.amount).toLocaleString('en-IN')}
+            </strong>
+            <button class="tx-del" onclick="deleteTx('${id}', '${tid}')" title="Delete">✕</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function updateShareLinks(c, bal, lastTx) {
+    let msg = `Namaste ${c.name} Ji,\n${SHOP_NAME}\n`;
+    if (lastTx) {
+      msg += lastTx.type === "give"
+        ? `Aapke khate mein Rs.${lastTx.amount} ka Udhar joda gaya hai.\n`
+        : `Aapka Rs.${lastTx.amount} Jama (Paid) ho gaya hai. Dhanyawad!\n`;
+    }
+    msg += bal > 0
+      ? `Kul Baaki Rashi: Rs.${bal}\n`
+      : `Aapka hisab Clear hai (Advance: Rs.${Math.abs(bal)})\n`;
+    msg += `Sampark: ${SHOP_PHONE}`;
+
+    const encoded = encodeURIComponent(msg);
+    const cleanPhone = "91" + c.phone.replace(/\D/g, "").slice(-10);
+    document.getElementById("waShareBtn").href = `https://wa.me/${cleanPhone}?text=${encoded}`;
+    document.getElementById("smsShareBtn").href = `sms:${c.phone}?body=${encoded}`;
+  }
+
+  window.addTransaction = async (type) => {
+    if (!activeCustId) return;
+    const amt = Number(document.getElementById("txAmount").value);
+    const note = document.getElementById("txNote").value.trim();
+    if (!amt || amt <= 0) {
+      alert("Sahi rakam (amount) dalein.");
+      return;
+    }
+    const now = new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const txRef = push(ref(db, `customers/${activeCustId}/transactions`));
+    const txData = { type, amount: amt, note, date: now, ts: Date.now() };
+    await set(txRef, txData);
+
+    document.getElementById("txAmount").value = "";
+    document.getElementById("txNote").value = "";
+
+    const c = allCustomers[activeCustId];
+    const newBal = calcBalance(c.transactions);
+    updateShareLinks(c, newBal, txData);
+  };
+
+  window.deleteTx = async (custId, txId) => {
+    if (confirm("Kya aap is entry ko delete karna chahte hain?")) {
+      await remove(ref(db, `customers/${custId}/transactions/${txId}`));
+    }
+  };
+
+  window.exportBackup = () => {
+    const blob = new Blob([JSON.stringify(allCustomers, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `Anvi-Khata-Backup-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+  };
+</script>
+</body>
+</html>
