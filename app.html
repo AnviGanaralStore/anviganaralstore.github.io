@@ -1119,7 +1119,25 @@
       document.getElementById('accName').value = '';
       document.getElementById('accPhone').value = '';
       document.getElementById('accDueDate').value = '';
-      document.getElementById('addModal').classList.add('open');
+      document.getElementById('addModal').classList.add('open');}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function saveAccount() {
+  const name = document.getElementById('accName').value.trim();
+  if (!name) return alert('Kripya naam darj karein!');
+  accounts.unshift({
+    id: Date.now().toString(),
+    type: document.getElementById('accType').value,
+    name,
+    phone: document.getElementById('accPhone').value.trim(),
+    dueDate: document.getElementById('accDueDate').value,
+    createdAt: getTodayStr(),
+    transactions: []
+  });
+  closeModal('addModal');
+  saveData();
+  renderList();
+}
+
     let pendingTxType = 'gave';
 let pendingTxSlip = '';
 
