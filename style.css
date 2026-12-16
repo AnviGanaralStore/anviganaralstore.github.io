@@ -1,5 +1,6 @@
 /* =========================================================
    ANVI GENERAL STORE & CSC CENTER - UNIFIED PREMIUM STYLE
+   Works for BOTH index.html (Website) & app.html (Khata App)
    ========================================================= */
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
@@ -14,86 +15,104 @@
   --text-main: #0f172a;
   --text-muted: #64748b;
   --border-soft: #e2e8f0;
-  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 8px 24px rgba(15, 76, 129, 0.12);
-  --radius-md: 14px;
-  --radius-lg: 20px;
+  --shadow-sm: 0 3px 10px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 10px 26px rgba(15, 76, 129, 0.13);
 }
 
 * {
   box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
   -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background: var(--bg-page);
+  background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 28%, #f1f5f9 100%) !important;
   color: var(--text-main);
-  line-height: 1.5;
 }
 
-/* Smooth Glass & Gradient Header */
-.app-header, .site-header {
-  background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-dark) 100%) !important;
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 4px 16px rgba(8, 47, 82, 0.18) !important;
+/* ==================== 1. HEADER & LOGO POLISH ==================== */
+header, .app-header {
+  background: linear-gradient(135deg, #1e1b4b 0%, #0f4c81 55%, #0369a1 100%) !important;
+  border-bottom: 2px solid rgba(234, 179, 8, 0.45);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18) !important;
+  border-radius: 0 0 24px 24px;
 }
 
-.store-info img {
-  box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.35);
+header img, .store-info img {
+  box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.45), 0 8px 18px rgba(0, 0, 0, 0.25) !important;
   transition: transform 0.25s ease;
 }
-.store-info:active img {
-  transform: scale(0.94);
+
+header img:hover, .store-info:active img {
+  transform: scale(1.04);
 }
 
-/* Premium Cards & List Items */
-.balance-card, .card-box, .acc-item, .service-card, .product-card {
-  background: var(--card-bg);
-  border: 1px solid var(--border-soft) !important;
-  border-radius: var(--radius-md) !important;
+/* ==================== 2. CARDS & SECTIONS (INDEX + APP) ==================== */
+main section,
+#itemsGrid > div,
+#cscGuideList > div,
+#anviReviewsFeed > div,
+.balance-card,
+.card-box,
+.acc-item {
+  border-radius: 18px !important;
   box-shadow: var(--shadow-sm) !important;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease !important;
 }
 
-.acc-item:hover, .service-card:hover, .product-card:hover {
+#itemsGrid > div:hover,
+#cscGuideList > div:hover,
+#anviReviewsFeed > div:hover,
+.acc-item:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-md) !important;
-  border-color: #cbd5e1 !important;
 }
 
+#itemsGrid > div:active,
 .acc-item:active {
   transform: scale(0.985);
 }
 
-/* Modern Pill Tabs */
-.tab-pill {
-  transition: all 0.2s ease;
+/* ==================== 3. BUTTONS & PILLS ==================== */
+header a,
+.cat-btn,
+#itemsGrid button,
+.btn-primary,
+.fab-add,
+.fab-vasooli,
+.btn-gave,
+.btn-got {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease !important;
 }
+
+header a:active,
+.cat-btn:active,
+#itemsGrid button:active,
+.btn-primary:active,
+.fab-add:active,
+.btn-gave:active,
+.btn-got:active {
+  transform: scale(0.96);
+}
+
+/* Active Category Pill Glow */
+.cat-btn.bg-indigo-600,
 .tab-pill.active {
-  background: linear-gradient(135deg, #dcfce7, #bbf7d0) !important;
-  border-color: var(--brand-green) !important;
-  color: #14532d !important;
-  transform: translateY(-1px);
+  background: linear-gradient(135deg, #0f4c81, #2563eb) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28) !important;
 }
 
-/* Elevated Buttons with Tactile Feedback */
-.btn-primary, .fab-add, .fab-vasooli, .btn-gave, .btn-got, .cta-btn {
-  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
-  letter-spacing: 0.2px;
-}
-
+/* Primary & Green Action Buttons */
 .btn-primary {
-  background: linear-gradient(135deg, var(--brand-primary), #1d4ed8) !important;
-  box-shadow: 0 4px 12px rgba(15, 76, 129, 0.25);
+  background: linear-gradient(135deg, #0f4c81, #1d4ed8) !important;
+  box-shadow: 0 4px 14px rgba(15, 76, 129, 0.25) !important;
 }
 
-.fab-add, .btn-got {
+.fab-add, .btn-got, #anviRevSubmitBtn {
   background: linear-gradient(135deg, #16a34a, #15803d) !important;
-  box-shadow: 0 6px 16px rgba(22, 163, 74, 0.3) !important;
+  box-shadow: 0 6px 16px rgba(22, 163, 74, 0.28) !important;
 }
 
 .btn-gave {
@@ -101,18 +120,20 @@ body {
   box-shadow: 0 6px 16px rgba(220, 38, 38, 0.25) !important;
 }
 
-.btn-primary:active, .fab-add:active, .fab-vasooli:active, .btn-gave:active, .btn-got:active {
-  transform: scale(0.97);
-}
-
-/* Inputs & Search Bar Focus Glow */
+/* ==================== 4. SEARCH & INPUT FOCUS GLOW ==================== */
 input:focus, select:focus, textarea:focus {
   outline: none !important;
-  border-color: var(--brand-primary) !important;
-  box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.12) !important;
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.14) !important;
 }
 
-/* Smooth Slide-Up Modal Animation */
+/* ==================== 5. FLOATING BAR & MODALS ==================== */
+#pickupBar, .bottom-nav {
+  background: rgba(255, 255, 255, 0.94) !important;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08) !important;
+}
+
 .modal-bg.open .modal-sheet {
   animation: sheetSlideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -128,30 +149,11 @@ input:focus, select:focus, textarea:focus {
   }
 }
 
-/* Bottom Navigation Glass Polish */
-.bottom-nav {
-  background: rgba(255, 255, 255, 0.94) !important;
-  backdrop-filter: blur(12px);
-  border-top: 1px solid var(--border-soft) !important;
+/* Smooth Scrollbar Hide for Category Row */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
-
-/* Website Hero & Service Grid Helpers (for index.html) */
-.hero-banner {
-  background: linear-gradient(135deg, #0f4c81 0%, #093256 60%, #1e3a8a 100%);
-  color: #fff;
-  padding: 28px 18px;
-  border-radius: 0 0 24px 24px;
-  text-align: center;
-  box-shadow: var(--shadow-md);
-}
-.hero-badge {
-  display: inline-block;
-  background: rgba(234, 179, 8, 0.2);
-  color: #fde047;
-  border: 1px solid rgba(234, 179, 8, 0.45);
-  padding: 4px 12px;
-  border-radius: 20px;
-  font-size: 11.5px;
-  font-weight: 700;
-  margin-bottom: 10px;
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
