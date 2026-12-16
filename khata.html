@@ -170,15 +170,26 @@
     /* Bill & QR Preview Modal */
     #billPreviewModal .modal-content, #qrModal .modal-content { max-width: 440px; text-align: center; }
     #billPreviewImg { width: 100%; border-radius: 10px; border: 1px solid #cbd5e1; margin-bottom: 12px; }
-    #liveQrBox {
+    #liveQrBox, #publicQrBox {
       display: inline-block; padding: 14px; background: #fff; border: 2px solid #0f4c81;
       border-radius: 14px; margin: 10px 0;
+    }
+
+    /* Customer Public Statement View */
+    #publicView { display: none; }
+    .pub-card {
+      background: #fff; border-radius: 14px; padding: 18px; margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+    .pub-badge {
+      display: inline-block; background: #e0f2fe; color: #0369a1; font-size: 11px;
+      font-weight: 700; padding: 4px 10px; border-radius: 20px; margin-bottom: 8px;
     }
   </style>
 </head>
 <body>
 
-<!-- Password Lock -->
+<!-- Password Lock (Hidden automatically in Customer Statement Link mode) -->
 <div id="lockScreen">
   <div class="lock-box">
     <img src="https://anviganaralstore.github.io/logo.png" alt="Logo" crossorigin="anonymous">
@@ -195,17 +206,52 @@
   <div class="brand">
     <img id="shopLogoImg" src="logo.png" alt="Logo" crossorigin="anonymous">
     <div>
-      <h1>Anvi Khata Book</h1>
-      <span>Damakunda, Sonaraithari</span>
+      <h1>Anvi General Store & CSC</h1>
+      <span>Damakunda, Sonaraithari • +91 6200076771</span>
     </div>
   </div>
-  <div class="header-actions">
+  <div class="header-actions" id="adminHeaderBtns">
     <button class="upi-set-btn" onclick="openUpiSettings()">⚙️ UPI</button>
     <div class="sync-badge"><span class="dot" id="syncDot"></span> <span id="syncText">Live</span></div>
   </div>
 </header>
 
-<div class="container">
+<!-- CUSTOMER PUBLIC STATEMENT VIEW (?id=...) -->
+<div class="container" id="publicView">
+  <div class="pub-card">
+    <span class="pub-badge">✅ VERIFIED DIGITAL KHATA STATEMENT</span>
+    <h2 id="pubCustName" style="font-size:20px; color:#0f4c81;">Loading...</h2>
+    <p id="pubCustPhone" style="font-size:13px; color:#64748b; margin-top:2px;"></p>
+
+    <div style="margin-top:14px; padding:14px; border-radius:12px; background:#f8fafc; border:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-size:13px; font-weight:600; color:#475569;">Total Due Amount:</span>
+      <strong id="pubTotalDue" style="font-size:22px;">₹0</strong>
+    </div>
+  </div>
+
+  <!-- Payment QR Box for Customer if Due > 0 -->
+  <div class="pub-card" id="pubPaySection" style="text-align:center; display:none;">
+    <h3 style="font-size:15px; color:#0f4c81;">Scan & Pay Due Amount</h3>
+    <p style="font-size:12px; color:#64748b; margin-top:2px;">GPay • PhonePe • Paytm • BHIM UPI</p>
+    <div id="publicQrBox"></div>
+    <p id="pubUpiText" style="font-size:13px; font-weight:600; color:#1e293b;"></p>
+    <a id="pubDirectPayBtn" href="#" class="btn btn-wa" style="margin-top:10px; width:100%;">📲 Pay Now via UPI App</a>
+  </div>
+
+  <!-- Full Transaction History -->
+  <div class="pub-card">
+    <h3 style="font-size:15px; color:#0f4c81; margin-bottom:10px;">Complete Transaction History</h3>
+    <div id="pubTxList"><div class="empty">Loading transactions...</div></div>
+  </div>
+
+  <div style="text-align:center; font-size:12px; color:#64748b; margin-top:10px;">
+    <p>Pro: Nivas Kumar Rana | Anvi General Store & CSC Center</p>
+    <p style="margin-top:4px;"><a href="https://anviganaralstore.github.io" style="color:#0f4c81; font-weight:600;">Visit Shop Website</a></p>
+  </div>
+</div>
+
+<!-- ADMIN VIEW -->
+<div class="container" id="adminView">
   <div class="summary-card">
     <div class="sum-box sum-give">
       <small>Total Due (Receivable)</small>
@@ -225,7 +271,7 @@
   <div id="customerList"><div class="empty">Loading data...</div></div>
 </div>
 
-<button class="fab" onclick="openAddCustomer()">+ Add Customer</button>
+<button class="fab" id="adminFab" onclick="openAddCustomer()">+ Add Customer</button>
 
 <!-- UPI Settings Modal -->
 <div class="modal" id="upiModal" style="z-index:350;">
@@ -359,6 +405,7 @@
   import { getDatabase, ref, push, set, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
   const ADMIN_PIN = "6200";
+  const BASE_STATEMENT_URL = "https://anviganaralstore.github.io/khata.html";
   const firebaseConfig = {
     databaseURL: "https://anvi-khata-default-rtdb.asia-southeast1.firebasedatabase.app"
   };
@@ -375,41 +422,115 @@
   let currentBillText = "";
   let currentBillFilename = "Anvi-Bill.png";
 
-  // Unlock Logic
-  window.unlockApp = function() {
-    const val = document.getElementById("pinInput").value.trim();
-    if (val === ADMIN_PIN) {
-      sessionStorage.setItem("anvi_unlocked", "1");
-      document.getElementById("lockScreen").style.display = "none";
-    } else {
-      document.getElementById("pinError").style.display = "block";
-    }
-  };
-  if (sessionStorage.getItem("anvi_unlocked") === "1") {
+  // Check if Customer opened their Public Statement Link (?id=...)
+  const urlParams = new URLSearchParams(window.location.search);
+  const publicCustId = urlParams.get("id");
+
+  if (publicCustId) {
+    // Customer Read-Only Statement Mode (No PIN required)
     document.getElementById("lockScreen").style.display = "none";
+    document.getElementById("adminView").style.display = "none";
+    document.getElementById("adminFab").style.display = "none";
+    document.getElementById("adminHeaderBtns").style.display = "none";
+    document.getElementById("publicView").style.display = "block";
+
+    onValue(settingsRef, (snap) => {
+      if (snap.val() && snap.val().upiId) shopSettings = snap.val();
+    });
+
+    onValue(ref(db, `customers/${publicCustId}`), (snap) => {
+      const c = snap.val();
+      if (!c) {
+        document.getElementById("pubCustName").innerText = "Record Not Found";
+        document.getElementById("pubTxList").innerHTML = `<div class="empty">Invalid or deleted statement link.</div>`;
+        return;
+      }
+      renderPublicStatement(c);
+    });
+  } else {
+    // Admin Mode
+    window.unlockApp = function() {
+      const val = document.getElementById("pinInput").value.trim();
+      if (val === ADMIN_PIN) {
+        sessionStorage.setItem("anvi_unlocked", "1");
+        document.getElementById("lockScreen").style.display = "none";
+      } else {
+        document.getElementById("pinError").style.display = "block";
+      }
+    };
+    if (sessionStorage.getItem("anvi_unlocked") === "1") {
+      document.getElementById("lockScreen").style.display = "none";
+    }
+
+    onValue(settingsRef, (snap) => {
+      if (snap.val() && snap.val().upiId) shopSettings = snap.val();
+    });
+
+    onValue(customersRef, (snapshot) => {
+      allCustomers = snapshot.val() || {};
+      document.getElementById("syncDot").style.background = "#4ade80";
+      document.getElementById("syncText").innerText = "Live";
+      renderCustomers();
+      if (activeCustId && allCustomers[activeCustId]) {
+        renderCustomerDetail(activeCustId);
+      }
+    }, () => {
+      document.getElementById("syncDot").style.background = "#f87171";
+      document.getElementById("syncText").innerText = "Offline";
+    });
   }
 
-  // Listen to UPI Settings (Fallback to 6200076771@okbizaxis)
-  onValue(settingsRef, (snap) => {
-    const data = snap.val();
-    if (data && data.upiId) {
-      shopSettings = data;
-    }
-  });
+  function renderPublicStatement(c) {
+    document.getElementById("pubCustName").innerText = c.name;
+    document.getElementById("pubCustPhone").innerText = `Mobile: ${c.phone}` + (c.addr ? ` • ${c.addr}` : "");
 
-  // Real-Time Sync for Customers
-  onValue(customersRef, (snapshot) => {
-    allCustomers = snapshot.val() || {};
-    document.getElementById("syncDot").style.background = "#4ade80";
-    document.getElementById("syncText").innerText = "Live";
-    renderCustomers();
-    if (activeCustId && allCustomers[activeCustId]) {
-      renderCustomerDetail(activeCustId);
+    const bal = calcBalance(c.transactions);
+    const dueEl = document.getElementById("pubTotalDue");
+    dueEl.innerText = "₹" + Math.abs(bal).toLocaleString('en-IN') + (bal > 0 ? " (Due)" : (bal < 0 ? " (Advance)" : " (Clear)"));
+    dueEl.style.color = bal > 0 ? "#d93025" : "#188038";
+
+    const paySec = document.getElementById("pubPaySection");
+    if (bal > 0) {
+      paySec.style.display = "block";
+      const upiUri = buildUpiLink(bal);
+      document.getElementById("pubUpiText").innerText = `UPI ID: ${shopSettings.upiId} (${shopSettings.upiName})`;
+      document.getElementById("pubDirectPayBtn").href = upiUri;
+      const qrBox = document.getElementById("publicQrBox");
+      qrBox.innerHTML = "";
+      new QRCode(qrBox, {
+        text: upiUri,
+        width: 190,
+        height: 190,
+        colorDark: "#0f172a",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    } else {
+      paySec.style.display = "none";
     }
-  }, () => {
-    document.getElementById("syncDot").style.background = "#f87171";
-    document.getElementById("syncText").innerText = "Offline";
-  });
+
+    const listEl = document.getElementById("pubTxList");
+    if (!c.transactions) {
+      listEl.innerHTML = `<div class="empty">No transactions found.</div>`;
+      return;
+    }
+    const txIds = Object.keys(c.transactions).reverse();
+    listEl.innerHTML = txIds.map(tid => {
+      const t = c.transactions[tid];
+      const isGive = t.type === "give";
+      return `
+        <div class="tx-item">
+          <div class="tx-meta">
+            <strong>${t.note || (isGive ? "Goods / Service" : "Payment Received")}</strong>
+            <small>${t.date || ""} • ${isGive ? "Credit (+)" : "Paid (-)"}</small>
+          </div>
+          <strong style="color:${isGive ? '#d93025' : '#188038'}; font-size:15px;">
+            ${isGive ? '+' : '-'}₹${Number(t.amount).toLocaleString('en-IN')}
+          </strong>
+        </div>
+      `;
+    }).join("");
+  }
 
   window.openUpiSettings = () => {
     document.getElementById("upiIdInput").value = shopSettings.upiId || "6200076771@okbizaxis";
@@ -554,10 +675,11 @@
     document.getElementById("detailModal").classList.add("open");
   };
 
-  // English Digital Bill Text Format
-  function buildBillText(c, bal, tx) {
+  // English Digital Bill Text with Clickable Full Statement Link
+  function buildBillText(custId, c, bal, tx) {
     const nowStr = tx && tx.date ? tx.date : new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     const billNo = "INV-" + String(tx && tx.ts ? tx.ts : Date.now()).slice(-5);
+    const statementLink = `${BASE_STATEMENT_URL}?id=${custId}`;
 
     let bill = `🧾 *DIGITAL PAYMENT / CREDIT RECEIPT*\n`;
     bill += `🏪 *ANVI GENERAL STORE & CSC CENTER*\n`;
@@ -590,19 +712,21 @@
     }
 
     bill += `━━━━━━━━━━━━━━━━━━\n`;
-    bill += `🙏 _Thank you for shopping at Anvi General Store!_\n`;
-    bill += `🌐 https://anviganaralstore.github.io`;
+    bill += `🔗 *View Full Statement & Pay:*\n${statementLink}\n`;
+    bill += `🙏 _Thank you for shopping at Anvi General Store!_`;
     return bill;
   }
 
-  function buildShortSmsText(c, bal, tx) {
+  function buildShortSmsText(custId, c, bal, tx) {
+    const statementLink = `${BASE_STATEMENT_URL}?id=${custId}`;
     let sms = `ANVI GENERAL STORE & CSC CENTER (Damakunda)\nCustomer: ${c.name}\n`;
     if (tx) {
       sms += tx.type === "give"
         ? `Today's Amount (Credit): Rs.${tx.amount} (${tx.note || 'Item/Service'})\n`
         : `Today's Amount (Paid): Rs.${tx.amount}\n`;
     }
-    sms += bal > 0 ? `Total Due Amount: Rs.${bal}\nUPI: ${shopSettings.upiId}\n` : `Account Clear (Total Due: Rs.0)\n`;
+    sms += bal > 0 ? `Total Due Amount: Rs.${bal}\n` : `Account Clear (Total Due: Rs.0)\n`;
+    sms += `Full Statement: ${statementLink}\n`;
     sms += `Pro: Nivas Kumar Rana (+916200076771)`;
     return sms;
   }
@@ -624,8 +748,8 @@
       latestTx = c.transactions[keys[keys.length - 1]];
     }
     const cleanPhone = "91" + c.phone.replace(/\D/g, "").slice(-10);
-    document.getElementById("waShareBtn").href = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(buildBillText(c, bal, latestTx))}`;
-    document.getElementById("smsShareBtn").href = `sms:${c.phone}?body=${encodeURIComponent(buildShortSmsText(c, bal, latestTx))}`;
+    document.getElementById("waShareBtn").href = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(buildBillText(id, c, bal, latestTx))}`;
+    document.getElementById("smsShareBtn").href = `sms:${c.phone}?body=${encodeURIComponent(buildShortSmsText(id, c, bal, latestTx))}`;
 
     const histEl = document.getElementById("txHistory");
     if (!c.transactions) {
@@ -668,10 +792,9 @@
       tx = c.transactions[keys[keys.length - 1]];
     }
 
-    currentBillText = buildBillText(c, bal, tx);
+    currentBillText = buildBillText(activeCustId, c, bal, tx);
     currentBillFilename = `Bill-${c.name.replace(/\s+/g, '_')}.png`;
 
-    // Generate QR Code offscreen
     const qrHolder = document.getElementById("hiddenQrHolder");
     qrHolder.innerHTML = "";
     const upiUri = buildUpiLink(bal > 0 ? bal : 0);
@@ -763,7 +886,6 @@
       ctx.lineTo(710, 422);
       ctx.stroke();
 
-      // Table Header (English)
       ctx.fillStyle = "#0f4c81";
       ctx.fillRect(50, 440, 660, 44);
       ctx.fillStyle = "#ffffff";
@@ -773,7 +895,6 @@
       ctx.fillText("Today's Amount", 690, 469);
       ctx.textAlign = "left";
 
-      // Row Content
       ctx.fillStyle = "#f8fafc";
       ctx.fillRect(50, 484, 660, 110);
       ctx.strokeStyle = "#e2e8f0";
@@ -799,7 +920,6 @@
         ctx.fillText("Account Balance Statement", 70, 548);
       }
 
-      // Total Due Amount Highlight Box (English)
       const isDue = bal > 0;
       ctx.fillStyle = isDue ? "#fef2f2" : "#f0fdf4";
       ctx.fillRect(50, 615, 660, 88);
@@ -816,7 +936,6 @@
       ctx.fillText(`₹${Math.abs(bal).toLocaleString('en-IN')}`, 685, 672);
       ctx.textAlign = "left";
 
-      // QR Code Section + Stamp + Sign
       const qrCanvas = qrHolder.querySelector("canvas");
       if (qrCanvas) {
         ctx.strokeStyle = "#0f4c81";
@@ -838,7 +957,6 @@
         ctx.fillText("GPay • PhonePe • Paytm • BHIM", 225, 828);
       }
 
-      // Stamp Badge
       ctx.save();
       ctx.translate(605, 770);
       ctx.rotate(-0.08);
@@ -851,7 +969,6 @@
       ctx.fillText(isDue ? "PAYMENT DUE" : "PAID / CLEAR", 0, 6);
       ctx.restore();
 
-      // Signature
       ctx.textAlign = "right";
       ctx.fillStyle = "#334155";
       ctx.font = "italic bold 20px 'Segoe UI', sans-serif";
@@ -860,7 +977,6 @@
       ctx.fillStyle = "#64748b";
       ctx.fillText("Authorized Signatory", 700, 910);
 
-      // Bottom Bar
       ctx.fillStyle = "#0f4c81";
       ctx.fillRect(20, 975, 720, 65);
       ctx.fillStyle = "#ffffff";
