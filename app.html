@@ -276,14 +276,12 @@
   <!-- Header -->
   <div class="app-header">
     <div class="store-info" onclick="tapAdminSecret()">
-
       <img src="logo.png" alt="Logo" />
       <div>
         <div class="store-title">Anvi Khata Book <span class="pro-pill" id="headerPlanBadge">FREE</span></div>
         <div class="store-sub">Anvi General Store & CSC • Damakunda</div>
       </div>
     </div>
-     
   </div>
 
   <!-- 1. LEDGER SCREEN -->
@@ -419,7 +417,7 @@
     </button>
   </nav>
 
-  <!-- More Drawer (9 Options including Banners) -->
+  <!-- More Drawer -->
   <div class="more-overlay" id="moreOverlay" onclick="if(event.target===this) toggleMoreDrawer()">
     <div class="more-drawer">
       <div class="more-grid">
@@ -427,7 +425,6 @@
         <button class="more-opt" onclick="openMoreOption('profile')"><div class="more-circle">👤</div><span>Profile</span></button>
         <button class="more-opt" onclick="openMoreOption('help')"><div class="more-circle">🙏</div><span>Help</span></button>
         <button class="more-opt" onclick="openMoreOption('settings')"><div class="more-circle">⚙️</div><span>Settings</span></button>
-        
         <button class="more-opt" onclick="openMoreOption('banners')"><div class="more-circle">🖼️</div><span>Banners</span></button>
         <button class="more-opt" onclick="openMoreOption('stock')"><div class="more-circle">📦<span class="lock-tag pro-lock">PRO</span></div><span>Stock Management</span></button>
         <button class="more-opt" onclick="openMoreOption('multidevice')"><div class="more-circle">📱<span class="lock-tag pro-lock">PRO</span></div><span>Multi Device</span></button>
@@ -449,10 +446,10 @@
           <option value="customer">Customer (ग्राहक - पैसा लेना है)</option>
           <option value="supplier">Supplier (सप्लायर - सामान खरीदा)</option>
         </select>
-      </div><button type="button" onclick="pickFromPhoneContacts()" style="width:100%; background:#eff6ff; color:#1d4ed8; border:1.5px dashed #3b82f6; padding:10px; border-radius:10px; font-weight:700; font-size:13.5px; margin-bottom:12px; cursor:pointer;">
-  📒 Phone Contact List se Chunein
+      </div>
+      <button type="button" onclick="pickFromPhoneContacts()" style="width:100%; background:#eff6ff; color:#1d4ed8; border:1.5px dashed #3b82f6; padding:10px; border-radius:10px; font-weight:700; font-size:13.5px; margin-bottom:12px; cursor:pointer;">
+        📒 Phone Contact List se Chunein
       </button>
-      
       <div class="form-group"><label>Poora Naam *</label><input type="text" id="accName" placeholder="Jaise: Rajesh Kumar" /></div>
       <div class="form-group"><label>Mobile Number (WhatsApp ke liye)</label><input type="tel" id="accPhone" placeholder="10 digit mobile number" /></div>
       <div class="form-group"><label>Due Date (Vasooli ki tarikh - Optional)</label><input type="date" id="accDueDate" /></div>
@@ -481,8 +478,11 @@
           <button class="mini-btn" style="color:#dc2626;" onclick="deleteCurrentAccount()">🗑️</button>
         </div>
       </div>
+
       <div class="tx-list" id="txList"></div>
-            <div id="txFormWrap" style="display:none; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px; margin-top:10px;">
+
+      <!-- Conditional Amount + Slip/Screenshot Form (Hidden until Gave/Got clicked) -->
+      <div id="txFormWrap" style="display:none; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px; margin-top:10px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
           <strong id="txFormTitle" style="font-size:14px; color:#0f172a;">Entry Jodein</strong>
           <button type="button" onclick="cancelTxForm()" style="background:none; border:none; color:#64748b; font-size:13px; cursor:pointer;">✕ Band</button>
@@ -490,17 +490,17 @@
         <div class="form-group" style="margin-bottom:8px;"><input type="number" id="txAmount" placeholder="Amount (₹) darj karein" /></div>
         <div class="form-group" style="margin-bottom:8px;"><input type="text" id="txNote" placeholder="Item / Bill Note (Optional)" /></div>
         <div class="form-group" style="margin-bottom:10px;">
-          <label style="font-size:12px; color:#475569; display:block; margin-bottom:4px;">📎 Slip / Screenshot Jodein (Optional)</label>
+          <label style="font-size:12px; color:#475569; display:block; margin-bottom:4px;">📎 Slip / Screenshot / Photo Jodein (Optional)</label>
           <input type="file" id="txSlipInput" accept="image/*" onchange="handleTxSlip(this)" style="font-size:12px; width:100%;" />
           <div id="txSlipPreview" style="margin-top:6px;"></div>
         </div>
         <button type="button" id="txSubmitBtn" class="btn-primary" onclick="submitTransaction()">Save Entry</button>
       </div>
+
       <div class="tx-btns" id="txActionBtns">
         <button class="btn-gave" onclick="openTxForm('gave')">➖ Udhar Diya (Gave)</button>
         <button class="btn-got" onclick="openTxForm('got')">➕ Jama Hua (Got)</button>
       </div>
-
     </div>
   </div>
 
@@ -517,7 +517,7 @@
     const AVATAR_COLORS = ['#0284c7', '#db2777', '#65a30d', '#7c3aed', '#ea580c', '#0d9488'];
 
     const DEFAULT_BANNERS = [
-            {
+      {
         title: '🎉 Launch Offer! Sab Kuch 100% FREE',
         sub: 'Unlimited Khata, 4 Bill Templates, Stock & WhatsApp Vasooli bilkul free!',
         bg: '#dcfce7',
@@ -525,7 +525,6 @@
         icon: '🎁',
         action: 'bills'
       },
-
       {
         title: 'Anvi General Store & CSC Center',
         sub: 'Rashan, Cosmetics, PAN/Aadhaar, Recharge & Online Seva • Damakunda',
@@ -548,8 +547,7 @@
     let profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{"name":"Nivas Kumar Rana","shop":"Anvi General Store & CSC Center","upi":""}');
     let stocks = JSON.parse(localStorage.getItem(STOCK_KEY) || '[]');
     let banners = JSON.parse(localStorage.getItem(BANNER_KEY) || JSON.stringify(DEFAULT_BANNERS));
-    let isPro = true; // Launch Offer: Sab kuch abhi sabke liye FREE hai
-
+    let isPro = true;
 
     let currentTab = 'customer';
     let selectedAccId = null;
@@ -868,7 +866,7 @@
       }
     }
 
-    /* BANNER MANAGER (Add / Delete / Reset Sliding Banners) */
+    /* BANNER MANAGER */
     function renderBannerManager() {
       const box = document.getElementById('toolContent');
       box.innerHTML = `
@@ -1119,132 +1117,132 @@
       document.getElementById('accName').value = '';
       document.getElementById('accPhone').value = '';
       document.getElementById('accDueDate').value = '';
-      document.getElementById('addModal').classList.add('open');}
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-function saveAccount() {
-  const name = document.getElementById('accName').value.trim();
-  if (!name) return alert('Kripya naam darj karein!');
-  accounts.unshift({
-    id: Date.now().toString(),
-    type: document.getElementById('accType').value,
-    name,
-    phone: document.getElementById('accPhone').value.trim(),
-    dueDate: document.getElementById('accDueDate').value,
-    createdAt: getTodayStr(),
-    transactions: []
-  });
-  closeModal('addModal');
-  saveData();
-  renderList();
-}
+      document.getElementById('addModal').classList.add('open');
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function saveAccount() {
+      const name = document.getElementById('accName').value.trim();
+      if (!name) return alert('Kripya naam darj karein!');
+      accounts.unshift({
+        id: Date.now().toString(),
+        type: document.getElementById('accType').value,
+        name,
+        phone: document.getElementById('accPhone').value.trim(),
+        dueDate: document.getElementById('accDueDate').value,
+        createdAt: getTodayStr(),
+        transactions: []
+      });
+      closeModal('addModal');
+      saveData();
+      renderList();
+    }
 
     let pendingTxType = 'gave';
-let pendingTxSlip = '';
+    let pendingTxSlip = '';
 
-function openTxForm(type) {
-  pendingTxType = type;
-  pendingTxSlip = '';
-  const wrap = document.getElementById('txFormWrap');
-  const title = document.getElementById('txFormTitle');
-  const btn = document.getElementById('txSubmitBtn');
-  document.getElementById('txAmount').value = '';
-  document.getElementById('txNote').value = '';
-  document.getElementById('txSlipInput').value = '';
-  document.getElementById('txSlipPreview').innerHTML = '';
+    function openTxForm(type) {
+      pendingTxType = type;
+      pendingTxSlip = '';
+      const wrap = document.getElementById('txFormWrap');
+      const title = document.getElementById('txFormTitle');
+      const btn = document.getElementById('txSubmitBtn');
+      document.getElementById('txAmount').value = '';
+      document.getElementById('txNote').value = '';
+      document.getElementById('txSlipInput').value = '';
+      document.getElementById('txSlipPreview').innerHTML = '';
 
-  if (type === 'gave') {
-    title.textContent = '➖ Udhar Diya (You Gave)';
-    title.style.color = '#dc2626';
-    btn.style.background = '#dc2626';
-    btn.textContent = 'Save Udhar Entry';
-  } else {
-    title.textContent = '➕ Jama Hua (You Got)';
-    title.style.color = '#16a34a';
-    btn.style.background = '#16a34a';
-    btn.textContent = 'Save Jama Entry';
-  }
-  document.getElementById('txActionBtns').style.display = 'none';
-  wrap.style.display = 'block';
-  setTimeout(() => document.getElementById('txAmount').focus(), 100);
-}
+      if (type === 'gave') {
+        title.textContent = '➖ Udhar Diya (You Gave)';
+        title.style.color = '#dc2626';
+        btn.style.background = '#dc2626';
+        btn.textContent = 'Save Udhar Entry';
+      } else {
+        title.textContent = '➕ Jama Hua (You Got)';
+        title.style.color = '#16a34a';
+        btn.style.background = '#16a34a';
+        btn.textContent = 'Save Jama Entry';
+      }
+      document.getElementById('txActionBtns').style.display = 'none';
+      wrap.style.display = 'block';
+      setTimeout(() => document.getElementById('txAmount').focus(), 100);
+    }
 
-function cancelTxForm() {
-  document.getElementById('txFormWrap').style.display = 'none';
-  document.getElementById('txActionBtns').style.display = 'flex';
-  pendingTxSlip = '';
-}
+    function cancelTxForm() {
+      document.getElementById('txFormWrap').style.display = 'none';
+      document.getElementById('txActionBtns').style.display = 'grid';
+      pendingTxSlip = '';
+    }
 
-function handleTxSlip(input) {
-  const file = input.files && input.files[0];
-  if (!file) { pendingTxSlip = ''; return; }
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    const img = new Image();
-    img.onload = function() {
-      const canvas = document.createElement('canvas');
-      const maxW = 550;
-      const scale = img.width > maxW ? maxW / img.width : 1;
-      canvas.width = img.width * scale;
-      canvas.height = img.height * scale;
-      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-      pendingTxSlip = canvas.toDataURL('image/jpeg', 0.65);
-      document.getElementById('txSlipPreview').innerHTML = `<img src="${pendingTxSlip}" style="max-height:70px; border-radius:8px; border:1px solid #cbd5e1;" /> <span style="font-size:11px; color:#16a34a;">✓ Slip Ready</span>`;
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
-}
+    function handleTxSlip(input) {
+      const file = input.files && input.files[0];
+      if (!file) { pendingTxSlip = ''; return; }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxW = 550;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          pendingTxSlip = canvas.toDataURL('image/jpeg', 0.65);
+          document.getElementById('txSlipPreview').innerHTML = `<img src="${pendingTxSlip}" style="max-height:70px; border-radius:8px; border:1px solid #cbd5e1;" /> <span style="font-size:11px; color:#16a34a;">✓ Slip Ready</span>`;
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
 
-function viewTxSlip(src) {
-  const w = window.open('');
-  if (w) {
-    w.document.write(`<body style="margin:0;background:#0f172a;display:flex;align-items:center;justify-content:center;min-height:100vh;"><img src="${src}" style="max-width:100%;max-height:100vh;"/></body>`);
-  }
-}
+    function viewTxSlip(src) {
+      const w = window.open('');
+      if (w) {
+        w.document.write(`<body style="margin:0;background:#0f172a;display:flex;align-items:center;justify-content:center;min-height:100vh;"><img src="${src}" style="max-width:100%;max-height:100vh;"/></body>`);
+      }
+    }
 
-function openDetail(id) {
-  selectedAccId = id;
-  const acc = accounts.find(a => a.id === id);
-  if (!acc) return;
-  const bal = getBalance(acc);
-  document.getElementById('detName').textContent = acc.name;
-  document.getElementById('detSub').textContent = `${acc.type === 'supplier' ? 'Supplier' : 'Customer'}${acc.phone ? ' • ' + acc.phone : ''}`;
-  const balEl = document.getElementById('detBal');
-  balEl.textContent = `₹${Math.abs(bal)}`;
-  balEl.style.color = bal >= 0 ? '#dc2626' : '#16a34a';
-  const txEl = document.getElementById('txList');
-  txEl.innerHTML = acc.transactions.length ? acc.transactions.slice().reverse().map(t => `
-    <div class="tx-row">
-      <div>
-        <div style="font-weight:700;">${t.note || (t.type === 'gave' ? 'Udhar Diya' : 'Jama Hua')}</div>
-        <div style="font-size:11px; color:#64748b;">${t.date || ''} ${t.slip ? `<button type="button" onclick="viewTxSlip('${t.slip}')" style="margin-left:6px; background:#e0f2fe; color:#0369a1; border:none; border-radius:6px; padding:2px 7px; font-size:11px; font-weight:700; cursor:pointer;">🖼️ Slip Dekhein</button>` : ''}</div>
-      </div>
-      <div style="font-weight:800; color:${t.type === 'gave' ? '#dc2626' : '#16a34a'};">${t.type === 'gave' ? '-' : '+'} ₹${t.amount}</div>
-    </div>`).join('') : '<div style="text-align:center; color:#94a3b8; font-size:13px; padding:16px;">Abhi koi len-den nahi hai</div>';
-  cancelTxForm();
-  document.getElementById('detailModal').classList.add('open');
-}
+    function openDetail(id) {
+      selectedAccId = id;
+      const acc = accounts.find(a => a.id === id);
+      if (!acc) return;
+      const bal = getBalance(acc);
+      document.getElementById('detName').textContent = acc.name;
+      document.getElementById('detSub').textContent = `${acc.type === 'supplier' ? 'Supplier' : 'Customer'}${acc.phone ? ' • ' + acc.phone : ''}`;
+      const balEl = document.getElementById('detBalance');
+      balEl.textContent = `₹${Math.abs(bal).toLocaleString('en-IN')}`;
+      balEl.style.color = bal >= 0 ? '#dc2626' : '#16a34a';
+      const txEl = document.getElementById('txList');
+      txEl.innerHTML = acc.transactions.length ? acc.transactions.slice().reverse().map(t => `
+        <div class="tx-row">
+          <div>
+            <div style="font-weight:700;">${t.note || (t.type === 'gave' ? 'Udhar Diya' : 'Jama Hua')}</div>
+            <div style="font-size:11px; color:#64748b;">${t.date || ''} ${t.slip ? `<button type="button" onclick="viewTxSlip('${t.slip}')" style="margin-left:6px; background:#e0f2fe; color:#0369a1; border:none; border-radius:6px; padding:2px 7px; font-size:11px; font-weight:700; cursor:pointer;">🖼️ Slip Dekhein</button>` : ''}</div>
+          </div>
+          <div style="font-weight:800; color:${t.type === 'gave' ? '#dc2626' : '#16a34a'};">${t.type === 'gave' ? '-' : '+'} ₹${t.amount}</div>
+        </div>`).join('') : '<div style="text-align:center; color:#94a3b8; font-size:13px; padding:16px;">Abhi koi len-den nahi hai</div>';
+      cancelTxForm();
+      document.getElementById('detailModal').classList.add('open');
+    }
 
-function submitTransaction() {
-  const amt = parseFloat(document.getElementById('txAmount').value);
-  if (!amt || amt <= 0) return alert('Sahi amount darj karein!');
-  const acc = accounts.find(a => a.id === selectedAccId);
-  if (!acc) return;
-  const note = document.getElementById('txNote').value.trim();
-  acc.transactions.push({
-    id: Date.now().toString(),
-    type: pendingTxType,
-    amount: amt,
-    note: note,
-    slip: pendingTxSlip,
-    date: new Date().toLocaleDateString('en-IN')
-  });
-  pendingTxSlip = '';
-  saveData();
-  openDetail(selectedAccId);
-}
+    function submitTransaction() {
+      const amt = parseFloat(document.getElementById('txAmount').value);
+      if (!amt || amt <= 0) return alert('Sahi amount darj karein!');
+      const acc = accounts.find(a => a.id === selectedAccId);
+      if (!acc) return;
+      const note = document.getElementById('txNote').value.trim();
+      acc.transactions.push({
+        id: Date.now().toString(),
+        type: pendingTxType,
+        amount: amt,
+        note: note,
+        slip: pendingTxSlip,
+        date: new Date().toLocaleDateString('en-IN')
+      });
+      pendingTxSlip = '';
+      saveData();
+      openDetail(selectedAccId);
+    }
 
-      
     function editDueDate() {
       const acc = accounts.find(a => a.id === selectedAccId);
       if (!acc) return;
@@ -1298,7 +1296,9 @@ function submitTransaction() {
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
     renderBanners();
     updateProUI();
-    renderList();    let adminTapCount = 0;
+    renderList();
+
+    let adminTapCount = 0;
     function tapAdminSecret() {
       adminTapCount++;
       if (adminTapCount >= 5) {
@@ -1311,29 +1311,29 @@ function submitTransaction() {
         }
       }
     }
-async function pickFromPhoneContacts() {
-  try {
-    if ('contacts' in navigator && 'ContactsManager' in window) {
-      const contacts = await navigator.contacts.select(['name', 'tel'], { multiple: false });
-      if (contacts && contacts.length > 0) {
-        const c = contacts[0];
-        const name = (c.name && c.name[0]) ? c.name[0].trim() : '';
-        let phone = (c.tel && c.tel[0]) ? c.tel[0].replace(/\D/g, '') : '';
-        if (phone.length > 10) phone = phone.slice(-10);
 
-        const nameInput = document.querySelector('#addModal input[type="text"]');
-        const phoneInput = document.querySelector('#addModal input[type="tel"], #addModal input[type="number"]');
-        if (nameInput && name) nameInput.value = name;
-        if (phoneInput && phone) phoneInput.value = phone;
+    async function pickFromPhoneContacts() {
+      try {
+        if ('contacts' in navigator && 'ContactsManager' in window) {
+          const contacts = await navigator.contacts.select(['name', 'tel'], { multiple: false });
+          if (contacts && contacts.length > 0) {
+            const c = contacts[0];
+            const name = (c.name && c.name[0]) ? c.name[0].trim() : '';
+            let phone = (c.tel && c.tel[0]) ? c.tel[0].replace(/\D/g, '') : '';
+            if (phone.length > 10) phone = phone.slice(-10);
+
+            const nameInput = document.querySelector('#addModal input[type="text"]');
+            const phoneInput = document.querySelector('#addModal input[type="tel"], #addModal input[type="number"]');
+            if (nameInput && name) nameInput.value = name;
+            if (phoneInput && phone) phoneInput.value = phone;
+          }
+        } else {
+          alert('📱 Aapke phone/browser mein direct Contact Picker support nahi hai. Kripya Chrome browser mein kholein ya naam/number type karein.');
+        }
+      } catch (err) {
+        console.log('Contact pick cancelled', err);
       }
-    } else {
-      alert('📱 Aapke phone/browser mein direct Contact Picker support nahi hai. Kripya Chrome browser mein kholein ya naam/number type karein.');
     }
-  } catch (err) {
-    console.log('Contact pick cancelled', err);
-  }
-}
-
   </script>
 </body>
 </html>
