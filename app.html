@@ -1215,6 +1215,28 @@
         }
       }
     }
+async function pickFromPhoneContacts() {
+  try {
+    if ('contacts' in navigator && 'ContactsManager' in window) {
+      const contacts = await navigator.contacts.select(['name', 'tel'], { multiple: false });
+      if (contacts && contacts.length > 0) {
+        const c = contacts[0];
+        const name = (c.name && c.name[0]) ? c.name[0].trim() : '';
+        let phone = (c.tel && c.tel[0]) ? c.tel[0].replace(/\D/g, '') : '';
+        if (phone.length > 10) phone = phone.slice(-10);
+
+        const nameInput = document.querySelector('#addModal input[type="text"]');
+        const phoneInput = document.querySelector('#addModal input[type="tel"], #addModal input[type="number"]');
+        if (nameInput && name) nameInput.value = name;
+        if (phoneInput && phone) phoneInput.value = phone;
+      }
+    } else {
+      alert('📱 Aapke phone/browser mein direct Contact Picker support nahi hai. Kripya Chrome browser mein kholein ya naam/number type karein.');
+    }
+  } catch (err) {
+    console.log('Contact pick cancelled', err);
+  }
+}
 
   </script>
 </body>
