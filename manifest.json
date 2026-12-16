@@ -1,22 +1,28 @@
 {
-  "name": "Anvi Digital Khata - Anvi General Store & CSC",
+  "id": "https://anviganaralstore.github.io/app.html",
+  "name": "Anvi Khata Book - Digital Khata",
   "short_name": "Anvi Khata",
-  "description": "Free Digital Khata & Payment App powered by Anvi General Store & CSC Center, Damakunda.",
-  "start_url": "/app.html",
+  "description": "Free Digital Khata & Payment App by Anvi General Store & CSC Center",
+  "start_url": "https://anviganaralstore.github.io/app.html",
+  "scope": "https://anviganaralstore.github.io/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "background_color": "#0f4c81",
   "theme_color": "#0f4c81",
   "orientation": "portrait",
+  "categories": ["finance", "business"],
   "icons": [
     {
       "src": "https://anviganaralstore.github.io/logo.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "https://anviganaralstore.github.io/logo.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
