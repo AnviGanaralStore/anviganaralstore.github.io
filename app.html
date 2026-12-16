@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anvi Digital Khata App - Anvi General Store & CSC Center</title>
+  <meta name="theme-color" content="#0f4c81" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="https://anviganaralstore.github.io/logo.png" />
+  <link rel="apple-touch-icon" href="https://anviganaralstore.github.io/logo.png" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #093256;
+      --gold: #eab308;
+      --red: #d93025;
+      --red-bg: #fce8e6;
+      --green: #188038;
+      --green-bg: #e6f4ea;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 85px; }
+
+    /* Branded Top Header (Always Shows Anvi General Store) */
+    header {
+      background: linear-gradient(135deg, #0f4c81, #093256);
+      color: #fff; padding: 12px 14px;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+      border-bottom: 3px solid var(--gold);
+    }
+    .header-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 42px; height: 42px; border-radius: 50%; background: #fff; border: 2px solid var(--gold); }
+    .brand h1 { font-size: 15px; line-height: 1.2; color: #fff; }
+    .brand span { font-size: 11px; color: #fde047; display: block; }
+    .header-btns { display: flex; align-items: center; gap: 6px; }
+    .pay-shop-btn {
+      background: var(--gold); color: #0f172a; border: none; padding: 6px 10px;
+      border-radius: 20px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .install-btn {
+      background: #22c55e; color: #fff; border: none; padding: 6px 10px;
+      border-radius: 20px; font-size: 11px; font-weight: 700; cursor: pointer; display: none;
+    }
+
+    .container { max-width: 640px; margin: 0 auto; padding: 14px; }
+
+    /* Auth / Login Card */
+    .auth-card {
+      background: #fff; border-radius: 16px; padding: 22px 18px; margin-top: 10px;
+      box-shadow: 0 8px 24px rgba(15, 76, 129, 0.12); border: 1px solid #e2e8f0;
+    }
+    .auth-header { text-align: center; margin-bottom: 18px; }
+    .auth-header img { width: 68px; height: 68px; border-radius: 50%; border: 2px solid var(--gold); margin-bottom: 8px; }
+    .auth-header h2 { font-size: 18px; color: var(--primary); }
+    .auth-header p { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #475569; }
+    .form-group input, .form-group select {
+      width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 10px;
+      font-size: 15px; outline: none; background: #fff;
+    }
+    .form-group input:focus { border-color: var(--primary); }
+
+    .btn {
+      padding: 11px 12px; border: none; border-radius: 10px; font-size: 13px; font-weight: 600;
+      color: #fff; cursor: pointer; text-align: center; text-decoration: none; display: inline-block;
+    }
+    .btn-primary { background: var(--primary); width: 100%; font-size: 15px; padding: 12px; }
+    .btn-red { background: var(--red); }
+    .btn-green { background: var(--green); }
+    .btn-wa { background: #16a34a; }
+    .btn-sms { background: #0284c7; }
+    .btn-qr { background: #ea580c; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+
+    /* User Profile Strip */
+    .user-bar {
+      background: #fff; border-radius: 12px; padding: 11px 14px; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05); border-left: 4px solid var(--primary);
+    }
+    .user-bar strong { font-size: 14px; color: var(--primary); display: block; }
+    .user-bar small { font-size: 11px; color: var(--muted); }
+    .user-bar-actions { display: flex; gap: 6px; }
+    .mini-btn {
+      background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1;
+      padding: 5px 9px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+
+    /* Summary Card */
+    .summary-card {
+      background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .sum-box { padding: 10px; border-radius: 10px; text-align: center; }
+    .sum-give { background: var(--red-bg); color: var(--red); }
+    .sum-got { background: var(--green-bg); color: var(--green); }
+    .sum-box small { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
+    .sum-box strong { font-size: 19px; }
+
+    /* Search */
+    .search-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+    .search-bar input {
+      flex: 1; padding: 11px 14px; border-radius: 10px; border: 1px solid #cbd5e1;
+      font-size: 14px; outline: none; background: #fff;
+    }
+
+    /* Party List */
+    .cust-card {
+      background: var(--card); border-radius: 12px; padding: 13px 14px; margin-bottom: 9px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05); cursor: pointer;
+    }
+    .cust-info h3 { font-size: 15px; margin-bottom: 2px; }
+    .cust-info p { font-size: 12px; color: var(--muted); }
+    .cust-bal { text-align: right; }
+    .cust-bal strong { font-size: 16px; display: block; }
+    .cust-bal span { font-size: 11px; }
+    .due { color: var(--red); }
+    .adv { color: var(--green); }
+
+    .fab {
+      position: fixed; bottom: 20px; right: 20px; background: var(--primary); color: #fff;
+      border: none; padding: 14px 20px; border-radius: 50px; font-size: 14px; font-weight: 700;
+      box-shadow: 0 6px 18px rgba(15, 76, 129, 0.4); cursor: pointer; z-index: 90;
+    }
+
+    /* Modals */
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      z-index: 200; align-items: flex-end; justify-content: center;
+    }
+    .modal.open { display: flex; }
+    .modal-content {
+      background: #fff; width: 100%; max-width: 640px; border-radius: 18px 18px 0 0;
+      padding: 20px; max-height: 92vh; overflow-y: auto;
+    }
+    @media (min-width: 640px) {
+      .modal { align-items: center; padding: 20px; }
+      .modal-content { border-radius: 16px; }
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 14px;
+    }
+    .close-btn { background: none; border: none; font-size: 24px; cursor: pointer; color: var(--muted); }
+    .tx-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px; border-radius: 8px; background: #f8fafc; margin-bottom: 8px; font-size: 13px;
+    }
+    .tx-meta small { display: block; color: var(--muted); font-size: 11px; }
+    .qr-box {
+      display: inline-block; padding: 12px; background: #fff; border: 2px solid var(--primary);
+      border-radius: 12px; margin: 10px 0;
+    }
+    .empty { text-align: center; padding: 30px 15px; color: var(--muted); font-size: 13px; }
+    .footer-brand { text-align: center; font-size: 11px; color: var(--muted); margin-top: 18px; }
+  </style>
+</head>
+<body>
+
+<!-- Permanent Anvi General Store Header -->
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <img src="https://anviganaralstore.github.io/logo.png" alt="Anvi Logo">
+      <div>
+        <h1>Anvi General Store & CSC</h1>
+        <span>Damakunda, Sonaraithari • +91 6200076771</span>
+      </div>
+    </div>
+    <div class="header-btns">
+      <button id="installAppBtn" class="install-btn" onclick="triggerInstall()">📲 Install</button>
+      <button class="pay-shop-btn" onclick="openShopPayModal()">💳 Pay Shop</button>
+    </div>
+  </div>
+</header>
+
+<!-- SCREEN 1: USER LOGIN / REGISTER -->
+<div class="container" id="authSection">
+  <div class="auth-card">
+    <div class="auth-header">
+      <img src="https://anviganaralstore.github.io/logo.png" alt="Logo">
+      <h2>Apna Digital Khata Kholein</h2>
+      <p>Free Udhar-Jama Hisab App • Powered by <b>Anvi General Store</b></p>
+    </div>
+
+    <div class="form-group">
+      <label>Aapka Mobile Number (10 Digits) *</label>
+      <input type="tel" id="loginPhone" maxlength="10" placeholder="Apna 10-digit mobile number dalein" inputmode="numeric">
+    </div>
+    <div class="form-group" id="nameGroup">
+      <label>Aapka Naam / Dukaan Ka Naam *</label>
+      <input type="text" id="loginName" placeholder="Jaise: Rahul Kumar">
+    </div>
+    <div class="form-group">
+      <label>4-Digit Security PIN Banayein / Dalein *</label>
+      <input type="password" id="loginPin" maxlength="4" placeholder="****" inputmode="numeric">
+    </div>
+
+    <button class="btn btn-primary" onclick="handleUserAuth()">Khata Kholein / Register Karein</button>
+    <p id="authMsg" style="font-size:12px; color:#d93025; text-align:center; margin-top:10px;"></p>
+
+    <div style="margin-top:16px; padding-top:14px; border-top:1px dashed #cbd5e1; text-align:center;">
+      <p style="font-size:12px; color:#475569; margin-bottom:8px;">Anvi General Store ko online payment karne ke liye:</p>
+      <button class="btn btn-qr" style="width:100%;" onclick="openShopPayModal()">📲 Pay to Anvi General Store (UPI QR)</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 2: USER PERSONAL KHATA DASHBOARD -->
+<div class="container" id="dashboardSection" style="display:none;">
+  <!-- Logged-in User Info Bar -->
+  <div class="user-bar">
+    <div>
+      <strong id="dispUserName">User Name</strong>
+      <small id="dispUserPhone">Mobile: 0000000000</small>
+    </div>
+    <div class="user-bar-actions">
+      <button class="mini-btn" onclick="openUserSettings()">⚙️ My UPI</button>
+      <button class="mini-btn" style="color:#d93025;" onclick="logoutUser()">Logout</button>
+    </div>
+  </div>
+
+  <!-- User's Own Summary -->
+  <div class="summary-card">
+    <div class="sum-box sum-give">
+      <small>Aapko Lene Hain (Due)</small>
+      <strong id="uTotalDue">₹0</strong>
+    </div>
+    <div class="sum-box sum-got">
+      <small>Aapko Dene Hain (Adv)</small>
+      <strong id="uTotalAdv">₹0</strong>
+    </div>
+  </div>
+
+  <div class="search-bar">
+    <input type="text" id="uSearchInput" placeholder="Apne customer ka naam khojein..." oninput="renderUserParties()">
+  </div>
+
+  <div id="userPartyList"><div class="empty">Koi hisab nahi hai. "+ Naya Hisab" dabayein.</div></div>
+
+  <div class="footer-brand">
+    Powered by <b>Anvi General Store & CSC Center</b> (Damakunda, Deoghar)<br>
+    Pro: Nivas Kumar Rana | <a href="https://anviganaralstore.github.io" style="color:#0f4c81;">Visit Store Website</a>
+  </div>
+</div>
+
+<button class="fab" id="addPartyFab" style="display:none;" onclick="openAddPartyModal()">+ Naya Hisab</button>
+
+<!-- MODAL: PAY TO ANVI GENERAL STORE (Permanent Shop QR) -->
+<div class="modal" id="shopPayModal" style="z-index:350;">
+  <div class="modal-content" style="text-align:center;">
+    <div class="modal-header">
+      <h3>Pay to Anvi General Store</h3>
+      <button class="close-btn" onclick="closeModal('shopPayModal')">&times;</button>
+    </div>
+    <p style="font-size:14px; font-weight:700; color:#0f4c81;">ANVI GENERAL STORE & CSC CENTER</p>
+    <p style="font-size:12px; color:#64748b;">Pro: Nivas Kumar Rana • Damakunda, Deoghar</p>
+    <div class="form-group" style="margin-top:10px; text-align:left;">
+      <label>Rakam Dalein (Optional - ₹)</label>
+      <input type="number" id="shopPayAmt" placeholder="Khali chhodein ya amount dalein" oninput="renderShopQr()" inputmode="numeric">
+    </div>
+    <div id="shopQrContainer" class="qr-box"></div>
+    <p style="font-size:13px; font-weight:700; color:#1e293b;">UPI ID: 6200076771@okbizaxis</p>
+    <p style="font-size:11px; color:#64748b; margin-bottom:10px;">GPay • PhonePe • Paytm • BHIM UPI</p>
+    <a id="directShopUpiBtn" href="upi://pay?pa=6200076771@okbizaxis&pn=Anvi%20Cosmetics%20Shop&cu=INR" class="btn btn-wa" style="width:100%; padding:12px; font-size:14px;">📲 Open UPI App to Pay</a>
+  </div>
+</div>
+
+<!-- MODAL: USER OWN UPI SETTINGS -->
+<div class="modal" id="userSettingsModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Apni Settings (Optional)</h3>
+      <button class="close-btn" onclick="closeModal('userSettingsModal')">&times;</button>
+    </div>
+    <div class="form-group">
+      <label>Aapki Apni UPI ID (Jis par aapke dost aapko pay karein)</label>
+      <input type="text" id="userOwnUpi" placeholder="Jaise: aapka-number@ybl">
+    </div>
+    <div class="form-group">
+      <label>Naya PIN (4 Digits)</label>
+      <input type="text" id="userNewPin" maxlength="4" inputmode="numeric">
+    </div>
+    <button class="btn btn-primary" onclick="saveUserSettings()">Settings Save Karein</button>
+  </div>
+</div>
+
+<!-- MODAL: ADD NEW PARTY FOR USER -->
+<div class="modal" id="addPartyModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Naya Vyakti / Customer Jodein</h3>
+      <button class="close-btn" onclick="closeModal('addPartyModal')">&times;</button>
+    </div>
+    <div class="form-group">
+      <label>Vyakti ka Naam *</label>
+      <input type="text" id="partyName" placeholder="Jaise: Suresh Yadav">
+    </div>
+    <div class="form-group">
+      <label>Mobile Number (10 Digits) *</label>
+      <input type="tel" id="partyPhone" maxlength="10" placeholder="Jaise: 9876543210" inputmode="numeric">
+    </div>
+    <button class="btn btn-primary" onclick="saveUserParty()">Save Karein</button>
+  </div>
+</div>
+
+<!-- MODAL: PARTY LEDGER DETAIL -->
+<div class="modal" id="partyDetailModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div>
+        <h3 id="pDetName">Name</h3>
+        <small id="pDetPhone" style="color:#64748b;"></small>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button onclick="deleteUserParty()" style="background:#fce8e6; color:#d93025; border:none; padding:6px 10px; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer;">🗑️</button>
+        <button class="close-btn" onclick="closeModal('partyDetailModal')">&times;</button>
+      </div>
+    </div>
+
+    <div style="background:#f8fafc; padding:12px; border-radius:12px; margin-bottom:12px; border:1px solid #e2e8f0;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <small style="color:#64748b; font-weight:600;">Net Balance:</small>
+        <strong id="pDetBal" style="font-size:19px;">₹0</strong>
+      </div>
+      <div class="btn-row" style="margin-top:0;">
+        <a id="pWaBtn" href="#" target="_blank" class="btn btn-wa">📤 WhatsApp Receipt</a>
+        <a id="pSmsBtn" href="#" class="btn btn-sms">💬 SMS Receipt</a>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Amount (₹) *</label>
+      <input type="number" id="pTxAmt" placeholder="0" inputmode="numeric">
+    </div>
+    <div class="form-group">
+      <label>Note / Vivaran</label>
+      <input type="text" id="pTxNote" placeholder="Jaise: Udhar liya, Cash diya...">
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-red" style="padding:12px;" onclick="addUserTx('give')">+ Udhar Diya (Gave)</button>
+      <button class="btn btn-green" style="padding:12px;" onclick="addUserTx('got')">- Jama Hua (Paid)</button>
+    </div>
+
+    <div style="margin-top:14px; border-top:1px solid #e2e8f0; padding-top:10px;">
+      <h4 style="font-size:13px; color:#475569; margin-bottom:8px;">Len-Den History</h4>
+      <div id="pTxHistory"></div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase, ref, push, set, get, update, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  const SHOP_UPI = "6200076771@okbizaxis";
+  const SHOP_NAME = "Anvi Cosmetics Shop";
+
+  const firebaseConfig = {
+    databaseURL: "https://anvi-khata-default-rtdb.asia-southeast1.firebasedatabase.app"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  let currentUserPhone = localStorage.getItem("anvi_app_user_phone") || null;
+  let currentUserData = null;
+  let activePartyId = null;
+  let deferredPrompt = null;
+
+  // PWA Install Prompt
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById("installAppBtn").style.display = "inline-block";
+  });
+
+  window.triggerInstall = async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById("installAppBtn").style.display = "none";
+    } else {
+      alert("Browser menu (⋮) mein jaakar 'Add to Home screen' par click karein.");
+    }
+  };
+
+  // Shop Pay QR Modal
+  window.openShopPayModal = () => {
+    document.getElementById("shopPayAmt").value = "";
+    renderShopQr();
+    document.getElementById("shopPayModal").classList.add("open");
+  };
+
+  window.renderShopQr = () => {
+    const amt = Number(document.getElementById("shopPayAmt").value);
+    let upiUrl = `upi://pay?pa=${encodeURIComponent(SHOP_UPI)}&pn=${encodeURIComponent(SHOP_NAME)}&cu=INR`;
+    if (amt > 0) upiUrl += `&am=${amt.toFixed(2)}`;
+    document.getElementById("directShopUpiBtn").href = upiUrl;
+
+    const box = document.getElementById("shopQrContainer");
+    box.innerHTML = "";
+    new QRCode(box, { text: upiUrl, width: 195, height: 195, colorDark: "#0f172a", colorLight: "#ffffff" });
+  };
+
+  window.closeModal = (id) => {
+    document.getElementById(id).classList.remove("open");
+    if (id === "partyDetailModal") activePartyId = null;
+  };
+
+  // User Login / Register (Each user gets isolated node: app_users/<phone>)
+  window.handleUserAuth = async () => {
+    const phone = document.getElementById("loginPhone").value.replace(/\D/g, "").slice(-10);
+    const name = document.getElementById("loginName").value.trim();
+    const pin = document.getElementById("loginPin").value.trim();
+    const msgEl = document.getElementById("authMsg");
+
+    if (phone.length !== 10) {
+      msgEl.innerText = "Kripya sahi 10-digit mobile number dalein.";
+      return;
+    }
+    if (pin.length < 4) {
+      msgEl.innerText = "4-digit PIN zaroor dalein.";
+      return;
+    }
+
+    msgEl.style.color = "#0f4c81";
+    msgEl.innerText = "Checking account...";
+
+    const userRef = ref(db, `app_users/${phone}`);
+    const snap = await get(userRef);
+
+    if (snap.exists()) {
+      const existing = snap.val();
+      if (String(existing.pin) !== pin) {
+        msgEl.style.color = "#d93025";
+        msgEl.innerText = "Galat PIN! Is number ke liye sahi PIN dalein.";
+        return;
+      }
+      localStorage.setItem("anvi_app_user_phone", phone);
+      startUserSession(phone);
+    } else {
+      if (!name) {
+        msgEl.style.color = "#d93025";
+        msgEl.innerText = "Naya account banane ke liye apna naam bhi dalein.";
+        return;
+      }
+      await set(userRef, {
+        name,
+        phone,
+        pin,
+        upiId: "",
+        createdAt: Date.now()
+      });
+      localStorage.setItem("anvi_app_user_phone", phone);
+      startUserSession(phone);
+    }
+  };
+
+  function startUserSession(phone) {
+    currentUserPhone = phone;
+    document.getElementById("authSection").style.display = "none";
+    document.getElementById("dashboardSection").style.display = "block";
+    document.getElementById("addPartyFab").style.display = "block";
+
+    onValue(ref(db, `app_users/${phone}`), (snap) => {
+      currentUserData = snap.val();
+      if (!currentUserData) return;
+      document.getElementById("dispUserName").innerText = currentUserData.name;
+      document.getElementById("dispUserPhone").innerText = `Mobile: ${currentUserData.phone}`;
+      renderUserParties();
+      if (activePartyId && currentUserData.parties && currentUserData.parties[activePartyId]) {
+        renderPartyDetail(activePartyId);
+      }
+    });
+  }
+
+  if (currentUserPhone) {
+    startUserSession(currentUserPhone);
+  }
+
+  window.logoutUser = () => {
+    localStorage.removeItem("anvi_app_user_phone");
+    location.reload();
+  };
+
+  window.openUserSettings = () => {
+    document.getElementById("userOwnUpi").value = currentUserData?.upiId || "";
+    document.getElementById("userNewPin").value = currentUserData?.pin || "";
+    document.getElementById("userSettingsModal").classList.add("open");
+  };
+
+  window.saveUserSettings = async () => {
+    const upiId = document.getElementById("userOwnUpi").value.trim();
+    const pin = document.getElementById("userNewPin").value.trim();
+    if (pin.length < 4) { alert("4-digit PIN dalein."); return; }
+    await update(ref(db, `app_users/${currentUserPhone}`), { upiId, pin });
+    closeModal("userSettingsModal");
+    alert("Settings Saved!");
+  };
+
+  function calcBal(txs) {
+    if (!txs) return 0;
+    let sum = 0;
+    Object.values(txs).forEach(t => {
+      if (t.type === "give") sum += Number(t.amount);
+      else sum -= Number(t.amount);
+    });
+    return sum;
+  }
+
+  window.renderUserParties = () => {
+    const listEl = document.getElementById("userPartyList");
+    const q = document.getElementById("uSearchInput").value.toLowerCase().trim();
+    const parties = currentUserData?.parties || {};
+    let totalDue = 0, totalAdv = 0, html = "";
+
+    Object.keys(parties).reverse().forEach(pid => {
+      const p = parties[pid];
+      const bal = calcBal(p.transactions);
+      if (bal > 0) totalDue += bal;
+      else if (bal < 0) totalAdv += Math.abs(bal);
+
+      if (q && !p.name.toLowerCase().includes(q) && !(p.phone || "").includes(q)) return;
+
+      const cls = bal > 0 ? "due" : (bal < 0 ? "adv" : "");
+      const lbl = bal > 0 ? "Lene Hain" : (bal < 0 ? "Dene Hain" : "Clear");
+
+      html += `
+        <div class="cust-card" onclick="openPartyDetail('${pid}')">
+          <div class="cust-info">
+            <h3>${p.name}</h3>
+            <p>${p.phone || ""}</p>
+          </div>
+          <div class="cust-bal ${cls}">
+            <strong>₹${Math.abs(bal).toLocaleString('en-IN')}</strong>
+            <span>${lbl}</span>
+          </div>
+        </div>
+      `;
+    });
+
+    document.getElementById("uTotalDue").innerText = "₹" + totalDue.toLocaleString('en-IN');
+    document.getElementById("uTotalAdv").innerText = "₹" + totalAdv.toLocaleString('en-IN');
+    listEl.innerHTML = html || `<div class="empty">Koi customer nahi mila. "+ Naya Hisab" dabayein.</div>`;
+  };
+
+  window.openAddPartyModal = () => {
+    document.getElementById("partyName").value = "";
+    document.getElementById("partyPhone").value = "";
+    document.getElementById("addPartyModal").classList.add("open");
+  };
+
+  window.saveUserParty = async () => {
+    const name = document.getElementById("partyName").value.trim();
+    const phone = document.getElementById("partyPhone").value.replace(/\D/g, "").slice(-10);
+    if (!name || phone.length < 10) {
+      alert("Naam aur 10-digit mobile number dalein.");
+      return;
+    }
+    const newRef = push(ref(db, `app_users/${currentUserPhone}/parties`));
+    await set(newRef, { name, phone, createdAt: Date.now() });
+    closeModal("addPartyModal");
+  };
+
+  window.openPartyDetail = (pid) => {
+    activePartyId = pid;
+    renderPartyDetail(pid);
+    document.getElementById("partyDetailModal").classList.add("open");
+  };
+
+  function renderPartyDetail(pid) {
+    const p = currentUserData.parties[pid];
+    if (!p) return;
+    document.getElementById("pDetName").innerText = p.name;
+    document.getElementById("pDetPhone").innerText = p.phone;
+
+    const bal = calcBal(p.transactions);
+    const balEl = document.getElementById("pDetBal");
+    balEl.innerText = "₹" + Math.abs(bal).toLocaleString('en-IN') + (bal > 0 ? " (Due)" : (bal < 0 ? " (Advance)" : " (Clear)"));
+    balEl.style.color = bal > 0 ? "#d93025" : "#188038";
+
+    let msg = `🧾 *DIGITAL KHATA RECEIPT*\n`;
+    msg += `From: *${currentUserData.name}* (${currentUserData.phone})\n`;
+    msg += `Customer: *${p.name}*\n`;
+    msg += `Net Balance: *₹${Math.abs(bal).toLocaleString('en-IN')}* (${bal > 0 ? 'Due' : 'Clear'})\n`;
+    if (bal > 0 && currentUserData.upiId) msg += `Pay UPI: ${currentUserData.upiId}\n`;
+    msg += `━━━━━━━━━━━━━━━━━━\n`;
+    msg += `📲 _Free Khata App by Anvi General Store & CSC Center (Damakunda)_\n`;
+    msg += `🌐 https://anviganaralstore.github.io/app.html`;
+
+    const cleanPhone = "91" + p.phone;
+    document.getElementById("pWaBtn").href = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
+    document.getElementById("pSmsBtn").href = `sms:${p.phone}?body=${encodeURIComponent(msg.replace(/\*/g, ""))}`;
+
+    const histEl = document.getElementById("pTxHistory");
+    if (!p.transactions) {
+      histEl.innerHTML = `<p style="color:#94a3b8; font-size:13px;">Abhi koi entry nahi hai.</p>`;
+      return;
+    }
+
+    histEl.innerHTML = Object.keys(p.transactions).reverse().map(tid => {
+      const t = p.transactions[tid];
+      const isGive = t.type === "give";
+      return `
+        <div class="tx-item">
+          <div class="tx-meta">
+            <strong>${t.note || (isGive ? "Udhar Diya" : "Jama Hua")}</strong>
+            <small>${t.date || ""}</small>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <strong style="color:${isGive ? '#d93025' : '#188038'};">${isGive ? '+' : '-'}₹${Number(t.amount).toLocaleString('en-IN')}</strong>
+            <button onclick="deleteUserTx('${pid}', '${tid}')" style="background:none; border:none; color:#94a3b8; cursor:pointer;">✕</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  window.addUserTx = async (type) => {
+    if (!activePartyId) return;
+    const amount = Number(document.getElementById("pTxAmt").value);
+    const note = document.getElementById("pTxNote").value.trim();
+    if (!amount || amount <= 0) { alert("Sahi rakam dalein."); return; }
+
+    const date = new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const txRef = push(ref(db, `app_users/${currentUserPhone}/parties/${activePartyId}/transactions`));
+    await set(txRef, { type, amount, note, date, ts: Date.now() });
+
+    document.getElementById("pTxAmt").value = "";
+    document.getElementById("pTxNote").value = "";
+  };
+
+  window.deleteUserTx = async (pid, tid) => {
+    if (confirm("Delete this entry?")) {
+      await remove(ref(db, `app_users/${currentUserPhone}/parties/${pid}/transactions/${tid}`));
+    }
+  };
+
+  window.deleteUserParty = async () => {
+    if (!activePartyId) return;
+    if (confirm("Delete this customer and all records?")) {
+      const pid = activePartyId;
+      closeModal("partyDetailModal");
+      await remove(ref(db, `app_users/${currentUserPhone}/parties/${pid}`));
+    }
+  };
+</script>
+</body>
+</html>
