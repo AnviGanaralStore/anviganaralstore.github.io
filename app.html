@@ -1199,7 +1199,20 @@
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
     renderBanners();
     updateProUI();
-    renderList();
+    renderList();    let adminTapCount = 0;
+    function tapAdminSecret() {
+      adminTapCount++;
+      if (adminTapCount >= 5) {
+        adminTapCount = 0;
+        const pin = prompt('🔒 Admin PIN darj karein:');
+        if (pin === '620007') {
+          openDirectTool('banners');
+        } else if (pin !== null) {
+          alert('❌ Galat Admin PIN!');
+        }
+      }
+    }
+
   </script>
 </body>
 </html>
