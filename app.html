@@ -1120,35 +1120,112 @@
       document.getElementById('accPhone').value = '';
       document.getElementById('accDueDate').value = '';
       document.getElementById('addModal').classList.add('open');
-    }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-    function saveAccount() {
-      const name = document.getElementById('accName').value.trim();
-      if (!name) return alert('Kripya naam darj karein!');
-      accounts.unshift({
-        id: Date.now().toString(), type: document.getElementById('accType').value,
-        name, phone: document.getElementById('accPhone').value.trim(),
-        dueDate: document.getElementById('accDueDate').value, createdAt: getTodayStr(), transactions: []
-      });
-      closeModal('addModal');
-      saveData();
-    }
-    function openDetail(id) {
-      selectedAccId = id;
-      const acc = accounts.find(a => a.id === id);
-      if (!acc) return;
-      const bal = getBalance(acc);
-      document.getElementById('detName').textContent = acc.name;
-      document.getElementById('detSub').textContent = `${acc.type.toUpperCase()} • ${acc.phone || 'No Phone'} ${acc.dueDate ? '• Due: ' + acc.dueDate : ''}`;
-      const balEl = document.getElementById('detBalance');
-      balEl.textContent = `₹${Math.abs(bal).toLocaleString('en-IN')} (${bal >= 0 ? 'You Get' : 'You Give'})`;
-      balEl.style.color = bal >= 0 ? '#dc2626' : '#16a34a';
-      const txEl = document.getElementById('txList');
-      txEl.innerHTML = acc.transactions.length ? [...acc.transactions].reverse().map(t => `
-        <div class="tx-row">
-          <div><div style="font-weight:700;">${t.note || (t.type === 'gave' ? 'Udhar Diya' : 'Payment Jama')}</div><div style="font-size:11px; color:#64748b;">${t.date}</div></div>
-          <div style="font-weight:800; color:${t.type === 'gave' ? '#dc2626' : '#16a34a'};">${t.type === 'gave' ? '+' : '-'} ₹${Number(t.amount).toLocaleString('en-IN')}</div>
-        </div>`).join('') : '<div style="text-align:center; color:#94a3b8; padding:16px; font-size:13px;">Abhi tak koi len-den darj nahi hai.</div>';
+    let pendingTxType = 'gave';
+let pendingTxSlip = '';
+
+function openTxForm(type) {
+  pendingTxType = type;
+  pendingTxSlip = '';
+  const wrap = document.getElementById('txFormWrap');
+  const title = document.getElementById('txFormTitle');
+  const btn = document.getElementById('txSubmitBtn');
+  document.getElementById('txAmount').value = '';
+  document.getElementById('txNote').value = '';
+  document.getElementById('txSlipInput').value = '';
+  document.getElementById('txSlipPreview').innerHTML = '';
+
+  if (type === 'gave') {
+    title.textContent = '➖ Udhar Diya (You Gave)';
+    title.style.color = '#dc2626';
+    btn.style.background = '#dc2626';
+    btn.textContent = 'Save Udhar Entry';
+  } else {
+    title.textContent = '➕ Jama Hua (You Got)';
+    title.style.color = '#16a34a';
+    btn.style.background = '#16a34a';
+    btn.textContent = 'Save Jama Entry';
+  }
+  document.getElementById('txActionBtns').style.display = 'none';
+  wrap.style.display = 'block';
+  setTimeout(() => document.getElementById('txAmount').focus(), 100);
+}
+
+function cancelTxForm() {
+  document.getElementById('txFormWrap').style.display = 'none';
+  document.getElementById('txActionBtns').style.display = 'flex';
+  pendingTxSlip = '';
+}
+
+function handleTxSlip(input) {
+  const file = input.files && input.files[0];
+  if (!file) { pendingTxSlip = ''; return; }
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      const maxW = 550;
+      const scale = img.width > maxW ? maxW / img.width : 1;
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      pendingTxSlip = canvas.toDataURL('image/jpeg', 0.65);
+      document.getElementById('txSlipPreview').innerHTML = `<img src="${pendingTxSlip}" style="max-height:70px; border-radius:8px; border:1px solid #cbd5e1;" /> <span style="font-size:11px; color:#16a34a;">✓ Slip Ready</span>`;
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function viewTxSlip(src) {
+  const w = window.open('');
+  if (w) {
+    w.document.write(`<body style="margin:0;background:#0f172a;display:flex;align-items:center;justify-content:center;min-height:100vh;"><img src="${src}" style="max-width:100%;max-height:100vh;"/></body>`);
+  }
+}
+
+function openDetail(id) {
+  selectedAccId = id;
+  const acc = accounts.find(a => a.id === id);
+  if (!acc) return;
+  const bal = getBalance(acc);
+  document.getElementById('detName').textContent = acc.name;
+  document.getElementById('detSub').textContent = `${acc.type === 'supplier' ? 'Supplier' : 'Customer'}${acc.phone ? ' • ' + acc.phone : ''}`;
+  const balEl = document.getElementById('detBal');
+  balEl.textContent = `₹${Math.abs(bal)}`;
+  balEl.style.color = bal >= 0 ? '#dc2626' : '#16a34a';
+  const txEl = document.getElementById('txList');
+  txEl.innerHTML = acc.transactions.length ? acc.transactions.slice().reverse().map(t => `
+    <div class="tx-row">
+      <div>
+        <div style="font-weight:700;">${t.note || (t.type === 'gave' ? 'Udhar Diya' : 'Jama Hua')}</div>
+        <div style="font-size:11px; color:#64748b;">${t.date || ''} ${t.slip ? `<button type="button" onclick="viewTxSlip('${t.slip}')" style="margin-left:6px; background:#e0f2fe; color:#0369a1; border:none; border-radius:6px; padding:2px 7px; font-size:11px; font-weight:700; cursor:pointer;">🖼️ Slip Dekhein</button>` : ''}</div>
+      </div>
+      <div style="font-weight:800; color:${t.type === 'gave' ? '#dc2626' : '#16a34a'};">${t.type === 'gave' ? '-' : '+'} ₹${t.amount}</div>
+    </div>`).join('') : '<div style="text-align:center; color:#94a3b8; font-size:13px; padding:16px;">Abhi koi len-den nahi hai</div>';
+  cancelTxForm();
+  document.getElementById('detailModal').classList.add('open');
+}
+
+function submitTransaction() {
+  const amt = parseFloat(document.getElementById('txAmount').value);
+  if (!amt || amt <= 0) return alert('Sahi amount darj karein!');
+  const acc = accounts.find(a => a.id === selectedAccId);
+  if (!acc) return;
+  const note = document.getElementById('txNote').value.trim();
+  acc.transactions.push({
+    id: Date.now().toString(),
+    type: pendingTxType,
+    amount: amt,
+    note: note,
+    slip: pendingTxSlip,
+    date: new Date().toLocaleDateString('en-IN')
+  });
+  pendingTxSlip = '';
+  saveData();
+  openDetail(selectedAccId);
+}
+
       document.getElementById('txAmount').value = '';
       document.getElementById('txNote').value = '';
       document.getElementById('detailModal').classList.add('open');
