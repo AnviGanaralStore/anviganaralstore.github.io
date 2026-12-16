@@ -63,14 +63,14 @@
 
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #475569; }
-    .form-group input {
+    .form-group input, .form-group select {
       width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 10px;
       font-size: 15px; outline: none; background: #fff;
     }
     .form-group input:focus { border-color: var(--primary); }
 
     .btn {
-      padding: 11px 10px; border: none; border-radius: 10px; font-size: 12px; font-weight: 600;
+      padding: 10px 8px; border: none; border-radius: 10px; font-size: 12px; font-weight: 600;
       color: #fff; cursor: pointer; text-align: center; text-decoration: none; display: inline-block;
     }
     .btn-primary { background: var(--primary); width: 100%; font-size: 15px; padding: 12px; }
@@ -79,6 +79,7 @@
     .btn-wa { background: #16a34a; }
     .btn-sms { background: #0284c7; }
     .btn-qr { background: #ea580c; }
+    .btn-photo { background: #7c3aed; }
     .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
 
     /* User Profile Strip */
@@ -107,11 +108,19 @@
     .sum-box small { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
     .sum-box strong { font-size: 19px; }
 
-    /* Search */
-    .search-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+    /* Search & Backup/Restore */
+    .search-bar { display: flex; gap: 6px; margin-bottom: 12px; }
     .search-bar input {
-      flex: 1; padding: 11px 14px; border-radius: 10px; border: 1px solid #cbd5e1;
-      font-size: 14px; outline: none; background: #fff;
+      flex: 1; padding: 11px 12px; border-radius: 10px; border: 1px solid #cbd5e1;
+      font-size: 14px; outline: none; background: #fff; min-width: 0;
+    }
+    .btn-backup {
+      background: #334155; color: #fff; border: none; padding: 0 10px;
+      border-radius: 10px; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .btn-restore {
+      background: #475569; color: #fff; border: none; padding: 0 10px;
+      border-radius: 10px; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap;
     }
 
     /* Party List */
@@ -153,11 +162,20 @@
       border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 14px;
     }
     .close-btn { background: none; border: none; font-size: 24px; cursor: pointer; color: var(--muted); }
+    .call-party-btn {
+      background: #dcfce7; color: #15803d; border: 1px solid #86efac;
+      padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
+    }
     .tx-item {
       display: flex; justify-content: space-between; align-items: center;
       padding: 10px; border-radius: 8px; background: #f8fafc; margin-bottom: 8px; font-size: 13px;
     }
     .tx-meta small { display: block; color: var(--muted); font-size: 11px; }
+    .tx-actions { display: flex; align-items: center; gap: 5px; }
+    .tx-mini-btn {
+      border: none; padding: 5px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
     .qr-box {
       display: inline-block; padding: 12px; background: #fff; border: 2px solid var(--primary);
       border-radius: 12px; margin: 10px 0;
@@ -168,6 +186,8 @@
       background: #fff; border-radius: 14px; padding: 18px; margin-bottom: 14px;
       box-shadow: 0 2px 10px rgba(0,0,0,0.06);
     }
+    #uBillPreviewModal .modal-content { max-width: 440px; text-align: center; }
+    #uBillPreviewImg { width: 100%; border-radius: 10px; border: 1px solid #cbd5e1; margin-bottom: 12px; }
   </style>
 </head>
 <body>
@@ -176,7 +196,7 @@
 <header>
   <div class="header-top">
     <div class="brand">
-      <img src="https://anviganaralstore.github.io/logo.png" alt="Anvi Logo">
+      <img id="storeLogoImg" src="logo.png" alt="Anvi Logo" crossorigin="anonymous">
       <div>
         <h1>Anvi General Store & CSC</h1>
         <span>Damakunda, Sonaraithari • +91 6200076771</span>
@@ -203,7 +223,7 @@
     </div>
   </div>
 
-  <!-- Shyam's (The User's) Own Payment QR Code (NOT Store's QR) -->
+  <!-- User's Own Payment QR Code -->
   <div class="pub-card" id="pubUserQrSection" style="text-align:center; display:none;">
     <h3 id="pubPayToTitle" style="font-size:15px; color:#0f4c81;">Scan & Pay</h3>
     <p style="font-size:12px; color:#64748b; margin-top:2px;">GPay • PhonePe • Paytm • BHIM UPI</p>
@@ -283,8 +303,12 @@
     </div>
   </div>
 
+  <!-- Search + Backup & Restore -->
   <div class="search-bar">
     <input type="text" id="uSearchInput" placeholder="Apne customer ka naam khojein..." oninput="renderUserParties()">
+    <button class="btn-backup" onclick="exportUserBackup()">⬇️ Backup</button>
+    <button class="btn-restore" onclick="document.getElementById('userRestoreFile').click()">♻️ Restore</button>
+    <input type="file" id="userRestoreFile" accept=".json" style="display:none;" onchange="importUserBackup(event)">
   </div>
 
   <div id="userPartyList"><div class="empty">Koi hisab nahi hai. "+ Naya Hisab" dabayein.</div></div>
@@ -317,7 +341,7 @@
   </div>
 </div>
 
-<!-- MODAL: USER'S OWN QR CODE TO COLLECT PAYMENT FROM THEIR CUSTOMER -->
+<!-- MODAL: USER'S OWN QR CODE TO COLLECT PAYMENT -->
 <div class="modal" id="userCollectQrModal" style="z-index:340;">
   <div class="modal-content" style="text-align:center;">
     <div class="modal-header">
@@ -375,6 +399,32 @@
   </div>
 </div>
 
+<!-- MODAL: EDIT TRANSACTION FOR USER -->
+<div class="modal" id="uEditTxModal" style="z-index:320;">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>✏️ Edit Entry</h3>
+      <button class="close-btn" onclick="closeModal('uEditTxModal')">&times;</button>
+    </div>
+    <div class="form-group">
+      <label>Entry Type</label>
+      <select id="uEditTxType">
+        <option value="give">Udhar Diya (+ Credit Given)</option>
+        <option value="got">Jama Hua (- Payment Received)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Amount (₹) *</label>
+      <input type="number" id="uEditTxAmt" inputmode="numeric">
+    </div>
+    <div class="form-group">
+      <label>Note / Vivaran</label>
+      <input type="text" id="uEditTxNote">
+    </div>
+    <button class="btn btn-primary" onclick="saveUserEditedTx()">Update Entry</button>
+  </div>
+</div>
+
 <!-- MODAL: PARTY LEDGER DETAIL -->
 <div class="modal" id="partyDetailModal">
   <div class="modal-content">
@@ -384,6 +434,7 @@
         <small id="pDetPhone" style="color:#64748b;"></small>
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
+        <a id="pCallBtn" href="#" class="call-party-btn">📞 Call</a>
         <button onclick="deleteUserParty()" style="background:#fce8e6; color:#d93025; border:none; padding:6px 10px; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer;">🗑️</button>
         <button class="close-btn" onclick="closeModal('partyDetailModal')">&times;</button>
       </div>
@@ -394,10 +445,11 @@
         <small style="color:#64748b; font-weight:600;">Net Balance:</small>
         <strong id="pDetBal" style="font-size:19px;">₹0</strong>
       </div>
-      <div style="display:grid; grid-template-columns: 1fr 1.2fr 0.8fr; gap:6px;">
-        <button onclick="openUserCollectQr()" class="btn btn-qr">📲 My Pay QR</button>
-        <a id="pWaBtn" href="#" target="_blank" class="btn btn-wa">📤 WhatsApp</a>
-        <a id="pSmsBtn" href="#" class="btn btn-sms">💬 SMS</a>
+      <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 0.7fr; gap:6px;">
+        <button onclick="openUserCollectQr()" class="btn btn-qr">📲 My QR</button>
+        <button onclick="openUserBillPreview(null)" class="btn btn-photo">🖼️ Photo Bill</button>
+        <a id="pWaBtn" href="#" target="_blank" class="btn btn-wa">WhatsApp</a>
+        <a id="pSmsBtn" href="#" class="btn btn-sms">SMS</a>
       </div>
     </div>
 
@@ -421,6 +473,25 @@
   </div>
 </div>
 
+<!-- MODAL: PHOTO BILL PREVIEW FOR USER -->
+<div class="modal" id="uBillPreviewModal" style="z-index:330;">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Digital Bill Preview</h3>
+      <button class="close-btn" onclick="closeModal('uBillPreviewModal')">&times;</button>
+    </div>
+    <img id="uBillPreviewImg" src="" alt="Bill Preview">
+    <div class="btn-row">
+      <button class="btn btn-wa" style="padding:12px; font-size:14px;" onclick="shareUserBillPhoto()">📤 WhatsApp Share</button>
+      <button class="btn btn-primary" onclick="downloadUserBillPhoto()">⬇️ Save Photo</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden Helpers for Bill Canvas -->
+<div id="uHiddenQrHolder" style="display:none;"></div>
+<canvas id="uBillCanvas" width="760" height="1040" style="display:none;"></canvas>
+
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getDatabase, ref, push, set, get, update, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -439,9 +510,13 @@
   let currentUserPhone = localStorage.getItem("anvi_app_user_phone") || null;
   let currentUserData = null;
   let activePartyId = null;
+  let editingUserTxId = null;
+  let uBillBlob = null;
+  let uBillText = "";
+  let uBillFilename = "Digital-Bill.png";
   let deferredPrompt = null;
 
-  // Check if a Customer opened Shyam's Statement Link (?u=9876543210&p=-Oxyz...)
+  // Check if a Customer opened User's Statement Link (?u=9876543210&p=-Oxyz...)
   const params = new URLSearchParams(window.location.search);
   const pubUserPhone = params.get("u");
   const pubPartyId = params.get("p");
@@ -474,7 +549,6 @@
     dueEl.innerText = "₹" + Math.abs(bal).toLocaleString('en-IN') + (bal > 0 ? " (Due)" : (bal < 0 ? " (Advance)" : " (Clear)"));
     dueEl.style.color = bal > 0 ? "#d93025" : "#188038";
 
-    // Show Owner's (Shyam's) Own UPI QR Code if Due > 0 and Owner has set UPI ID
     const qrSec = document.getElementById("pubUserQrSection");
     if (bal > 0 && owner.upiId && owner.upiId.includes("@")) {
       qrSec.style.display = "block";
@@ -649,7 +723,7 @@
     alert("Aapki UPI ID & Settings Save Ho Gayi!");
   };
 
-  // Show Shyam's (Logged-in User's) Own Payment QR Code
+  // Show User's Own Payment QR Code
   window.openUserCollectQr = () => {
     if (!currentUserData?.upiId || !currentUserData.upiId.includes("@")) {
       alert("Pehle apni UPI ID set karein taaki aapke customer aapko payment kar sakein!");
@@ -745,31 +819,44 @@
     document.getElementById("partyDetailModal").classList.add("open");
   };
 
-  function renderPartyDetail(pid) {
-    const p = currentUserData.parties[pid];
-    if (!p) return;
-    document.getElementById("pDetName").innerText = p.name;
-    document.getElementById("pDetPhone").innerText = p.phone;
-
-    const bal = calcBal(p.transactions);
-    const balEl = document.getElementById("pDetBal");
-    balEl.innerText = "₹" + Math.abs(bal).toLocaleString('en-IN') + (bal > 0 ? " (Due)" : (bal < 0 ? " (Advance)" : " (Clear)"));
-    balEl.style.color = bal > 0 ? "#d93025" : "#188038";
-
-    // Link showing Shyam's Statement & Shyam's Own UPI QR (NOT Store's UPI)
+  function buildUserBillText(pid, p, bal, tx) {
     const statementUrl = `${APP_URL}?u=${currentUserPhone}&p=${pid}`;
-
     let msg = `🧾 *DIGITAL KHATA RECEIPT*\n`;
     msg += `From: *${currentUserData.name}* (${currentUserData.phone})\n`;
     msg += `Customer: *${p.name}*\n`;
-    msg += `Total Due Amount: *₹${Math.abs(bal).toLocaleString('en-IN')}* (${bal > 0 ? 'Due' : 'Clear'})\n`;
+    if (tx) {
+      msg += `Item / Note: ${tx.note || (tx.type === 'give' ? 'Credit Given' : 'Payment Received')}\n`;
+      msg += `Today's Amount: *₹${Number(tx.amount).toLocaleString('en-IN')}* (${tx.type === 'give' ? '+' : '-'})\n`;
+    }
+    msg += `Total Due Amount: *₹${Math.abs(bal).toLocaleString('en-IN')}* (${bal > 0 ? 'Due' : (bal < 0 ? 'Advance' : 'Clear')})\n`;
     if (bal > 0 && currentUserData.upiId) {
       msg += `📲 *Pay to ${currentUserData.name} (UPI):* ${currentUserData.upiId}\n`;
     }
     msg += `🔗 *View Full Statement & Pay QR:*\n${statementUrl}\n`;
     msg += `━━━━━━━━━━━━━━━━━━\n`;
     msg += `📲 _Powered by Anvi General Store & CSC Center (Damakunda)_`;
+    return msg;
+  }
 
+  function renderPartyDetail(pid) {
+    const p = currentUserData.parties[pid];
+    if (!p) return;
+    document.getElementById("pDetName").innerText = p.name;
+    document.getElementById("pDetPhone").innerText = p.phone;
+    document.getElementById("pCallBtn").href = `tel:${p.phone}`;
+
+    const bal = calcBal(p.transactions);
+    const balEl = document.getElementById("pDetBal");
+    balEl.innerText = "₹" + Math.abs(bal).toLocaleString('en-IN') + (bal > 0 ? " (Due)" : (bal < 0 ? " (Advance)" : " (Clear)"));
+    balEl.style.color = bal > 0 ? "#d93025" : "#188038";
+
+    let latestTx = null;
+    if (p.transactions) {
+      const keys = Object.keys(p.transactions);
+      latestTx = p.transactions[keys[keys.length - 1]];
+    }
+
+    const msg = buildUserBillText(pid, p, bal, latestTx);
     const cleanPhone = "91" + p.phone;
     document.getElementById("pWaBtn").href = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
     document.getElementById("pSmsBtn").href = `sms:${p.phone}?body=${encodeURIComponent(msg.replace(/\*/g, ""))}`;
@@ -789,14 +876,250 @@
             <strong>${t.note || (isGive ? "Udhar Diya" : "Jama Hua")}</strong>
             <small>${t.date || ""}</small>
           </div>
-          <div style="display:flex; align-items:center; gap:8px;">
+          <div class="tx-actions">
             <strong style="color:${isGive ? '#d93025' : '#188038'};">${isGive ? '+' : '-'}₹${Number(t.amount).toLocaleString('en-IN')}</strong>
-            <button onclick="deleteUserTx('${pid}', '${tid}')" style="background:none; border:none; color:#94a3b8; cursor:pointer;">✕</button>
+            <button class="tx-mini-btn" style="background:#ede9fe; color:#6d28d9;" onclick="openUserBillPreview('${tid}')" title="Photo Bill">🖼️</button>
+            <button class="tx-mini-btn" style="background:#e0f2fe; color:#0369a1;" onclick="openUserEditTx('${tid}')" title="Edit">✏️</button>
+            <button onclick="deleteUserTx('${pid}', '${tid}')" style="background:none; border:none; color:#94a3b8; cursor:pointer; padding:2px 4px;">✕</button>
           </div>
         </div>
       `;
     }).join("");
   }
+
+  // Edit Entry Functions for User
+  window.openUserEditTx = (tid) => {
+    if (!activePartyId) return;
+    const t = currentUserData?.parties?.[activePartyId]?.transactions?.[tid];
+    if (!t) return;
+    editingUserTxId = tid;
+    document.getElementById("uEditTxType").value = t.type;
+    document.getElementById("uEditTxAmt").value = t.amount;
+    document.getElementById("uEditTxNote").value = t.note || "";
+    document.getElementById("uEditTxModal").classList.add("open");
+  };
+
+  window.saveUserEditedTx = async () => {
+    if (!activePartyId || !editingUserTxId) return;
+    const type = document.getElementById("uEditTxType").value;
+    const amount = Number(document.getElementById("uEditTxAmt").value);
+    const note = document.getElementById("uEditTxNote").value.trim();
+    if (!amount || amount <= 0) { alert("Sahi rakam dalein."); return; }
+
+    await update(ref(db, `app_users/${currentUserPhone}/parties/${activePartyId}/transactions/${editingUserTxId}`), {
+      type,
+      amount,
+      note
+    });
+    editingUserTxId = null;
+    closeModal("uEditTxModal");
+  };
+
+  // Generate Photo Bill for User (with User's Name, UPI QR & Anvi Store Branding)
+  window.openUserBillPreview = (txId) => {
+    if (!activePartyId) return;
+    const p = currentUserData.parties[activePartyId];
+    const bal = calcBal(p.transactions);
+    let tx = null;
+    if (txId && p.transactions && p.transactions[txId]) {
+      tx = p.transactions[txId];
+    } else if (p.transactions) {
+      const keys = Object.keys(p.transactions);
+      tx = p.transactions[keys[keys.length - 1]];
+    }
+
+    uBillText = buildUserBillText(activePartyId, p, bal, tx);
+    uBillFilename = `Bill-${p.name.replace(/\s+/g, '_')}.png`;
+
+    const qrHolder = document.getElementById("uHiddenQrHolder");
+    qrHolder.innerHTML = "";
+    const hasUserUpi = currentUserData.upiId && currentUserData.upiId.includes("@");
+    if (hasUserUpi) {
+      let upiUri = `upi://pay?pa=${encodeURIComponent(currentUserData.upiId)}&pn=${encodeURIComponent(currentUserData.name)}&cu=INR`;
+      if (bal > 0) upiUri += `&am=${bal.toFixed(2)}`;
+      new QRCode(qrHolder, { text: upiUri, width: 140, height: 140, correctLevel: QRCode.CorrectLevel.M });
+    }
+
+    setTimeout(() => {
+      const canvas = document.getElementById("uBillCanvas");
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, 760, 1040);
+
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(20, 20, 720, 1000);
+
+      // Header (User's Name + Mobile)
+      ctx.fillStyle = "#0f4c81";
+      ctx.fillRect(20, 20, 720, 165);
+      ctx.fillStyle = "#eab308";
+      ctx.fillRect(20, 185, 720, 10);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 30px 'Segoe UI', sans-serif";
+      ctx.fillText(currentUserData.name.toUpperCase(), 50, 82);
+
+      ctx.fillStyle = "#fde047";
+      ctx.font = "bold 19px 'Segoe UI', sans-serif";
+      ctx.fillText(`Mobile: +91 ${currentUserData.phone}`, 50, 120);
+
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "16px 'Segoe UI', sans-serif";
+      ctx.fillText("Digital Khata Receipt", 50, 154);
+
+      // Receipt Title
+      ctx.fillStyle = "#f1f5f9";
+      ctx.fillRect(50, 220, 660, 44);
+      ctx.fillStyle = "#0f4c81";
+      ctx.font = "bold 20px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("PAYMENT / CREDIT RECEIPT", 380, 250);
+      ctx.textAlign = "left";
+
+      const billNo = "REC-" + String(tx && tx.ts ? tx.ts : Date.now()).slice(-5);
+      const nowStr = tx && tx.date ? tx.date : new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+
+      ctx.fillStyle = "#334155";
+      ctx.font = "bold 20px 'Segoe UI', sans-serif";
+      ctx.fillText(`Customer: ${p.name}`, 55, 310);
+      ctx.font = "18px 'Segoe UI', sans-serif";
+      ctx.fillText(`Mobile: ${p.phone}`, 55, 342);
+
+      ctx.textAlign = "right";
+      ctx.font = "bold 18px 'Segoe UI', sans-serif";
+      ctx.fillText(`Receipt No: ${billNo}`, 705, 310);
+      ctx.font = "17px 'Segoe UI', sans-serif";
+      ctx.fillText(`Date: ${nowStr}`, 705, 342);
+      ctx.textAlign = "left";
+
+      // Table Header
+      ctx.fillStyle = "#0f4c81";
+      ctx.fillRect(50, 375, 660, 44);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 19px 'Segoe UI', sans-serif";
+      ctx.fillText("Item / Service", 70, 404);
+      ctx.textAlign = "right";
+      ctx.fillText("Today's Amount", 690, 404);
+      ctx.textAlign = "left";
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(50, 419, 660, 110);
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.strokeRect(50, 419, 660, 110);
+
+      if (tx) {
+        const isGive = tx.type === "give";
+        ctx.fillStyle = "#1e293b";
+        ctx.font = "bold 22px 'Segoe UI', sans-serif";
+        ctx.fillText(tx.note || (isGive ? "Goods / Service" : "Payment Received"), 70, 463);
+
+        ctx.fillStyle = isGive ? "#d93025" : "#188038";
+        ctx.font = "bold 18px 'Segoe UI', sans-serif";
+        ctx.fillText(isGive ? "Status: CREDIT GIVEN (+)" : "Status: PAYMENT RECEIVED (-)", 70, 501);
+
+        ctx.textAlign = "right";
+        ctx.font = "bold 28px 'Segoe UI', sans-serif";
+        ctx.fillText(`₹${Number(tx.amount).toLocaleString('en-IN')}`, 690, 483);
+        ctx.textAlign = "left";
+      } else {
+        ctx.fillStyle = "#475569";
+        ctx.font = "20px 'Segoe UI', sans-serif";
+        ctx.fillText("Account Balance Statement", 70, 483);
+      }
+
+      // Total Due Box
+      const isDue = bal > 0;
+      ctx.fillStyle = isDue ? "#fef2f2" : "#f0fdf4";
+      ctx.fillRect(50, 555, 660, 88);
+      ctx.strokeStyle = isDue ? "#fca5a5" : "#86efac";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(50, 555, 660, 88);
+
+      ctx.fillStyle = isDue ? "#b91c1c" : "#15803d";
+      ctx.font = "bold 24px 'Segoe UI', sans-serif";
+      ctx.fillText(isDue ? "TOTAL DUE AMOUNT:" : (bal < 0 ? "ADVANCE PAID:" : "ACCOUNT CLEAR:"), 75, 608);
+
+      ctx.textAlign = "right";
+      ctx.font = "bold 34px 'Segoe UI', sans-serif";
+      ctx.fillText(`₹${Math.abs(bal).toLocaleString('en-IN')}`, 685, 612);
+      ctx.textAlign = "left";
+
+      // User's Own UPI QR Code
+      const qrCanvas = qrHolder.querySelector("canvas");
+      if (qrCanvas && hasUserUpi) {
+        ctx.strokeStyle = "#0f4c81";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(55, 670, 156, 156);
+        ctx.drawImage(qrCanvas, 63, 678, 140, 140);
+
+        ctx.fillStyle = "#0f4c81";
+        ctx.font = "bold 17px 'Segoe UI', sans-serif";
+        ctx.fillText(`PAY TO ${currentUserData.name.toUpperCase()}`, 225, 705);
+        ctx.fillStyle = "#334155";
+        ctx.font = "15px 'Segoe UI', sans-serif";
+        ctx.fillText(`UPI ID: ${currentUserData.upiId}`, 225, 735);
+        ctx.fillStyle = "#64748b";
+        ctx.font = "13px 'Segoe UI', sans-serif";
+        ctx.fillText("GPay • PhonePe • Paytm • BHIM", 225, 760);
+      }
+
+      // Stamp
+      ctx.save();
+      ctx.translate(605, 725);
+      ctx.rotate(-0.08);
+      ctx.strokeStyle = isDue ? "#dc2626" : "#16a34a";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(-90, -24, 180, 46);
+      ctx.fillStyle = isDue ? "#dc2626" : "#16a34a";
+      ctx.font = "bold 20px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(isDue ? "PAYMENT DUE" : "PAID / CLEAR", 0, 6);
+      ctx.restore();
+
+      // Store Branding Footer
+      ctx.fillStyle = "#0f4c81";
+      ctx.fillRect(20, 945, 720, 75);
+      ctx.fillStyle = "#fde047";
+      ctx.textAlign = "center";
+      ctx.font = "bold 17px 'Segoe UI', sans-serif";
+      ctx.fillText("Powered by: ANVI GENERAL STORE & CSC CENTER", 380, 976);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "15px 'Segoe UI', sans-serif";
+      ctx.fillText("Damakunda, Sonaraithari, Deoghar | https://anviganaralstore.github.io/app.html", 380, 1002);
+
+      canvas.toBlob((blob) => {
+        uBillBlob = blob;
+        document.getElementById("uBillPreviewImg").src = URL.createObjectURL(blob);
+        document.getElementById("uBillPreviewModal").classList.add("open");
+      }, "image/png");
+    }, 100);
+  };
+
+  window.shareUserBillPhoto = async () => {
+    if (!uBillBlob) return;
+    const file = new File([uBillBlob], uBillFilename, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: "Digital Khata Receipt", text: uBillText });
+        return;
+      } catch (err) {
+        if (err.name === "AbortError") return;
+      }
+    }
+    downloadUserBillPhoto();
+    const p = currentUserData.parties[activePartyId];
+    window.open(`https://wa.me/91${p.phone}?text=${encodeURIComponent(uBillText)}`, "_blank");
+  };
+
+  window.downloadUserBillPhoto = () => {
+    if (!uBillBlob) return;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(uBillBlob);
+    a.download = uBillFilename;
+    a.click();
+  };
 
   window.addUserTx = async (type) => {
     if (!activePartyId) return;
@@ -825,6 +1148,39 @@
       closeModal("partyDetailModal");
       await remove(ref(db, `app_users/${currentUserPhone}/parties/${pid}`));
     }
+  };
+
+  // Backup & Restore for User's Own Parties
+  window.exportUserBackup = () => {
+    const partiesData = currentUserData?.parties || {};
+    const blob = new Blob([JSON.stringify(partiesData, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `Khata-Backup-${currentUserPhone}-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+  };
+
+  window.importUserBackup = (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (typeof parsed !== "object" || parsed === null) {
+          alert("Invalid backup file.");
+          return;
+        }
+        if (confirm("Kya aap apna backup data restore (merge) karna chahte hain?")) {
+          await update(ref(db, `app_users/${currentUserPhone}/parties`), parsed);
+          alert("Backup successfully restored!");
+        }
+      } catch (err) {
+        alert("Backup file read karne mein error aaya.");
+      }
+      event.target.value = "";
+    };
+    reader.readAsText(file);
   };
 </script>
 </body>
