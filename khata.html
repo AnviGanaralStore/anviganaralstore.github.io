@@ -79,15 +79,19 @@
     .sum-box small { font-size: 12px; font-weight: 600; display: block; margin-bottom: 4px; }
     .sum-box strong { font-size: 20px; }
 
-    /* Search & Backup */
-    .search-bar { display: flex; gap: 8px; margin-bottom: 14px; }
+    /* Search & Backup/Restore */
+    .search-bar { display: flex; gap: 6px; margin-bottom: 14px; }
     .search-bar input {
-      flex: 1; padding: 11px 14px; border-radius: 10px; border: 1px solid #cbd5e1;
-      font-size: 14px; outline: none; background: #fff;
+      flex: 1; padding: 11px 12px; border-radius: 10px; border: 1px solid #cbd5e1;
+      font-size: 14px; outline: none; background: #fff; min-width: 0;
     }
     .btn-backup {
-      background: #334155; color: #fff; border: none; padding: 0 12px;
-      border-radius: 10px; font-size: 12px; cursor: pointer;
+      background: #334155; color: #fff; border: none; padding: 0 11px;
+      border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .btn-restore {
+      background: #475569; color: #fff; border: none; padding: 0 11px;
+      border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
     }
 
     /* Customer List */
@@ -134,23 +138,29 @@
       background: var(--red-bg); color: var(--red); border: 1px solid #fca5a5;
       padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
+    .call-cust-btn {
+      background: #dcfce7; color: #15803d; border: 1px solid #86efac;
+      padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
+    }
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #475569; }
-    .form-group input {
-      width: 100%; padding: 11px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 15px;
+    .form-group input, .form-group select {
+      width: 100%; padding: 11px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 15px; background: #fff;
     }
     .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
     .btn {
-      padding: 11px; border: none; border-radius: 10px; font-size: 13px; font-weight: 600;
+      padding: 10px 8px; border: none; border-radius: 10px; font-size: 12px; font-weight: 600;
       color: #fff; cursor: pointer; text-align: center; text-decoration: none; display: inline-block;
     }
     .btn-red { background: var(--red); }
     .btn-green { background: var(--green); }
-    .btn-primary { background: var(--primary); width: 100%; }
+    .btn-primary { background: var(--primary); width: 100%; font-size: 14px; padding: 12px; }
     .btn-wa { background: #16a34a; }
     .btn-photo { background: #7c3aed; }
     .btn-qr { background: #ea580c; }
     .btn-sms { background: #0284c7; }
+    .btn-remind { background: #d97706; }
 
     /* Ledger History */
     .tx-list { margin-top: 14px; border-top: 1px solid #e2e8f0; padding-top: 10px; }
@@ -161,10 +171,14 @@
     .tx-meta small { display: block; color: var(--muted); font-size: 11px; }
     .tx-actions { display: flex; align-items: center; gap: 6px; }
     .tx-bill-btn {
-      background: #ede9fe; color: #6d28d9; border: none; padding: 5px 8px;
+      background: #ede9fe; color: #6d28d9; border: none; padding: 5px 7px;
       border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer;
     }
-    .tx-del { background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 14px; }
+    .tx-edit-btn {
+      background: #e0f2fe; color: #0369a1; border: none; padding: 5px 7px;
+      border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .tx-del { background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 14px; padding: 2px 4px; }
     .empty { text-align: center; padding: 35px 15px; color: var(--muted); font-size: 14px; }
 
     /* Bill & QR Preview Modal */
@@ -211,7 +225,7 @@
     </div>
   </div>
   <div class="header-actions" id="adminHeaderBtns">
-    <button class="upi-set-btn" onclick="openUpiSettings()">⚙️ UPI</button>
+    <button class="upi-set-btn" onclick="openUpiSettings()">⚙️ Settings</button>
     <div class="sync-badge"><span class="dot" id="syncDot"></span> <span id="syncText">Live</span></div>
   </div>
 </header>
@@ -235,7 +249,7 @@
     <p style="font-size:12px; color:#64748b; margin-top:2px;">GPay • PhonePe • Paytm • BHIM UPI</p>
     <div id="publicQrBox"></div>
     <p id="pubUpiText" style="font-size:13px; font-weight:600; color:#1e293b;"></p>
-    <a id="pubDirectPayBtn" href="#" class="btn btn-wa" style="margin-top:10px; width:100%;">📲 Pay Now via UPI App</a>
+    <a id="pubDirectPayBtn" href="#" class="btn btn-wa" style="margin-top:10px; width:100%; padding:12px; font-size:14px;">📲 Pay Now via UPI App</a>
   </div>
 
   <!-- Full Transaction History -->
@@ -264,8 +278,10 @@
   </div>
 
   <div class="search-bar">
-    <input type="text" id="searchInput" placeholder="Search customer name or mobile..." oninput="renderCustomers()">
-    <button class="btn-backup" onclick="exportBackup()">Backup</button>
+    <input type="text" id="searchInput" placeholder="Search name or mobile..." oninput="renderCustomers()">
+    <button class="btn-backup" onclick="exportBackup()">⬇️ Backup</button>
+    <button class="btn-restore" onclick="document.getElementById('restoreFileInput').click()">♻️ Restore</button>
+    <input type="file" id="restoreFileInput" accept=".json" style="display:none;" onchange="importBackup(event)">
   </div>
 
   <div id="customerList"><div class="empty">Loading data...</div></div>
@@ -273,11 +289,11 @@
 
 <button class="fab" id="adminFab" onclick="openAddCustomer()">+ Add Customer</button>
 
-<!-- UPI Settings Modal -->
+<!-- Settings Modal (UPI + Change PIN) -->
 <div class="modal" id="upiModal" style="z-index:350;">
   <div class="modal-content">
     <div class="modal-header">
-      <h3>UPI Payment QR Settings</h3>
+      <h3>Shop Settings (UPI & Security PIN)</h3>
       <button class="close-btn" onclick="closeModal('upiModal')">&times;</button>
     </div>
     <div class="form-group">
@@ -288,7 +304,12 @@
       <label>Merchant / Payee Name</label>
       <input type="text" id="upiNameInput" value="Anvi Cosmetics Shop">
     </div>
-    <button class="btn btn-primary" onclick="saveUpiSettings()">Save UPI Settings</button>
+    <hr style="border:none; border-top:1px solid #e2e8f0; margin:14px 0;">
+    <div class="form-group">
+      <label>Khata Login PIN (4-6 Digits) *</label>
+      <input type="text" id="adminPinInput" maxlength="6" inputmode="numeric" placeholder="Default: 6200">
+    </div>
+    <button class="btn btn-primary" onclick="saveUpiSettings()">Save All Settings</button>
   </div>
 </div>
 
@@ -315,6 +336,32 @@
   </div>
 </div>
 
+<!-- Edit Transaction Modal -->
+<div class="modal" id="editTxModal" style="z-index:320;">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>✏️ Edit Entry</h3>
+      <button class="close-btn" onclick="closeModal('editTxModal')">&times;</button>
+    </div>
+    <div class="form-group">
+      <label>Entry Type</label>
+      <select id="editTxType">
+        <option value="give">Udhar Diya (+ Credit Given)</option>
+        <option value="got">Jama Hua (- Payment Received)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Amount (₹) *</label>
+      <input type="number" id="editTxAmount" inputmode="numeric">
+    </div>
+    <div class="form-group">
+      <label>Item / Service Details (Note)</label>
+      <input type="text" id="editTxNote">
+    </div>
+    <button class="btn btn-primary" onclick="saveEditedTx()">Update Entry</button>
+  </div>
+</div>
+
 <!-- Customer Detail & Transaction Modal -->
 <div class="modal" id="detailModal">
   <div class="modal-content">
@@ -323,8 +370,9 @@
         <h3 id="detName">Customer Name</h3>
         <small id="detPhone" style="color:#64748b;"></small>
       </div>
-      <div style="display:flex; align-items:center; gap:10px;">
-        <button class="del-cust-btn" onclick="deleteCurrentCustomer()">🗑️ Delete</button>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <a id="callCustBtn" href="#" class="call-cust-btn">📞 Call</a>
+        <button class="del-cust-btn" onclick="deleteCurrentCustomer()">🗑️</button>
         <button class="close-btn" onclick="closeModal('detailModal')">&times;</button>
       </div>
     </div>
@@ -334,11 +382,17 @@
         <small style="color:#64748b; font-weight:600;">Current Balance:</small>
         <strong id="detBal" style="font-size:19px;">₹0</strong>
       </div>
-      <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 0.7fr; gap:6px;">
+      <!-- Action Buttons Row 1 -->
+      <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 0.7fr; gap:6px; margin-bottom:6px;">
         <button onclick="openQrModal()" class="btn btn-qr">📲 Pay QR</button>
         <button onclick="openBillPreview(null)" class="btn btn-photo">🖼️ Photo Bill</button>
         <a id="waShareBtn" href="#" target="_blank" class="btn btn-wa">Text Bill</a>
         <a id="smsShareBtn" href="#" class="btn btn-sms">SMS</a>
+      </div>
+      <!-- Action Buttons Row 2: Payment Reminder -->
+      <div id="reminderBar" style="display:grid; grid-template-columns: 1.4fr 1fr; gap:6px;">
+        <a id="waRemindBtn" href="#" target="_blank" class="btn btn-remind">🔔 WhatsApp Reminder</a>
+        <a id="smsRemindBtn" href="#" class="btn" style="background:#b45309;">🔔 SMS Reminder</a>
       </div>
     </div>
 
@@ -352,8 +406,8 @@
       <input type="text" id="txNote" placeholder="e.g. Grocery, Recharge, Printout...">
     </div>
     <div class="btn-row">
-      <button class="btn btn-red" onclick="addTransaction('give')">+ Udhar Diya (Gave)</button>
-      <button class="btn btn-green" onclick="addTransaction('got')">- Jama Hua (Paid)</button>
+      <button class="btn btn-red" onclick="addTransaction('give')" style="font-size:14px; padding:12px;">+ Udhar Diya (Gave)</button>
+      <button class="btn btn-green" onclick="addTransaction('got')" style="font-size:14px; padding:12px;">- Jama Hua (Paid)</button>
     </div>
 
     <!-- History -->
@@ -389,7 +443,7 @@
     </div>
     <img id="billPreviewImg" src="" alt="Bill Preview">
     <div class="btn-row">
-      <button class="btn btn-wa" onclick="shareBillPhotoAndText()">📤 WhatsApp Share</button>
+      <button class="btn btn-wa" onclick="shareBillPhotoAndText()" style="font-size:14px; padding:12px;">📤 WhatsApp Share</button>
       <button class="btn btn-primary" onclick="downloadBillPhoto()">⬇️ Save Photo</button>
     </div>
   </div>
@@ -402,9 +456,8 @@
 <!-- Firebase SDK -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getDatabase, ref, push, set, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+  import { getDatabase, ref, push, set, update, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-  const ADMIN_PIN = "6200";
   const BASE_STATEMENT_URL = "https://anviganaralstore.github.io/khata.html";
   const firebaseConfig = {
     databaseURL: "https://anvi-khata-default-rtdb.asia-southeast1.firebasedatabase.app"
@@ -416,18 +469,18 @@
   const settingsRef = ref(db, "settings");
 
   let allCustomers = {};
-  let shopSettings = { upiId: "6200076771@okbizaxis", upiName: "Anvi Cosmetics Shop" };
+  let shopSettings = { upiId: "6200076771@okbizaxis", upiName: "Anvi Cosmetics Shop", pin: "6200" };
   let activeCustId = null;
+  let editingTxId = null;
   let currentBillBlob = null;
   let currentBillText = "";
   let currentBillFilename = "Anvi-Bill.png";
 
-  // Check if Customer opened their Public Statement Link (?id=...)
   const urlParams = new URLSearchParams(window.location.search);
   const publicCustId = urlParams.get("id");
 
   if (publicCustId) {
-    // Customer Read-Only Statement Mode (No PIN required)
+    // Customer Read-Only Statement Mode
     document.getElementById("lockScreen").style.display = "none";
     document.getElementById("adminView").style.display = "none";
     document.getElementById("adminFab").style.display = "none";
@@ -435,7 +488,7 @@
     document.getElementById("publicView").style.display = "block";
 
     onValue(settingsRef, (snap) => {
-      if (snap.val() && snap.val().upiId) shopSettings = snap.val();
+      if (snap.val()) shopSettings = { ...shopSettings, ...snap.val() };
     });
 
     onValue(ref(db, `customers/${publicCustId}`), (snap) => {
@@ -449,9 +502,16 @@
     });
   } else {
     // Admin Mode
+    onValue(settingsRef, (snap) => {
+      if (snap.val()) {
+        shopSettings = { ...shopSettings, ...snap.val() };
+      }
+    });
+
     window.unlockApp = function() {
       const val = document.getElementById("pinInput").value.trim();
-      if (val === ADMIN_PIN) {
+      const validPin = String(shopSettings.pin || "6200");
+      if (val === validPin) {
         sessionStorage.setItem("anvi_unlocked", "1");
         document.getElementById("lockScreen").style.display = "none";
       } else {
@@ -461,10 +521,6 @@
     if (sessionStorage.getItem("anvi_unlocked") === "1") {
       document.getElementById("lockScreen").style.display = "none";
     }
-
-    onValue(settingsRef, (snap) => {
-      if (snap.val() && snap.val().upiId) shopSettings = snap.val();
-    });
 
     onValue(customersRef, (snapshot) => {
       allCustomers = snapshot.val() || {};
@@ -532,22 +588,29 @@
     }).join("");
   }
 
+  // Settings (UPI + Login PIN)
   window.openUpiSettings = () => {
     document.getElementById("upiIdInput").value = shopSettings.upiId || "6200076771@okbizaxis";
     document.getElementById("upiNameInput").value = shopSettings.upiName || "Anvi Cosmetics Shop";
+    document.getElementById("adminPinInput").value = shopSettings.pin || "6200";
     document.getElementById("upiModal").classList.add("open");
   };
 
   window.saveUpiSettings = async () => {
     const upiId = document.getElementById("upiIdInput").value.trim();
     const upiName = document.getElementById("upiNameInput").value.trim() || "Anvi Cosmetics Shop";
+    const pin = document.getElementById("adminPinInput").value.trim();
     if (!upiId || !upiId.includes("@")) {
       alert("Please enter a valid UPI ID (e.g. 6200076771@okbizaxis)");
       return;
     }
-    await set(settingsRef, { upiId, upiName });
+    if (!pin || pin.length < 4) {
+      alert("PIN kam se kam 4 digits ka rakhein.");
+      return;
+    }
+    await set(settingsRef, { upiId, upiName, pin });
     closeModal("upiModal");
-    alert("UPI Settings Saved!");
+    alert("Settings & PIN Saved Successfully!");
   };
 
   function buildUpiLink(amount) {
@@ -675,7 +738,6 @@
     document.getElementById("detailModal").classList.add("open");
   };
 
-  // English Digital Bill Text with Clickable Full Statement Link
   function buildBillText(custId, c, bal, tx) {
     const nowStr = tx && tx.date ? tx.date : new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     const billNo = "INV-" + String(tx && tx.ts ? tx.ts : Date.now()).slice(-5);
@@ -731,11 +793,25 @@
     return sms;
   }
 
+  // Polite Payment Reminder Text
+  function buildReminderText(custId, c, bal) {
+    const statementLink = `${BASE_STATEMENT_URL}?id=${custId}`;
+    let msg = `🔔 *PAYMENT REMINDER*\n`;
+    msg += `Namaste *${c.name}* Ji,\n`;
+    msg += `Aapka *Anvi General Store & CSC Center (Damakunda)* mein *₹${bal.toLocaleString('en-IN')}* ka balance due hai.\n\n`;
+    msg += `📲 *Pay via UPI ID:* ${shopSettings.upiId}\n`;
+    msg += `🔗 *View Statement & Scan QR:*\n${statementLink}\n\n`;
+    msg += `Kripya jald bhugtan karein. Dhanyawad!\n`;
+    msg += `Pro: Nivas Kumar Rana (+916200076771)`;
+    return msg;
+  }
+
   function renderCustomerDetail(id) {
     const c = allCustomers[id];
     if (!c) return;
     document.getElementById("detName").innerText = c.name;
     document.getElementById("detPhone").innerText = (c.phone || "") + (c.addr ? " • " + c.addr : "");
+    document.getElementById("callCustBtn").href = `tel:${c.phone}`;
 
     const bal = calcBalance(c.transactions);
     const balEl = document.getElementById("detBal");
@@ -750,6 +826,17 @@
     const cleanPhone = "91" + c.phone.replace(/\D/g, "").slice(-10);
     document.getElementById("waShareBtn").href = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(buildBillText(id, c, bal, latestTx))}`;
     document.getElementById("smsShareBtn").href = `sms:${c.phone}?body=${encodeURIComponent(buildShortSmsText(id, c, bal, latestTx))}`;
+
+    // Show Reminder buttons only if Due > 0
+    const remBar = document.getElementById("reminderBar");
+    if (bal > 0) {
+      remBar.style.display = "grid";
+      const remMsg = buildReminderText(id, c, bal);
+      document.getElementById("waRemindBtn").href = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(remMsg)}`;
+      document.getElementById("smsRemindBtn").href = `sms:${c.phone}?body=${encodeURIComponent(remMsg.replace(/\*/g, ""))}`;
+    } else {
+      remBar.style.display = "none";
+    }
 
     const histEl = document.getElementById("txHistory");
     if (!c.transactions) {
@@ -771,13 +858,44 @@
             <strong style="color:${isGive ? '#d93025' : '#188038'};">
               ${isGive ? '+' : '-'}₹${Number(t.amount).toLocaleString('en-IN')}
             </strong>
-            <button class="tx-bill-btn" onclick="openBillPreview('${tid}')">🖼️ Bill</button>
+            <button class="tx-bill-btn" onclick="openBillPreview('${tid}')" title="Photo Bill">🖼️</button>
+            <button class="tx-edit-btn" onclick="openEditTx('${tid}')" title="Edit Entry">✏️</button>
             <button class="tx-del" onclick="deleteTx('${id}', '${tid}')" title="Delete">✕</button>
           </div>
         </div>
       `;
     }).join("");
   }
+
+  // Edit Entry Functions
+  window.openEditTx = function(tid) {
+    if (!activeCustId) return;
+    const t = allCustomers[activeCustId]?.transactions?.[tid];
+    if (!t) return;
+    editingTxId = tid;
+    document.getElementById("editTxType").value = t.type;
+    document.getElementById("editTxAmount").value = t.amount;
+    document.getElementById("editTxNote").value = t.note || "";
+    document.getElementById("editTxModal").classList.add("open");
+  };
+
+  window.saveEditedTx = async function() {
+    if (!activeCustId || !editingTxId) return;
+    const type = document.getElementById("editTxType").value;
+    const amount = Number(document.getElementById("editTxAmount").value);
+    const note = document.getElementById("editTxNote").value.trim();
+    if (!amount || amount <= 0) {
+      alert("Please enter a valid amount.");
+      return;
+    }
+    await update(ref(db, `customers/${activeCustId}/transactions/${editingTxId}`), {
+      type,
+      amount,
+      note
+    });
+    editingTxId = null;
+    closeModal("editTxModal");
+  };
 
   // Generate Professional English Receipt Image with Embedded UPI QR Code
   window.openBillPreview = function(txId) {
@@ -1054,6 +1172,30 @@
     a.href = URL.createObjectURL(blob);
     a.download = `Anvi-Khata-Backup-${new Date().toISOString().slice(0,10)}.json`;
     a.click();
+  };
+
+  // Restore Backup from JSON file
+  window.importBackup = (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (typeof parsed !== "object" || parsed === null) {
+          alert("Invalid backup file.");
+          return;
+        }
+        if (confirm("Kya aap is backup file ka data restore (merge) karna chahte hain?")) {
+          await update(customersRef, parsed);
+          alert("Backup successfully restored!");
+        }
+      } catch (err) {
+        alert("Backup file read karne mein error aaya.");
+      }
+      event.target.value = "";
+    };
+    reader.readAsText(file);
   };
 </script>
 </body>
