@@ -9,125 +9,71 @@
   <link rel="icon" href="logo.png" type="image/png" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #f4f6f9; color: #1e293b; padding-bottom: 90px; }
+    body { background: #f4f6f9; color: #1e293b; padding-bottom: 85px; }
 
     /* Top App Header */
     .app-header {
       background: linear-gradient(135deg, #0f4c81, #093256);
-      color: #fff;
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 50;
+      color: #fff; padding: 12px 15px; display: flex; align-items: center;
+      justify-content: space-between; position: sticky; top: 0; z-index: 50;
       box-shadow: 0 2px 10px rgba(0,0,0,0.12);
     }
     .store-info { display: flex; align-items: center; gap: 10px; }
-    .store-info img { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #eab308; background: #fff; }
+    .store-info img { width: 38px; height: 38px; border-radius: 50%; border: 2px solid #eab308; background: #fff; }
     .store-title { font-size: 16px; font-weight: 800; line-height: 1.2; }
     .store-sub { font-size: 11px; color: #cbd5e1; }
     .pay-shop-btn {
-      background: #eab308; color: #0f172a; border: none; padding: 8px 13px;
-      border-radius: 20px; font-weight: 800; font-size: 12px; cursor: pointer;
-      display: flex; align-items: center; gap: 5px; white-space: nowrap;
+      background: #eab308; color: #0f172a; border: none; padding: 7px 12px;
+      border-radius: 20px; font-weight: 800; font-size: 12px; cursor: pointer; white-space: nowrap;
     }
 
-    /* User Bar */
-    .user-bar {
-      background: #fff; margin: 10px 12px 0; padding: 10px 14px; border-radius: 12px;
-      display: flex; justify-content: space-between; align-items: center;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
-    }
-    .user-name { font-weight: 700; font-size: 14px; color: #0f172a; }
-    .user-upi { font-size: 11px; color: #64748b; margin-top: 2px; }
-    .mini-btn {
-      background: #f1f5f9; border: 1px solid #cbd5e1; padding: 6px 10px;
-      border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; color: #334155;
-    }
+    /* Screens */
+    .page-section { display: none; }
+    .page-section.active { display: block; }
 
     /* Horizontal Sliding Tabs */
     .tabs-wrapper {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 12px 12px 8px;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
+      display: flex; gap: 8px; overflow-x: auto; padding: 12px 12px 8px;
+      scrollbar-width: none; -ms-overflow-style: none;
     }
     .tabs-wrapper::-webkit-scrollbar { display: none; }
     .tab-pill {
-      padding: 8px 16px;
-      border-radius: 22px;
-      background: #fff;
-      border: 1.5px solid #cbd5e1;
-      color: #475569;
-      font-size: 13px;
-      font-weight: 700;
-      white-space: nowrap;
-      cursor: pointer;
-      transition: all 0.2s;
-      flex-shrink: 0;
+      padding: 8px 16px; border-radius: 22px; background: #fff;
+      border: 1.5px solid #cbd5e1; color: #475569; font-size: 13px;
+      font-weight: 700; white-space: nowrap; cursor: pointer; flex-shrink: 0;
     }
     .tab-pill.active {
-      background: #ecfdf5;
-      border-color: #16a34a;
-      color: #15803d;
+      background: #ecfdf5; border-color: #16a34a; color: #15803d;
       box-shadow: 0 2px 6px rgba(22, 163, 74, 0.15);
     }
     .tab-pill.defaulter-tab.active {
-      background: #fef2f2;
-      border-color: #dc2626;
-      color: #b91c1c;
+      background: #fef2f2; border-color: #dc2626; color: #b91c1c;
     }
 
     /* Net Balance Card */
     .balance-card {
-      background: #fff;
-      margin: 4px 12px 10px;
-      border-radius: 14px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-      overflow: hidden;
-      border: 1px solid #e2e8f0;
+      background: #fff; margin: 4px 12px 10px; border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06); overflow: hidden; border: 1px solid #e2e8f0;
     }
-    .balance-top {
-      padding: 14px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
+    .balance-top { padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
     .net-label { font-size: 15px; font-weight: 700; color: #1e293b; }
-    .acc-count { font-size: 12px; color: #64748b; margin-top: 4px; display: flex; align-items: center; gap: 5px; }
+    .acc-count { font-size: 12px; color: #64748b; margin-top: 4px; }
     .net-amount-box { text-align: right; }
     .net-amount { font-size: 20px; font-weight: 800; color: #dc2626; }
     .net-amount.advance { color: #16a34a; }
     .net-status { font-size: 11px; color: #64748b; font-weight: 600; margin-top: 2px; }
-
     .defaulter-strip {
-      background: #fef2f2;
-      border-top: 1px solid #fee2e2;
-      padding: 9px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      cursor: pointer;
+      background: #fef2f2; border-top: 1px solid #fee2e2; padding: 9px 16px;
+      display: flex; justify-content: space-between; align-items: center; font-size: 12px; cursor: pointer;
     }
     .defaulter-strip span:first-child { color: #991b1b; font-weight: 600; }
     .defaulter-strip span:last-child { color: #b91c1c; font-weight: 800; }
 
-    /* Search & Backup Bar */
-    .tools-row {
-      display: flex; gap: 8px; padding: 0 12px 10px; align-items: center;
-    }
+    /* Search Bar */
+    .tools-row { display: flex; gap: 8px; padding: 0 12px 10px; }
     .search-box {
       flex: 1; padding: 10px 14px; border-radius: 10px; border: 1px solid #cbd5e1;
       font-size: 13px; background: #fff; outline: none;
-    }
-    .tool-btn {
-      background: #334155; color: #fff; border: none; padding: 10px 12px;
-      border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
 
     /* Account List */
@@ -135,20 +81,18 @@
     .acc-item {
       background: #fff; padding: 13px 14px; border-radius: 12px;
       display: flex; justify-content: space-between; align-items: center;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.04); border: 1px solid #f1f5f9;
-      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04); border: 1px solid #f1f5f9; cursor: pointer;
     }
     .acc-left { display: flex; align-items: center; gap: 12px; }
     .avatar-wrap { position: relative; }
     .avatar {
       width: 44px; height: 44px; border-radius: 50%; color: #fff;
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 17px;
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px;
     }
     .def-badge {
       position: absolute; bottom: -4px; left: 50%; transform: translateX(-50%);
       background: #dc2626; color: #fff; font-size: 8px; font-weight: 800;
-      padding: 1px 5px; border-radius: 4px; letter-spacing: 0.3px;
+      padding: 1px 5px; border-radius: 4px;
     }
     .acc-name { font-size: 15px; font-weight: 700; color: #0f172a; }
     .acc-meta { font-size: 11.5px; color: #64748b; margin-top: 3px; }
@@ -160,21 +104,74 @@
     .amt-adv { color: #16a34a; }
     .acc-type-lbl { font-size: 11px; color: #64748b; margin-top: 2px; }
 
-    /* Floating Action Buttons */
+    /* Floating Action Buttons (above bottom nav) */
     .fab-container {
-      position: fixed; bottom: 16px; right: 14px; display: flex; flex-direction: column;
-      align-items: flex-end; gap: 10px; z-index: 40;
+      position: fixed; bottom: 76px; right: 14px; display: flex; flex-direction: column;
+      align-items: flex-end; gap: 9px; z-index: 40;
     }
     .fab-vasooli {
       background: #fef3c7; color: #92400e; border: 1.5px solid #f59e0b;
-      padding: 10px 16px; border-radius: 28px; font-weight: 800; font-size: 12.5px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.12); cursor: pointer; display: flex; align-items: center; gap: 6px;
+      padding: 9px 15px; border-radius: 28px; font-weight: 800; font-size: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12); cursor: pointer;
     }
     .fab-add {
       background: #16a34a; color: #fff; border: none;
-      padding: 13px 20px; border-radius: 28px; font-weight: 800; font-size: 14px;
+      padding: 12px 18px; border-radius: 28px; font-weight: 800; font-size: 13.5px;
       box-shadow: 0 4px 14px rgba(22, 163, 74, 0.35); cursor: pointer;
     }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 64px;
+      background: #fff; border-top: 1px solid #e2e8f0;
+      display: grid; grid-template-columns: repeat(4, 1fr); z-index: 90;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+    }
+    .nav-item {
+      border: none; background: none; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 3px;
+      color: #64748b; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .nav-icon-box {
+      padding: 3px 14px; border-radius: 16px; font-size: 17px; transition: 0.2s;
+    }
+    .nav-item.active { color: #15803d; }
+    .nav-item.active .nav-icon-box { background: #dcfce7; }
+
+    /* More Bottom Drawer (8 Options) */
+    .more-overlay {
+      display: none; position: fixed; inset: 0; bottom: 64px;
+      background: rgba(15, 23, 42, 0.45); z-index: 80; align-items: flex-end;
+    }
+    .more-overlay.open { display: flex; }
+    .more-drawer {
+      background: #fff; width: 100%; border-radius: 22px 22px 0 0;
+      padding: 20px 12px 18px; box-shadow: 0 -6px 24px rgba(0,0,0,0.15);
+    }
+    .more-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 8px; text-align: center;
+    }
+    .more-opt {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      background: none; border: none; cursor: pointer; color: #1e293b;
+    }
+    .more-circle {
+      width: 46px; height: 46px; border-radius: 50%; background: #ecfdf5;
+      color: #15803d; display: flex; align-items: center; justify-content: center;
+      font-size: 20px; border: 1px solid #bbf7d0;
+    }
+    .more-opt span { font-size: 11.5px; font-weight: 600; line-height: 1.2; }
+
+    /* Cards & Subpages */
+    .card-box {
+      background: #fff; margin: 12px; padding: 16px; border-radius: 14px;
+      border: 1px solid #e2e8f0; box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .card-box h3 { font-size: 16px; font-weight: 800; margin-bottom: 10px; color: #0f172a; }
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .stat-tile { background: #f8fafc; padding: 12px; border-radius: 10px; border: 1px solid #e2e8f0; }
+    .stat-tile small { font-size: 11px; color: #64748b; display: block; }
+    .stat-tile strong { font-size: 18px; font-weight: 800; margin-top: 3px; display: block; }
 
     /* Modals */
     .modal-bg {
@@ -198,9 +195,11 @@
       width: 100%; background: #0f4c81; color: #fff; border: none; padding: 13px;
       border-radius: 12px; font-weight: 800; font-size: 15px; cursor: pointer; margin-top: 6px;
     }
-
-    /* Ledger Detail Sheet */
-    .tx-list { margin: 12px 0; max-height: 250px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .mini-btn {
+      background: #f1f5f9; border: 1px solid #cbd5e1; padding: 6px 10px;
+      border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; color: #334155;
+    }
+    .tx-list { margin: 12px 0; max-height: 230px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
     .tx-row {
       background: #f8fafc; padding: 10px 12px; border-radius: 10px; border: 1px solid #e2e8f0;
       display: flex; justify-content: space-between; align-items: center; font-size: 13px;
@@ -208,7 +207,7 @@
     .tx-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
     .btn-gave { background: #dc2626; color: #fff; border: none; padding: 12px; border-radius: 10px; font-weight: 800; cursor: pointer; }
     .btn-got { background: #16a34a; color: #fff; border: none; padding: 12px; border-radius: 10px; font-weight: 800; cursor: pointer; }
-    .empty-state { text-align: center; padding: 40px 20px; color: #64748b; font-size: 14px; }
+    .empty-state { text-align: center; padding: 36px 20px; color: #64748b; font-size: 14px; }
   </style>
 </head>
 <body>
@@ -225,72 +224,161 @@
     <button class="pay-shop-btn" onclick="payShop()">💳 Pay Shop</button>
   </div>
 
-  <!-- User Profile Bar -->
-  <div class="user-bar">
-    <div>
-      <div class="user-name" id="displayUserName">Nivas Kumar Rana</div>
-      <div class="user-upi" id="displayUserUpi">Tap "My UPI" to add your UPI ID</div>
+  <!-- 1. LEDGER SCREEN -->
+  <div id="screen-ledger" class="page-section active">
+    <div class="tabs-wrapper" id="tabsBar">
+      <button class="tab-pill active" data-tab="customer" onclick="switchTab('customer')">Customer</button>
+      <button class="tab-pill" data-tab="supplier" onclick="switchTab('supplier')">Supplier</button>
+      <button class="tab-pill" data-tab="due_today" onclick="switchTab('due_today')">Due Today</button>
+      <button class="tab-pill" data-tab="pending_due" onclick="switchTab('pending_due')">Pending Due</button>
+      <button class="tab-pill" data-tab="upcoming_due" onclick="switchTab('upcoming_due')">Upcoming Due</button>
+      <button class="tab-pill defaulter-tab" data-tab="defaulters" onclick="switchTab('defaulters')">Defaulters</button>
     </div>
-    <div style="display:flex; gap:6px;">
-      <button class="mini-btn" onclick="setMyUpi()">⚙️ My UPI</button>
-      <button class="mini-btn" onclick="setUserName()">✏️ Name</button>
-    </div>
-  </div>
 
-  <!-- Horizontal Sliding Category Tabs -->
-  <div class="tabs-wrapper" id="tabsBar">
-    <button class="tab-pill active" data-tab="customer" onclick="switchTab('customer')">Customer</button>
-    <button class="tab-pill" data-tab="supplier" onclick="switchTab('supplier')">Supplier</button>
-    <button class="tab-pill" data-tab="due_today" onclick="switchTab('due_today')">Due Today</button>
-    <button class="tab-pill" data-tab="pending_due" onclick="switchTab('pending_due')">Pending Due</button>
-    <button class="tab-pill" data-tab="upcoming_due" onclick="switchTab('upcoming_due')">Upcoming Due</button>
-    <button class="tab-pill defaulter-tab" data-tab="defaulters" onclick="switchTab('defaulters')">Defaulters</button>
-  </div>
-
-  <!-- Net Balance & Account Count Card -->
-  <div class="balance-card">
-    <div class="balance-top">
-      <div>
-        <div class="net-label">Net Balance</div>
-        <div class="acc-count">👥 <span id="accountCount">0 Accounts</span></div>
+    <div class="balance-card">
+      <div class="balance-top">
+        <div>
+          <div class="net-label">Net Balance</div>
+          <div class="acc-count">👥 <span id="accountCount">0 Accounts</span></div>
+        </div>
+        <div class="net-amount-box">
+          <div class="net-amount" id="netBalanceAmt">₹0</div>
+          <div class="net-status" id="netBalanceLabel">You Get</div>
+        </div>
       </div>
-      <div class="net-amount-box">
-        <div class="net-amount" id="netBalanceAmt">₹0</div>
-        <div class="net-status" id="netBalanceLabel">You Get</div>
+      <div class="defaulter-strip" onclick="switchTab('defaulters')">
+        <span>🔔 Remind Defaulters (Pending)</span>
+        <span id="defaulterCountText">0 Defaulters ›</span>
       </div>
     </div>
-    <div class="defaulter-strip" onclick="switchTab('defaulters')">
-      <span>🔔 Remind Defaulters (Pending)</span>
-      <span id="defaulterCountText">0 Defaulters ›</span>
+
+    <div class="tools-row">
+      <input type="text" class="search-box" id="searchInput" placeholder="Naam ya mobile number khojein..." oninput="renderList()" />
+    </div>
+
+    <div class="account-list" id="accountList"></div>
+
+    <div class="fab-container">
+      <button class="fab-vasooli" onclick="openVasooliList()">💬 1-Click Vasooli (WhatsApp)</button>
+      <button class="fab-add" id="fabAddBtn" onclick="openAddModal()">+ Add Customer</button>
     </div>
   </div>
 
-  <!-- Search & Backup -->
-  <div class="tools-row">
-    <input type="text" class="search-box" id="searchInput" placeholder="Naam ya mobile khojein..." oninput="renderList()" />
-    <button class="tool-btn" onclick="exportBackup()">⬇️ Backup</button>
-    <button class="tool-btn" onclick="document.getElementById('restoreFile').click()">♻️ Restore</button>
-    <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+  <!-- 2. COLLECTION SCREEN -->
+  <div id="screen-collection" class="page-section">
+    <div class="card-box">
+      <h3>💰 Collection & Vasooli Report</h3>
+      <div class="stat-grid">
+        <div class="stat-tile">
+          <small>Total Baki (You Get)</small>
+          <strong style="color:#dc2626;" id="colTotalDue">₹0</strong>
+        </div>
+        <div class="stat-tile">
+          <small>Aaj Jama Hua (Today)</small>
+          <strong style="color:#16a34a;" id="colTodayGot">₹0</strong>
+        </div>
+      </div>
+      <p style="font-size:12px; color:#64748b;">Neeche sabhi baki customers ki list hai — WhatsApp par turant reminder bhejein:</p>
+    </div>
+    <div class="account-list" id="collectionList"></div>
   </div>
 
-  <!-- Accounts List -->
-  <div class="account-list" id="accountList"></div>
+  <!-- 3. MY PLAN SCREEN -->
+  <div id="screen-plan" class="page-section">
+    <div class="card-box" style="background:linear-gradient(135deg,#0f4c81,#093256); color:#fff;">
+      <span style="background:#eab308; color:#0f172a; font-size:11px; font-weight:800; padding:3px 10px; border-radius:20px;">ACTIVE PLAN</span>
+      <h3 style="color:#fde047; font-size:20px; margin-top:10px;">Anvi Khata Book — 100% Free Forever</h3>
+      <p style="font-size:13px; color:#e2e8f0; line-height:1.5;">Aapka digital khata bina kisi monthly charge ke hamesha free hai.</p>
+    </div>
+    <div class="card-box">
+      <h3>✅ Included Features</h3>
+      <ul style="font-size:13.5px; line-height:2; padding-left:18px; color:#334155;">
+        <li>Unlimited Customer & Supplier Accounts</li>
+        <li>Due Today, Pending Due & Defaulter Tracking</li>
+        <li>1-Click WhatsApp Payment & Vasooli Reminder</li>
+        <li>Offline Stock & Bill / Receipt Generator</li>
+        <li>Full JSON Backup & Multi-Device Restore</li>
+      </ul>
+    </div>
+  </div>
 
-  <!-- Floating Buttons -->
-  <div class="fab-container">
-    <button class="fab-vasooli" onclick="openVasooliList()">💬 1-Click Vasooli (WhatsApp)</button>
-    <button class="fab-add" id="fabAddBtn" onclick="openAddModal()">+ Add Customer</button>
+  <!-- 4. EXTRA TOOLS SCREEN (Bills, Stock, Account, Profile, Settings, Help) -->
+  <div id="screen-tool" class="page-section">
+    <div style="padding:12px 12px 0;">
+      <button class="mini-btn" onclick="openMainNav('ledger')">← Back to Ledger</button>
+    </div>
+    <div id="toolContent"></div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-ledger" onclick="openMainNav('ledger')">
+      <span class="nav-icon-box">📒</span>
+      <span>Ledger</span>
+    </button>
+    <button class="nav-item" id="nav-collection" onclick="openMainNav('collection')">
+      <span class="nav-icon-box">₹</span>
+      <span>Collection</span>
+    </button>
+    <button class="nav-item" id="nav-plan" onclick="openMainNav('plan')">
+      <span class="nav-icon-box">⚙️</span>
+      <span>My Plan</span>
+    </button>
+    <button class="nav-item" id="nav-more" onclick="toggleMoreDrawer()">
+      <span class="nav-icon-box" id="moreIcon">⌃</span>
+      <span>More</span>
+    </button>
+  </nav>
+
+  <!-- More Drawer (8 Options) -->
+  <div class="more-overlay" id="moreOverlay" onclick="if(event.target===this) toggleMoreDrawer()">
+    <div class="more-drawer">
+      <div class="more-grid">
+        <button class="more-opt" onclick="openMoreOption('account')">
+          <div class="more-circle">📄</div>
+          <span>Account</span>
+        </button>
+        <button class="more-opt" onclick="openMoreOption('profile')">
+          <div class="more-circle">👤</div>
+          <span>Profile</span>
+        </button>
+        <button class="more-opt" onclick="openMoreOption('help')">
+          <div class="more-circle">🙏</div>
+          <span>Help</span>
+        </button>
+        <button class="more-opt" onclick="openMoreOption('settings')">
+          <div class="more-circle">⚙️</div>
+          <span>Settings</span>
+        </button>
+        <button class="more-opt" onclick="openMoreOption('bills')">
+          <div class="more-circle">🧾</div>
+          <span>Bills</span>
+        </button>
+        <button class="more-opt" onclick="openMoreOption('stock')">
+          <div class="more-circle">📦</div>
+          <span>Stock Management</span>
+        </button>
+        <button class="more-opt" onclick="openMoreOption('multidevice')">
+          <div class="more-circle">📱</div>
+          <span>Multi Device</span>
+        </button>
+        <button class="more-opt" onclick="openMoreOption('autoreminder')">
+          <div class="more-circle">🔔</div>
+          <span>Auto Reminder</span>
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- Add Customer/Supplier Modal -->
   <div class="modal-bg" id="addModal">
     <div class="modal-sheet">
       <div class="modal-head">
-        <h3 id="addModalTitle">Naya Account Jodein</h3>
+        <h3>Naya Account Jodein</h3>
         <button class="close-x" onclick="closeModal('addModal')">✕</button>
       </div>
       <div class="form-group">
-        <label>Account Type (किसका खाता है?)</label>
+        <label>Account Type</label>
         <select id="accType">
           <option value="customer">Customer (ग्राहक - पैसा लेना है)</option>
           <option value="supplier">Supplier (सप्लायर - सामान खरीदा)</option>
@@ -322,7 +410,6 @@
         </div>
         <button class="close-x" onclick="closeModal('detailModal')">✕</button>
       </div>
-
       <div style="background:#f8fafc; padding:12px; border-radius:12px; display:flex; justify-content:space-between; align-items:center; border:1px solid #e2e8f0;">
         <div>
           <div style="font-size:12px; color:#64748b;">Current Balance</div>
@@ -330,13 +417,11 @@
         </div>
         <div style="display:flex; gap:6px;">
           <button class="mini-btn" style="background:#dcfce7; color:#166534; border-color:#86efac;" onclick="sendWhatsAppReminder()">📲 WhatsApp</button>
-          <button class="mini-btn" onclick="editDueDate()">📅 Due Date</button>
+          <button class="mini-btn" onclick="editDueDate()">📅 Due</button>
           <button class="mini-btn" style="color:#dc2626;" onclick="deleteCurrentAccount()">🗑️</button>
         </div>
       </div>
-
       <div class="tx-list" id="txList"></div>
-
       <div class="form-group" style="margin-top:10px;">
         <input type="number" id="txAmount" placeholder="Rashi darj karein (₹ Amount)" />
       </div>
@@ -350,102 +435,58 @@
     </div>
   </div>
 
+  <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+
   <script>
     const STORAGE_KEY = 'anvi_khata_customers_v1';
     const PROFILE_KEY = 'anvi_khata_profile_v1';
+    const STOCK_KEY = 'anvi_khata_stock_v1';
     const AVATAR_COLORS = ['#0284c7', '#db2777', '#65a30d', '#7c3aed', '#ea580c', '#0d9488'];
 
     let accounts = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    let profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{"name":"Nivas Kumar Rana","upi":""}');
+    let profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{"name":"Nivas Kumar Rana","shop":"Anvi General Store & CSC Center","upi":""}');
+    let stocks = JSON.parse(localStorage.getItem(STOCK_KEY) || '[]');
     let currentTab = 'customer';
     let selectedAccId = null;
 
-    // Migrate older records safely
     accounts = accounts.map(a => ({
       id: a.id || Date.now().toString() + Math.random().toString(36).slice(2,6),
       name: a.name || 'Customer',
       phone: a.phone || '',
       type: a.type || 'customer',
       dueDate: a.dueDate || '',
-      createdAt: a.createdAt || new Date().toISOString().split('T')[0],
+      createdAt: a.createdAt || getTodayStr(),
       transactions: Array.isArray(a.transactions) ? a.transactions : []
     }));
 
-    function saveData() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(accounts));
-      renderList();
-    }
-
-    function updateProfileUI() {
-      document.getElementById('displayUserName').textContent = profile.name || 'Nivas Kumar Rana';
-      document.getElementById('displayUserUpi').textContent = profile.upi
-        ? 'UPI ID: ' + profile.upi
-        : '⚠️ Tap "My UPI" to add your UPI ID';
-    }
-
-    function setMyUpi() {
-      const val = prompt('Apni UPI ID darj karein (Payment receive karne ke liye):', profile.upi || '');
-      if (val !== null) {
-        profile.upi = val.trim();
-        localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-        updateProfileUI();
-      }
-    }
-
-    function setUserName() {
-      const val = prompt('Apna Naam darj karein:', profile.name || '');
-      if (val && val.trim()) {
-        profile.name = val.trim();
-        localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-        updateProfileUI();
-      }
-    }
-
-    function payShop() {
-      window.location.href = 'upi://pay?pa=6200076771@ybl&pn=Anvi%20General%20Store&cu=INR';
-    }
-
+    function getTodayStr() { return new Date().toISOString().split('T')[0]; }
+    function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(accounts)); renderList(); }
+    function payShop() { window.location.href = 'upi://pay?pa=6200076771@ybl&pn=Anvi%20General%20Store&cu=INR'; }
     function getBalance(acc) {
-      // Positive = You Get (Customer owes you), Negative = You Give (Advance / Supplier payable)
       return acc.transactions.reduce((sum, t) => t.type === 'gave' ? sum + Number(t.amount) : sum - Number(t.amount), 0);
     }
-
-    function getTodayStr() {
-      return new Date().toISOString().split('T')[0];
-    }
-
     function getDaysPending(acc) {
-      const refDate = acc.dueDate || (acc.transactions[0] && acc.transactions[0].date) || acc.createdAt;
-      if (!refDate) return 0;
-      const diff = new Date(getTodayStr()) - new Date(refDate);
-      return Math.floor(diff / (1000 * 60 * 60 * 24));
+      const ref = acc.dueDate || (acc.transactions[0] && acc.transactions[0].date) || acc.createdAt;
+      return ref ? Math.floor((new Date(getTodayStr()) - new Date(ref)) / 86400000) : 0;
     }
-
     function isDefaulter(acc) {
       const bal = getBalance(acc);
-      if (bal <= 0) return false;
-      const days = getDaysPending(acc);
-      return (acc.dueDate && acc.dueDate < getTodayStr()) || days >= 30;
+      return bal > 0 && ((acc.dueDate && acc.dueDate < getTodayStr()) || getDaysPending(acc) >= 30);
     }
 
     function switchTab(tab) {
       currentTab = tab;
-      document.querySelectorAll('.tab-pill').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.tab === tab);
-      });
-      const fab = document.getElementById('fabAddBtn');
-      fab.textContent = tab === 'supplier' ? '+ Add Supplier' : '+ Add Customer';
+      document.querySelectorAll('.tab-pill').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.getElementById('fabAddBtn').textContent = tab === 'supplier' ? '+ Add Supplier' : '+ Add Customer';
       renderList();
     }
 
     function filterAccounts() {
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
       const today = getTodayStr();
-
       return accounts.filter(acc => {
         if (q && !acc.name.toLowerCase().includes(q) && !(acc.phone || '').includes(q)) return false;
         const bal = getBalance(acc);
-
         if (currentTab === 'customer') return acc.type === 'customer';
         if (currentTab === 'supplier') return acc.type === 'supplier';
         if (currentTab === 'due_today') return bal > 0 && acc.dueDate === today;
@@ -458,29 +499,19 @@
 
     function renderList() {
       const filtered = filterAccounts();
-      const allDefaulters = accounts.filter(isDefaulter);
+      const allDef = accounts.filter(isDefaulter);
+      document.getElementById('defaulterCountText').textContent = `${allDef.length} Defaulters ›`;
 
-      // Update Defaulter Banner Count
-      document.getElementById('defaulterCountText').textContent = `${allDefaulters.length} Defaulters ›`;
-
-      // Update Net Balance & Account Count for active tab
-      const net = filtered.reduce((sum, acc) => sum + getBalance(acc), 0);
+      const net = filtered.reduce((s, a) => s + getBalance(a), 0);
       document.getElementById('accountCount').textContent = `${filtered.length} Account${filtered.length === 1 ? '' : 's'}`;
-
       const amtEl = document.getElementById('netBalanceAmt');
       const lblEl = document.getElementById('netBalanceLabel');
       amtEl.textContent = '₹' + Math.abs(net).toLocaleString('en-IN');
-
-      if (net >= 0) {
-        amtEl.classList.remove('advance');
-        lblEl.textContent = 'You Get';
-      } else {
-        amtEl.classList.add('advance');
-        lblEl.textContent = 'You Give';
-      }
+      amtEl.classList.toggle('advance', net < 0);
+      lblEl.textContent = net >= 0 ? 'You Get' : 'You Give';
 
       const listEl = document.getElementById('accountList');
-      if (filtered.length === 0) {
+      if (!filtered.length) {
         listEl.innerHTML = `<div class="empty-state">Is category mein koi account nahi mila.<br>Naya jodne ke liye neeche <b>+ Add</b> dabayein.</div>`;
         return;
       }
@@ -490,33 +521,22 @@
         const bal = getBalance(acc);
         const def = isDefaulter(acc);
         const color = AVATAR_COLORS[idx % AVATAR_COLORS.length];
-        const initial = acc.name.charAt(0).toUpperCase();
-
-        let statusText = 'No pending transactions';
-        let statusClass = '';
+        let statusText = 'No pending transactions', statusClass = '';
         if (bal > 0) {
-          if (acc.dueDate === today) {
-            statusText = '📅 Due Today (' + acc.dueDate + ')';
-            statusClass = 'today';
-          } else if (acc.dueDate && acc.dueDate < today) {
-            const d = getDaysPending(acc);
-            statusText = `📅 Pending Collection Since ${d} days`;
-            statusClass = 'overdue';
-          } else if (acc.dueDate && acc.dueDate > today) {
-            statusText = '🗓️ Upcoming Due: ' + acc.dueDate;
-          } else {
-            const lastTx = acc.transactions[acc.transactions.length - 1];
-            statusText = lastTx ? `✓ ₹${lastTx.amount} ${lastTx.type === 'gave' ? 'Credit Added' : 'Payment'} on ${lastTx.date}` : 'Account Added';
+          if (acc.dueDate === today) { statusText = '📅 Due Today (' + acc.dueDate + ')'; statusClass = 'today'; }
+          else if (acc.dueDate && acc.dueDate < today) { statusText = `📅 Pending Collection Since ${getDaysPending(acc)} days`; statusClass = 'overdue'; }
+          else if (acc.dueDate && acc.dueDate > today) { statusText = '🗓️ Upcoming Due: ' + acc.dueDate; }
+          else {
+            const last = acc.transactions[acc.transactions.length - 1];
+            statusText = last ? `✓ ₹${last.amount} ${last.type === 'gave' ? 'Credit Added' : 'Payment'} on ${last.date}` : 'Account Added';
           }
-        } else if (bal < 0) {
-          statusText = '✓ Advance / Payable Balance';
-        }
+        } else if (bal < 0) statusText = '✓ Advance / Payable Balance';
 
         return `
           <div class="acc-item" onclick="openDetail('${acc.id}')">
             <div class="acc-left">
               <div class="avatar-wrap">
-                <div class="avatar" style="background:${color}">${initial}</div>
+                <div class="avatar" style="background:${color}">${acc.name.charAt(0).toUpperCase()}</div>
                 ${def ? '<span class="def-badge">DEFAULTER</span>' : ''}
               </div>
               <div>
@@ -528,11 +548,215 @@
               <div class="acc-amt ${bal >= 0 ? 'amt-due' : 'amt-adv'}">₹${Math.abs(bal).toLocaleString('en-IN')}</div>
               <div class="acc-type-lbl">${bal >= 0 ? 'Due' : 'Adv'}</div>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
     }
 
+    /* Bottom Nav & More Drawer */
+    function openMainNav(screen) {
+      document.getElementById('moreOverlay').classList.remove('open');
+      document.getElementById('moreIcon').textContent = '⌃';
+      document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+      document.getElementById('screen-' + screen).classList.add('active');
+      const navBtn = document.getElementById('nav-' + screen);
+      if (navBtn) navBtn.classList.add('active');
+
+      if (screen === 'collection') renderCollectionScreen();
+    }
+
+    function toggleMoreDrawer() {
+      const ov = document.getElementById('moreOverlay');
+      const isOpen = ov.classList.toggle('open');
+      document.getElementById('moreIcon').textContent = isOpen ? '✕' : '⌃';
+      document.getElementById('nav-more').classList.toggle('active', isOpen);
+    }
+
+    function renderCollectionScreen() {
+      const dueAccs = accounts.filter(a => getBalance(a) > 0);
+      const totalDue = dueAccs.reduce((s, a) => s + getBalance(a), 0);
+      const today = getTodayStr();
+      let todayGot = 0;
+      accounts.forEach(a => a.transactions.forEach(t => { if (t.type === 'got' && t.date === today) todayGot += Number(t.amount); }));
+
+      document.getElementById('colTotalDue').textContent = '₹' + totalDue.toLocaleString('en-IN');
+      document.getElementById('colTodayGot').textContent = '₹' + todayGot.toLocaleString('en-IN');
+
+      const el = document.getElementById('collectionList');
+      el.innerHTML = dueAccs.length ? dueAccs.map(a => `
+        <div class="acc-item" onclick="openDetail('${a.id}')">
+          <div>
+            <div class="acc-name">${a.name}</div>
+            <div class="acc-meta">${a.phone || 'No Phone'} • Baki: ₹${getBalance(a).toLocaleString('en-IN')}</div>
+          </div>
+          <button class="mini-btn" style="background:#dcfce7; color:#15803d;" onclick="event.stopPropagation(); quickRemind('${a.id}')">📲 Vasooli</button>
+        </div>`).join('') : '<div class="empty-state">Abhi kisi par koi baki nahi hai!</div>';
+    }
+
+    function quickRemind(id) { selectedAccId = id; sendWhatsAppReminder(); }
+
+    /* More 8 Options Handler */
+    function openMoreOption(opt) {
+      toggleMoreDrawer();
+      document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-tool').classList.add('active');
+      const box = document.getElementById('toolContent');
+
+      if (opt === 'account') {
+        let totalGave = 0, totalGot = 0;
+        accounts.forEach(a => a.transactions.forEach(t => t.type === 'gave' ? totalGave += Number(t.amount) : totalGot += Number(t.amount)));
+        box.innerHTML = `
+          <div class="card-box">
+            <h3>📄 Account Statement Summary</h3>
+            <div class="stat-grid">
+              <div class="stat-tile"><small>Kul Udhar Diya (Total Gave)</small><strong style="color:#dc2626;">₹${totalGave.toLocaleString('en-IN')}</strong></div>
+              <div class="stat-tile"><small>Kul Jama Hua (Total Got)</small><strong style="color:#16a34a;">₹${totalGot.toLocaleString('en-IN')}</strong></div>
+            </div>
+            <div class="stat-tile"><small>Total Active Accounts</small><strong>${accounts.length} Accounts</strong></div>
+            <button class="btn-primary" onclick="exportBackup()">⬇️ Download Full Account Backup</button>
+          </div>`;
+      } else if (opt === 'profile') {
+        box.innerHTML = `
+          <div class="card-box">
+            <h3>👤 Business & User Profile</h3>
+            <div class="form-group"><label>Aapka Naam</label><input id="profName" value="${profile.name || ''}"></div>
+            <div class="form-group"><label>Dukan ka Naam</label><input id="profShop" value="${profile.shop || 'Anvi General Store & CSC Center'}"></div>
+            <div class="form-group"><label>Aapki UPI ID (Customer Payment ke liye)</label><input id="profUpi" value="${profile.upi || ''}" placeholder="jaise: 6200076771@ybl"></div>
+            <button class="btn-primary" onclick="saveProfileForm()">Save Profile</button>
+          </div>`;
+      } else if (opt === 'help') {
+        box.innerHTML = `
+          <div class="card-box">
+            <h3>🙏 Help & Support</h3>
+            <p style="font-size:13.5px; color:#475569; line-height:1.6; margin-bottom:14px;">
+              <b>Anvi Khata Book</b> — Anvi General Store & CSC Center (Damakunda, Sonaraithari, Deoghar) dwara sanchalit free digital ledger app hai.
+            </p>
+            <button class="btn-primary" style="background:#16a34a;" onclick="window.open('https://wa.me/916200076771','_blank')">💬 WhatsApp Support (+91 6200076771)</button>
+            <button class="btn-primary" onclick="window.location.href='tel:+916200076771'">📞 Direct Call Karein</button>
+          </div>`;
+      } else if (opt === 'settings') {
+        box.innerHTML = `
+          <div class="card-box">
+            <h3>⚙️ App Settings & Data</h3>
+            <button class="btn-primary" onclick="exportBackup()">⬇️ Export Data Backup (.json)</button>
+            <button class="btn-primary" style="background:#334155;" onclick="document.getElementById('restoreFile').click()">♻️ Restore Backup File</button>
+            <button class="btn-primary" style="background:#dc2626;" onclick="clearAllApp()">🗑️ Reset / Clear All Data</button>
+          </div>`;
+      } else if (opt === 'bills') {
+        box.innerHTML = `
+          <div class="card-box">
+            <h3>🧾 Quick Bill / Kachchi Parchi</h3>
+            <div class="form-group"><label>Customer Name</label><input id="billCust" placeholder="Grahak ka naam"></div>
+            <div class="form-group"><label>Mobile Number (Optional)</label><input id="billPhone" type="tel" placeholder="10 digit number"></div>
+            <div class="form-group"><label>Saman ka Vivaran</label><input id="billItems" placeholder="Jaise: Chini 2kg, Tel 1L, Recharge"></div>
+            <div class="form-group"><label>Total Bill Amount (₹)</label><input id="billAmt" type="number" placeholder="0"></div>
+            <button class="btn-primary" style="background:#16a34a;" onclick="sendWhatsAppBill()">📲 Send Bill on WhatsApp</button>
+          </div>`;
+      } else if (opt === 'stock') {
+        renderStockTool();
+      } else if (opt === 'multidevice') {
+        box.innerHTML = `
+          <div class="card-box">
+            <h3>📱 Multi Device Sync</h3>
+            <p style="font-size:13.5px; color:#475569; line-height:1.6; margin-bottom:12px;">
+              Aapka khata data aapke phone mein surakshit rehta hai. Doosre phone mein apna khata kholne ke liye:
+            </p>
+            <ol style="font-size:13px; color:#334155; line-height:1.8; padding-left:18px; margin-bottom:14px;">
+              <li>Neeche <b>Download Backup</b> dabayein aur file WhatsApp par bhej dein.</li>
+              <li>Doosre phone mein Anvi Khata kholkar <b>Restore Backup</b> par click karein.</li>
+            </ol>
+            <button class="btn-primary" onclick="exportBackup()">⬇️ Download Backup for Other Phone</button>
+            <button class="btn-primary" style="background:#16a34a;" onclick="document.getElementById('restoreFile').click()">♻️ Restore Backup Here</button>
+          </div>`;
+      } else if (opt === 'autoreminder') {
+        const defs = accounts.filter(isDefaulter);
+        box.innerHTML = `
+          <div class="card-box">
+            <h3>🔔 Auto Reminder (Defaulters List)</h3>
+            <p style="font-size:13px; color:#64748b; margin-bottom:10px;">Kul <b>${defs.length} Defaulters</b> ka baki pending hai. Ek click mein reminder bhejein:</p>
+            ${defs.length ? defs.map(d => `
+              <div class="tx-row">
+                <div><strong>${d.name}</strong><br><small style="color:#dc2626;">Due: ₹${getBalance(d).toLocaleString('en-IN')}</small></div>
+                <button class="mini-btn" style="background:#dcfce7; color:#15803d;" onclick="quickRemind('${d.id}')">📲 Remind</button>
+              </div>`).join('') : '<div class="empty-state">Koi defaulter nahi hai!</div>'}
+          </div>`;
+      }
+    }
+
+    function saveProfileForm() {
+      profile.name = document.getElementById('profName').value.trim();
+      profile.shop = document.getElementById('profShop').value.trim();
+      profile.upi = document.getElementById('profUpi').value.trim();
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+      alert('Profile update ho gayi!');
+    }
+
+    function sendWhatsAppBill() {
+      const cust = document.getElementById('billCust').value.trim() || 'Customer';
+      const phone = document.getElementById('billPhone').value.replace(/\D/g, '');
+      const items = document.getElementById('billItems').value.trim() || 'Store Items';
+      const amt = document.getElementById('billAmt').value || '0';
+      const msg = `*${profile.shop || 'Anvi General Store & CSC'}*\nDamakunda, Sonaraithari, Deoghar\n------------------\nCustomer: ${cust}\nItems: ${items}\n*Total Bill: ₹${amt}*\n------------------\nDhanyawad!`;
+      const url = phone.length >= 10 ? `https://wa.me/91${phone.slice(-10)}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
+    }
+
+    function renderStockTool() {
+      const box = document.getElementById('toolContent');
+      box.innerHTML = `
+        <div class="card-box">
+          <h3>📦 Stock Management</h3>
+          <div style="display:grid; grid-template-columns:2fr 1fr 1fr; gap:6px; margin-bottom:10px;">
+            <input id="stkName" placeholder="Item Name" style="padding:9px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
+            <input id="stkQty" type="number" placeholder="Qty" style="padding:9px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
+            <input id="stkRate" type="number" placeholder="₹ Rate" style="padding:9px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
+          </div>
+          <button class="btn-primary" style="margin-bottom:12px;" onclick="addStockItem()">+ Add Stock Item</button>
+          <div class="tx-list">
+            ${stocks.length ? stocks.map((s, i) => `
+              <div class="tx-row">
+                <div><strong>${s.name}</strong><br><small>Rate: ₹${s.rate} • Stock: <b>${s.qty}</b></small></div>
+                <div style="display:flex; gap:5px;">
+                  <button class="mini-btn" onclick="updStock(${i},1)">+</button>
+                  <button class="mini-btn" onclick="updStock(${i},-1)">-</button>
+                  <button class="mini-btn" style="color:#dc2626;" onclick="delStock(${i})">✕</button>
+                </div>
+              </div>`).join('') : '<div style="text-align:center; color:#94a3b8; font-size:13px;">Abhi koi stock item nahi joda gaya hai.</div>'}
+          </div>
+        </div>`;
+    }
+
+    function addStockItem() {
+      const name = document.getElementById('stkName').value.trim();
+      const qty = Number(document.getElementById('stkQty').value || 0);
+      const rate = Number(document.getElementById('stkRate').value || 0);
+      if (!name) return alert('Item ka naam likhein!');
+      stocks.unshift({ name, qty, rate });
+      localStorage.setItem(STOCK_KEY, JSON.stringify(stocks));
+      renderStockTool();
+    }
+    function updStock(i, d) {
+      stocks[i].qty = Math.max(0, stocks[i].qty + d);
+      localStorage.setItem(STOCK_KEY, JSON.stringify(stocks));
+      renderStockTool();
+    }
+    function delStock(i) {
+      stocks.splice(i, 1);
+      localStorage.setItem(STOCK_KEY, JSON.stringify(stocks));
+      renderStockTool();
+    }
+
+    function clearAllApp() {
+      if (confirm('Kya aap saara data delete karna chahte hain?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        accounts = [];
+        openMainNav('ledger');
+        renderList();
+      }
+    }
+
+    /* Modals & Transactions */
     function openAddModal() {
       document.getElementById('accType').value = currentTab === 'supplier' ? 'supplier' : 'customer';
       document.getElementById('accName').value = '';
@@ -540,152 +764,97 @@
       document.getElementById('accDueDate').value = '';
       document.getElementById('addModal').classList.add('open');
     }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
-    }
-
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
     function saveAccount() {
       const name = document.getElementById('accName').value.trim();
       if (!name) return alert('Kripya naam darj karein!');
       accounts.unshift({
-        id: Date.now().toString(),
-        type: document.getElementById('accType').value,
-        name,
-        phone: document.getElementById('accPhone').value.trim(),
-        dueDate: document.getElementById('accDueDate').value,
-        createdAt: getTodayStr(),
-        transactions: []
+        id: Date.now().toString(), type: document.getElementById('accType').value,
+        name, phone: document.getElementById('accPhone').value.trim(),
+        dueDate: document.getElementById('accDueDate').value, createdAt: getTodayStr(), transactions: []
       });
       closeModal('addModal');
       saveData();
     }
-
     function openDetail(id) {
       selectedAccId = id;
       const acc = accounts.find(a => a.id === id);
       if (!acc) return;
-
       const bal = getBalance(acc);
       document.getElementById('detName').textContent = acc.name;
       document.getElementById('detSub').textContent = `${acc.type.toUpperCase()} • ${acc.phone || 'No Phone'} ${acc.dueDate ? '• Due: ' + acc.dueDate : ''}`;
-
       const balEl = document.getElementById('detBalance');
       balEl.textContent = `₹${Math.abs(bal).toLocaleString('en-IN')} (${bal >= 0 ? 'You Get' : 'You Give'})`;
       balEl.style.color = bal >= 0 ? '#dc2626' : '#16a34a';
-
       const txEl = document.getElementById('txList');
-      if (acc.transactions.length === 0) {
-        txEl.innerHTML = '<div style="text-align:center; color:#94a3b8; padding:16px; font-size:13px;">Abhi tak koi len-den darj nahi hai.</div>';
-      } else {
-        txEl.innerHTML = [...acc.transactions].reverse().map(t => `
-          <div class="tx-row">
-            <div>
-              <div style="font-weight:700;">${t.note || (t.type === 'gave' ? 'Udhar Diya' : 'Payment Jama')}</div>
-              <div style="font-size:11px; color:#64748b;">${t.date}</div>
-            </div>
-            <div style="font-weight:800; color:${t.type === 'gave' ? '#dc2626' : '#16a34a'};">
-              ${t.type === 'gave' ? '+' : '-'} ₹${Number(t.amount).toLocaleString('en-IN')}
-            </div>
-          </div>
-        `).join('');
-      }
-
+      txEl.innerHTML = acc.transactions.length ? [...acc.transactions].reverse().map(t => `
+        <div class="tx-row">
+          <div><div style="font-weight:700;">${t.note || (t.type === 'gave' ? 'Udhar Diya' : 'Payment Jama')}</div><div style="font-size:11px; color:#64748b;">${t.date}</div></div>
+          <div style="font-weight:800; color:${t.type === 'gave' ? '#dc2626' : '#16a34a'};">${t.type === 'gave' ? '+' : '-'} ₹${Number(t.amount).toLocaleString('en-IN')}</div>
+        </div>`).join('') : '<div style="text-align:center; color:#94a3b8; padding:16px; font-size:13px;">Abhi tak koi len-den darj nahi hai.</div>';
       document.getElementById('txAmount').value = '';
       document.getElementById('txNote').value = '';
       document.getElementById('detailModal').classList.add('open');
     }
-
     function addTransaction(type) {
       const amt = parseFloat(document.getElementById('txAmount').value);
-      if (!amt || amt <= 0) return alert('Sahi rashi (Amount) darj karein!');
-      const note = document.getElementById('txNote').value.trim();
+      if (!amt || amt <= 0) return alert('Sahi rashi darj karein!');
       const acc = accounts.find(a => a.id === selectedAccId);
       if (!acc) return;
-
-      acc.transactions.push({
-        id: Date.now().toString(),
-        type,
-        amount: amt,
-        note,
-        date: getTodayStr()
-      });
+      acc.transactions.push({ id: Date.now().toString(), type, amount: amt, note: document.getElementById('txNote').value.trim(), date: getTodayStr() });
       saveData();
       openDetail(selectedAccId);
     }
-
     function editDueDate() {
       const acc = accounts.find(a => a.id === selectedAccId);
       if (!acc) return;
-      const newDate = prompt('Vasooli ki tarikh (YYYY-MM-DD) darj karein:', acc.dueDate || getTodayStr());
-      if (newDate !== null) {
-        acc.dueDate = newDate.trim();
-        saveData();
-        openDetail(selectedAccId);
-      }
+      const d = prompt('Vasooli ki tarikh (YYYY-MM-DD) darj karein:', acc.dueDate || getTodayStr());
+      if (d !== null) { acc.dueDate = d.trim(); saveData(); openDetail(selectedAccId); }
     }
-
     function deleteCurrentAccount() {
-      if (!confirm('Kya aap is account ko hamesha ke liye delete karna chahte hain?')) return;
+      if (!confirm('Is account ko delete karna chahte hain?')) return;
       accounts = accounts.filter(a => a.id !== selectedAccId);
       closeModal('detailModal');
       saveData();
     }
-
     function sendWhatsAppReminder() {
       const acc = accounts.find(a => a.id === selectedAccId);
       if (!acc) return;
       const bal = getBalance(acc);
-      if (bal <= 0) return alert('Is customer par koi baki (Due) nahi hai!');
+      if (bal <= 0) return alert('Is customer par koi baki nahi hai!');
       const upiLine = profile.upi ? `\nOnline Payment UPI: ${profile.upi}` : '';
       const msg = `Namaste ${acc.name} ji,\nAnvi General Store & CSC Center (Damakunda) mein aapka ₹${bal.toLocaleString('en-IN')} baki (Due) hai. Kripya jald jama kar dein.${upiLine}\nDhanyawad!`;
       const phone = (acc.phone || '').replace(/\D/g, '');
-      const url = phone.length >= 10
-        ? `https://wa.me/91${phone.slice(-10)}?text=${encodeURIComponent(msg)}`
-        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-      window.open(url, '_blank');
+      window.open(phone.length >= 10 ? `https://wa.me/91${phone.slice(-10)}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     }
-
-    function openVasooliList() {
-      switchTab('pending_due');
-      alert('Pending Due list khul gayi hai! Kisi bhi customer par tap karke "WhatsApp" button se turant vasooli reminder bhejein.');
-    }
-
+    function openVasooliList() { switchTab('pending_due'); }
     function exportBackup() {
-      const blob = new Blob([JSON.stringify({ profile, accounts }, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ profile, accounts, stocks }, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = `Anvi-Khata-Backup-${getTodayStr()}.json`;
       a.click();
     }
-
     function importBackup(e) {
       const file = e.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
+      const r = new FileReader();
+      r.onload = ev => {
         try {
           const data = JSON.parse(ev.target.result);
           if (Array.isArray(data.accounts)) {
             accounts = data.accounts;
-            if (data.profile) profile = data.profile;
-            localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-            updateProfileUI();
+            if (data.profile) { profile = data.profile; localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); }
+            if (Array.isArray(data.stocks)) { stocks = data.stocks; localStorage.setItem(STOCK_KEY, JSON.stringify(stocks)); }
             saveData();
             alert('Backup safaltapoorvak restore ho gaya!');
           }
-        } catch {
-          alert('Galat backup file!');
-        }
+        } catch { alert('Galat backup file!'); }
       };
-      reader.readAsText(file);
+      r.readAsText(file);
     }
 
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js').catch(() => {});
-    }
-
-    updateProfileUI();
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
     renderList();
   </script>
 </body>
