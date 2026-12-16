@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Anvi Khata Book - Digital Ledger & Payment App</title>
+  <title>Anvi Khata Book - Digital Ledger & Billing App</title>
   <meta name="theme-color" content="#0f4c81" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="logo.png" type="image/png" />
@@ -20,12 +20,37 @@
     }
     .store-info { display: flex; align-items: center; gap: 10px; }
     .store-info img { width: 38px; height: 38px; border-radius: 50%; border: 2px solid #eab308; background: #fff; }
-    .store-title { font-size: 16px; font-weight: 800; line-height: 1.2; }
+    .store-title { font-size: 16px; font-weight: 800; line-height: 1.2; display: flex; align-items: center; gap: 6px; }
+    .pro-pill { background: #eab308; color: #0f172a; font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 6px; }
     .store-sub { font-size: 11px; color: #cbd5e1; }
     .pay-shop-btn {
       background: #eab308; color: #0f172a; border: none; padding: 7px 12px;
       border-radius: 20px; font-weight: 800; font-size: 12px; cursor: pointer; white-space: nowrap;
     }
+
+    /* Sliding Banner Carousel */
+    .banner-carousel-wrap { margin: 10px 12px 4px; position: relative; }
+    .banner-track {
+      display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+      scroll-behavior: smooth; gap: 10px; scrollbar-width: none; -ms-overflow-style: none;
+    }
+    .banner-track::-webkit-scrollbar { display: none; }
+    .slide-banner {
+      min-width: 100%; scroll-snap-align: start; border-radius: 14px;
+      padding: 13px 15px; display: flex; align-items: center; gap: 12px;
+      cursor: pointer; border: 1px solid rgba(0,0,0,0.06); box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .banner-badge-icon {
+      width: 42px; height: 42px; border-radius: 50%; color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+      font-weight: 900; flex-shrink: 0;
+    }
+    .banner-text { flex: 1; }
+    .banner-title { font-size: 14px; font-weight: 800; color: #0f172a; line-height: 1.25; }
+    .banner-sub { font-size: 11.5px; color: #334155; margin-top: 3px; line-height: 1.35; }
+    .banner-dots { display: flex; justify-content: center; gap: 5px; margin-top: 6px; }
+    .b-dot { width: 6px; height: 6px; border-radius: 50%; background: #cbd5e1; transition: 0.2s; }
+    .b-dot.active { width: 16px; border-radius: 4px; background: #15803d; }
 
     /* Screens */
     .page-section { display: none; }
@@ -33,7 +58,7 @@
 
     /* Horizontal Sliding Tabs */
     .tabs-wrapper {
-      display: flex; gap: 8px; overflow-x: auto; padding: 12px 12px 8px;
+      display: flex; gap: 8px; overflow-x: auto; padding: 8px 12px 8px;
       scrollbar-width: none; -ms-overflow-style: none;
     }
     .tabs-wrapper::-webkit-scrollbar { display: none; }
@@ -104,7 +129,7 @@
     .amt-adv { color: #16a34a; }
     .acc-type-lbl { font-size: 11px; color: #64748b; margin-top: 2px; }
 
-    /* Floating Action Buttons (above bottom nav) */
+    /* Floating Action Buttons */
     .fab-container {
       position: fixed; bottom: 76px; right: 14px; display: flex; flex-direction: column;
       align-items: flex-end; gap: 9px; z-index: 40;
@@ -132,13 +157,11 @@
       align-items: center; justify-content: center; gap: 3px;
       color: #64748b; font-size: 11px; font-weight: 700; cursor: pointer;
     }
-    .nav-icon-box {
-      padding: 3px 14px; border-radius: 16px; font-size: 17px; transition: 0.2s;
-    }
+    .nav-icon-box { padding: 3px 14px; border-radius: 16px; font-size: 17px; transition: 0.2s; }
     .nav-item.active { color: #15803d; }
     .nav-item.active .nav-icon-box { background: #dcfce7; }
 
-    /* More Bottom Drawer (8 Options) */
+    /* More Bottom Drawer (9 Options) */
     .more-overlay {
       display: none; position: fixed; inset: 0; bottom: 64px;
       background: rgba(15, 23, 42, 0.45); z-index: 80; align-items: flex-end;
@@ -148,17 +171,19 @@
       background: #fff; width: 100%; border-radius: 22px 22px 0 0;
       padding: 20px 12px 18px; box-shadow: 0 -6px 24px rgba(0,0,0,0.15);
     }
-    .more-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 8px; text-align: center;
-    }
+    .more-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px 8px; text-align: center; }
     .more-opt {
       display: flex; flex-direction: column; align-items: center; gap: 6px;
-      background: none; border: none; cursor: pointer; color: #1e293b;
+      background: none; border: none; cursor: pointer; color: #1e293b; position: relative;
     }
     .more-circle {
       width: 46px; height: 46px; border-radius: 50%; background: #ecfdf5;
       color: #15803d; display: flex; align-items: center; justify-content: center;
-      font-size: 20px; border: 1px solid #bbf7d0;
+      font-size: 20px; border: 1px solid #bbf7d0; position: relative;
+    }
+    .lock-tag {
+      position: absolute; top: -3px; right: -4px; background: #eab308; color: #0f172a;
+      font-size: 9px; font-weight: 900; padding: 1px 4px; border-radius: 6px;
     }
     .more-opt span { font-size: 11.5px; font-weight: 600; line-height: 1.2; }
 
@@ -173,7 +198,37 @@
     .stat-tile small { font-size: 11px; color: #64748b; display: block; }
     .stat-tile strong { font-size: 18px; font-weight: 800; margin-top: 3px; display: block; }
 
-    /* Modals */
+    /* Pricing Plans */
+    .plan-card {
+      border: 2px solid #e2e8f0; border-radius: 14px; padding: 14px; margin-bottom: 12px; background: #fff;
+    }
+    .plan-card.pro { border-color: #eab308; background: linear-gradient(135deg, #fffbeb, #fef9c3); }
+
+    /* Bill Templates Grid */
+    .tpl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .tpl-card {
+      border: 2px solid #cbd5e1; border-radius: 12px; padding: 10px; cursor: pointer;
+      background: #f8fafc; text-align: left; position: relative;
+    }
+    .tpl-card.selected { border-color: #16a34a; background: #f0fdf4; }
+    .tpl-badge { display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px; margin-bottom: 5px; color: #fff; }
+    .tpl-title { font-size: 13px; font-weight: 800; color: #0f172a; }
+    .tpl-desc { font-size: 11px; color: #64748b; margin-top: 2px; }
+
+    /* Live Bill Preview Box */
+    .bill-preview {
+      border-radius: 12px; padding: 16px; margin: 14px 0; border: 1.5px solid #cbd5e1;
+      background: #fff; font-size: 13px;
+    }
+    .bill-preview.tpl-kirana { border-top: 6px solid #0f4c81; background: #f8fafc; }
+    .bill-preview.tpl-csc { border-top: 6px solid #16a34a; background: #f0fdf4; }
+    .bill-preview.tpl-tax { border: 2px solid #1e293b; background: #fff; }
+    .bill-preview.tpl-pos { border: 1.5px dashed #334155; font-family: "Courier New", monospace; background: #fffbeb; }
+    .bill-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 12.5px; }
+    .bill-table th, .bill-table td { border-bottom: 1px dashed #cbd5e1; padding: 6px 4px; text-align: left; }
+    .bill-table th:last-child, .bill-table td:last-child { text-align: right; }
+
+    /* Modals & Forms */
     .modal-bg {
       display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6);
       z-index: 100; align-items: flex-end; justify-content: center;
@@ -186,14 +241,14 @@
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .modal-head h3 { font-size: 17px; font-weight: 800; }
     .close-x { background: #f1f5f9; border: none; width: 30px; height: 30px; border-radius: 50%; font-weight: 800; cursor: pointer; }
-    .form-group { margin-bottom: 12px; }
+    .form-group { margin-bottom: 11px; }
     .form-group label { display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 4px; }
     .form-group input, .form-group select {
-      width: 100%; padding: 11px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 14px;
+      width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 13.5px;
     }
     .btn-primary {
-      width: 100%; background: #0f4c81; color: #fff; border: none; padding: 13px;
-      border-radius: 12px; font-weight: 800; font-size: 15px; cursor: pointer; margin-top: 6px;
+      width: 100%; background: #0f4c81; color: #fff; border: none; padding: 12px;
+      border-radius: 12px; font-weight: 800; font-size: 14.5px; cursor: pointer; margin-top: 6px;
     }
     .mini-btn {
       background: #f1f5f9; border: 1px solid #cbd5e1; padding: 6px 10px;
@@ -208,6 +263,12 @@
     .btn-gave { background: #dc2626; color: #fff; border: none; padding: 12px; border-radius: 10px; font-weight: 800; cursor: pointer; }
     .btn-got { background: #16a34a; color: #fff; border: none; padding: 12px; border-radius: 10px; font-weight: 800; cursor: pointer; }
     .empty-state { text-align: center; padding: 36px 20px; color: #64748b; font-size: 14px; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #billPreviewBox, #billPreviewBox * { visibility: visible; }
+      #billPreviewBox { position: fixed; left: 0; top: 0; width: 100%; border: none; }
+    }
   </style>
 </head>
 <body>
@@ -217,7 +278,7 @@
     <div class="store-info">
       <img src="logo.png" alt="Logo" />
       <div>
-        <div class="store-title">Anvi Khata Book</div>
+        <div class="store-title">Anvi Khata Book <span class="pro-pill" id="headerPlanBadge">FREE</span></div>
         <div class="store-sub">Anvi General Store & CSC • Damakunda</div>
       </div>
     </div>
@@ -226,6 +287,13 @@
 
   <!-- 1. LEDGER SCREEN -->
   <div id="screen-ledger" class="page-section active">
+
+    <!-- Sliding Promo & Offer Banners -->
+    <div class="banner-carousel-wrap">
+      <div class="banner-track" id="bannerTrack" onscroll="syncBannerDots()"></div>
+      <div class="banner-dots" id="bannerDots"></div>
+    </div>
+
     <div class="tabs-wrapper" id="tabsBar">
       <button class="tab-pill active" data-tab="customer" onclick="switchTab('customer')">Customer</button>
       <button class="tab-pill" data-tab="supplier" onclick="switchTab('supplier')">Supplier</button>
@@ -269,40 +337,60 @@
     <div class="card-box">
       <h3>💰 Collection & Vasooli Report</h3>
       <div class="stat-grid">
-        <div class="stat-tile">
-          <small>Total Baki (You Get)</small>
-          <strong style="color:#dc2626;" id="colTotalDue">₹0</strong>
-        </div>
-        <div class="stat-tile">
-          <small>Aaj Jama Hua (Today)</small>
-          <strong style="color:#16a34a;" id="colTodayGot">₹0</strong>
-        </div>
+        <div class="stat-tile"><small>Total Baki (You Get)</small><strong style="color:#dc2626;" id="colTotalDue">₹0</strong></div>
+        <div class="stat-tile"><small>Aaj Jama Hua (Today)</small><strong style="color:#16a34a;" id="colTodayGot">₹0</strong></div>
       </div>
       <p style="font-size:12px; color:#64748b;">Neeche sabhi baki customers ki list hai — WhatsApp par turant reminder bhejein:</p>
     </div>
     <div class="account-list" id="collectionList"></div>
   </div>
 
-  <!-- 3. MY PLAN SCREEN -->
+  <!-- 3. MY PLAN SCREEN (₹49 Monthly & ₹199 Yearly PRO) -->
   <div id="screen-plan" class="page-section">
-    <div class="card-box" style="background:linear-gradient(135deg,#0f4c81,#093256); color:#fff;">
-      <span style="background:#eab308; color:#0f172a; font-size:11px; font-weight:800; padding:3px 10px; border-radius:20px;">ACTIVE PLAN</span>
-      <h3 style="color:#fde047; font-size:20px; margin-top:10px;">Anvi Khata Book — 100% Free Forever</h3>
-      <p style="font-size:13px; color:#e2e8f0; line-height:1.5;">Aapka digital khata bina kisi monthly charge ke hamesha free hai.</p>
-    </div>
+    <div class="card-box" id="activePlanBox"></div>
+
     <div class="card-box">
-      <h3>✅ Included Features</h3>
-      <ul style="font-size:13.5px; line-height:2; padding-left:18px; color:#334155;">
-        <li>Unlimited Customer & Supplier Accounts</li>
-        <li>Due Today, Pending Due & Defaulter Tracking</li>
-        <li>1-Click WhatsApp Payment & Vasooli Reminder</li>
-        <li>Offline Stock & Bill / Receipt Generator</li>
-        <li>Full JSON Backup & Multi-Device Restore</li>
-      </ul>
+      <h3>💎 Choose Your Pro Plan</h3>
+
+      <!-- ₹49 Monthly Plan -->
+      <div class="plan-card pro">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong>👑 Starter PRO (Monthly Offer)</strong>
+          <span style="font-weight:900; color:#dc2626; font-size:17px;">₹49 / Month</span>
+        </div>
+        <ul style="font-size:12.5px; color:#1e293b; margin:8px 0 12px 18px; line-height:1.75;">
+          <li><b>Unlimited</b> Customers & Suppliers (Free mein sirf 20 limit)</li>
+          <li><b>All 4 Bill Templates</b> (CSC Receipt, Pakka Invoice, POS Slip)</li>
+          <li><b>Stock Management</b> (Dukan ka stock aur rate hisab)</li>
+          <li><b>Auto Defaulter Reminder</b> (1-Click WhatsApp Vasooli)</li>
+          <li><b>Multi-Device Sync</b> & Banner Manager</li>
+        </ul>
+        <button class="btn-primary" style="background:#16a34a;" onclick="payForPro(49, 'Monthly Pro 49')">💳 Pay ₹49 via UPI (Activate Now)</button>
+      </div>
+
+      <!-- ₹199 Yearly Plan -->
+      <div class="plan-card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong>🏆 Super Saver PRO (Yearly)</strong>
+          <span style="font-weight:900; color:#0f4c81; font-size:16px;">₹199 / Year</span>
+        </div>
+        <p style="font-size:12px; color:#475569; margin:6px 0 10px;">Poore 1 saal ke liye sabhi Pro features (65% Bachat!)</p>
+        <button class="btn-primary" style="background:#0f4c81;" onclick="payForPro(199, 'Yearly Pro 199')">💳 Pay ₹199 via UPI</button>
+      </div>
+
+      <button class="btn-primary" style="background:#15803d; margin-top:4px;" onclick="sendProScreenshot()">📲 Send Payment Screenshot on WhatsApp</button>
+
+      <div style="margin-top:14px; border-top:1px dashed #cbd5e1; padding-top:12px;">
+        <label style="font-size:12px; font-weight:700; color:#475569; display:block; margin-bottom:5px;">🔑 Payment ke baad Pro Activation Key darj karein:</label>
+        <div style="display:flex; gap:6px;">
+          <input id="proKeyInput" placeholder="Activation Code (Jaise: ANVI49)" style="flex:1; padding:10px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:13px;">
+          <button class="btn-primary" style="width:auto; margin:0; padding:10px 16px;" onclick="activateProKey()">Activate</button>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- 4. EXTRA TOOLS SCREEN (Bills, Stock, Account, Profile, Settings, Help) -->
+  <!-- 4. EXTRA TOOLS SCREEN -->
   <div id="screen-tool" class="page-section">
     <div style="padding:12px 12px 0;">
       <button class="mini-btn" onclick="openMainNav('ledger')">← Back to Ledger</button>
@@ -321,7 +409,7 @@
       <span>Collection</span>
     </button>
     <button class="nav-item" id="nav-plan" onclick="openMainNav('plan')">
-      <span class="nav-icon-box">⚙️</span>
+      <span class="nav-icon-box">👑</span>
       <span>My Plan</span>
     </button>
     <button class="nav-item" id="nav-more" onclick="toggleMoreDrawer()">
@@ -330,42 +418,19 @@
     </button>
   </nav>
 
-  <!-- More Drawer (8 Options) -->
+  <!-- More Drawer (9 Options including Banners) -->
   <div class="more-overlay" id="moreOverlay" onclick="if(event.target===this) toggleMoreDrawer()">
     <div class="more-drawer">
       <div class="more-grid">
-        <button class="more-opt" onclick="openMoreOption('account')">
-          <div class="more-circle">📄</div>
-          <span>Account</span>
-        </button>
-        <button class="more-opt" onclick="openMoreOption('profile')">
-          <div class="more-circle">👤</div>
-          <span>Profile</span>
-        </button>
-        <button class="more-opt" onclick="openMoreOption('help')">
-          <div class="more-circle">🙏</div>
-          <span>Help</span>
-        </button>
-        <button class="more-opt" onclick="openMoreOption('settings')">
-          <div class="more-circle">⚙️</div>
-          <span>Settings</span>
-        </button>
-        <button class="more-opt" onclick="openMoreOption('bills')">
-          <div class="more-circle">🧾</div>
-          <span>Bills</span>
-        </button>
-        <button class="more-opt" onclick="openMoreOption('stock')">
-          <div class="more-circle">📦</div>
-          <span>Stock Management</span>
-        </button>
-        <button class="more-opt" onclick="openMoreOption('multidevice')">
-          <div class="more-circle">📱</div>
-          <span>Multi Device</span>
-        </button>
-        <button class="more-opt" onclick="openMoreOption('autoreminder')">
-          <div class="more-circle">🔔</div>
-          <span>Auto Reminder</span>
-        </button>
+        <button class="more-opt" onclick="openMoreOption('account')"><div class="more-circle">📄</div><span>Account</span></button>
+        <button class="more-opt" onclick="openMoreOption('profile')"><div class="more-circle">👤</div><span>Profile</span></button>
+        <button class="more-opt" onclick="openMoreOption('help')"><div class="more-circle">🙏</div><span>Help</span></button>
+        <button class="more-opt" onclick="openMoreOption('settings')"><div class="more-circle">⚙️</div><span>Settings</span></button>
+        <button class="more-opt" onclick="openMoreOption('bills')"><div class="more-circle">🧾</div><span>Bills</span></button>
+        <button class="more-opt" onclick="openMoreOption('banners')"><div class="more-circle">🖼️</div><span>Banners</span></button>
+        <button class="more-opt" onclick="openMoreOption('stock')"><div class="more-circle">📦<span class="lock-tag pro-lock">PRO</span></div><span>Stock Management</span></button>
+        <button class="more-opt" onclick="openMoreOption('multidevice')"><div class="more-circle">📱<span class="lock-tag pro-lock">PRO</span></div><span>Multi Device</span></button>
+        <button class="more-opt" onclick="openMoreOption('autoreminder')"><div class="more-circle">🔔<span class="lock-tag pro-lock">PRO</span></div><span>Auto Reminder</span></button>
       </div>
     </div>
   </div>
@@ -384,18 +449,9 @@
           <option value="supplier">Supplier (सप्लायर - सामान खरीदा)</option>
         </select>
       </div>
-      <div class="form-group">
-        <label>Poora Naam *</label>
-        <input type="text" id="accName" placeholder="Jaise: Rajesh Kumar" />
-      </div>
-      <div class="form-group">
-        <label>Mobile Number (WhatsApp ke liye)</label>
-        <input type="tel" id="accPhone" placeholder="10 digit mobile number" />
-      </div>
-      <div class="form-group">
-        <label>Due Date (Vasooli ki tarikh - Optional)</label>
-        <input type="date" id="accDueDate" />
-      </div>
+      <div class="form-group"><label>Poora Naam *</label><input type="text" id="accName" placeholder="Jaise: Rajesh Kumar" /></div>
+      <div class="form-group"><label>Mobile Number (WhatsApp ke liye)</label><input type="tel" id="accPhone" placeholder="10 digit mobile number" /></div>
+      <div class="form-group"><label>Due Date (Vasooli ki tarikh - Optional)</label><input type="date" id="accDueDate" /></div>
       <button class="btn-primary" onclick="saveAccount()">Save Account</button>
     </div>
   </div>
@@ -422,12 +478,8 @@
         </div>
       </div>
       <div class="tx-list" id="txList"></div>
-      <div class="form-group" style="margin-top:10px;">
-        <input type="number" id="txAmount" placeholder="Rashi darj karein (₹ Amount)" />
-      </div>
-      <div class="form-group">
-        <input type="text" id="txNote" placeholder="Vivaran / Note (Jaise: Rashan, Cold drink, Cash)" />
-      </div>
+      <div class="form-group" style="margin-top:10px;"><input type="number" id="txAmount" placeholder="Rashi darj karein (₹ Amount)" /></div>
+      <div class="form-group"><input type="text" id="txNote" placeholder="Vivaran / Note (Jaise: Rashan, Cold drink, Cash)" /></div>
       <div class="tx-btns">
         <button class="btn-gave" onclick="addTransaction('gave')">Udhar Diya (You Gave ₹)</button>
         <button class="btn-got" onclick="addTransaction('got')">Jama Hua (You Got ₹)</button>
@@ -441,27 +493,147 @@
     const STORAGE_KEY = 'anvi_khata_customers_v1';
     const PROFILE_KEY = 'anvi_khata_profile_v1';
     const STOCK_KEY = 'anvi_khata_stock_v1';
+    const BANNER_KEY = 'anvi_khata_banners_v1';
+    const PRO_KEY = 'anvi_khata_is_pro_v1';
+    const ADMIN_UPI = '6200076771@ybl';
+    const VALID_KEYS = ['ANVI49', 'ANVIPRO2026', 'ANVI199', 'NIVASPRO'];
     const AVATAR_COLORS = ['#0284c7', '#db2777', '#65a30d', '#7c3aed', '#ea580c', '#0d9488'];
+
+    const DEFAULT_BANNERS = [
+      {
+        title: 'Subscribe & Enjoy! Sirf ₹49/Month',
+        sub: 'Unlimited Khata, 4 Bill Templates, Stock & Auto Reminder. Buy now ›',
+        bg: '#e2ece9',
+        badgeBg: '#e11d48',
+        icon: '%',
+        action: 'plan'
+      },
+      {
+        title: 'Anvi General Store & CSC Center',
+        sub: 'Rashan, Cosmetics, PAN/Aadhaar, Recharge & Online Seva • Damakunda',
+        bg: '#fef9c3',
+        badgeBg: '#0f4c81',
+        icon: '🏪',
+        action: 'website'
+      },
+      {
+        title: '1-Click WhatsApp Vasooli & Pakka Bill',
+        sub: 'Baki paisa turant mangwayein aur customer ko digital bill bhejein ›',
+        bg: '#dcfce7',
+        badgeBg: '#16a34a',
+        icon: '💬',
+        action: 'bills'
+      }
+    ];
 
     let accounts = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     let profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{"name":"Nivas Kumar Rana","shop":"Anvi General Store & CSC Center","upi":""}');
     let stocks = JSON.parse(localStorage.getItem(STOCK_KEY) || '[]');
+    let banners = JSON.parse(localStorage.getItem(BANNER_KEY) || JSON.stringify(DEFAULT_BANNERS));
+    let isPro = localStorage.getItem(PRO_KEY) === 'true';
     let currentTab = 'customer';
     let selectedAccId = null;
+    let selectedBillTpl = 'kirana';
+    let billItems = [];
+    let bannerSlideIdx = 0;
 
     accounts = accounts.map(a => ({
       id: a.id || Date.now().toString() + Math.random().toString(36).slice(2,6),
-      name: a.name || 'Customer',
-      phone: a.phone || '',
-      type: a.type || 'customer',
-      dueDate: a.dueDate || '',
-      createdAt: a.createdAt || getTodayStr(),
+      name: a.name || 'Customer', phone: a.phone || '', type: a.type || 'customer',
+      dueDate: a.dueDate || '', createdAt: a.createdAt || getTodayStr(),
       transactions: Array.isArray(a.transactions) ? a.transactions : []
     }));
 
     function getTodayStr() { return new Date().toISOString().split('T')[0]; }
     function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(accounts)); renderList(); }
-    function payShop() { window.location.href = 'upi://pay?pa=6200076771@ybl&pn=Anvi%20General%20Store&cu=INR'; }
+    function payShop() { window.location.href = `upi://pay?pa=${ADMIN_UPI}&pn=Anvi%20General%20Store&cu=INR`; }
+
+    /* Sliding Banner Functions */
+    function renderBanners() {
+      const track = document.getElementById('bannerTrack');
+      const dots = document.getElementById('bannerDots');
+      if (!track) return;
+
+      track.innerHTML = banners.map((b, i) => `
+        <div class="slide-banner" style="background:${b.bg || '#e2ece9'}" onclick="handleBannerClick('${b.action || 'plan'}')">
+          <div class="banner-badge-icon" style="background:${b.badgeBg || '#e11d48'}">${b.icon || '%'}</div>
+          <div class="banner-text">
+            <div class="banner-title">${b.title}</div>
+            <div class="banner-sub">${b.sub}</div>
+          </div>
+        </div>
+      `).join('');
+
+      dots.innerHTML = banners.map((_, i) => `<span class="b-dot ${i===0?'active':''}"></span>`).join('');
+    }
+
+    function syncBannerDots() {
+      const track = document.getElementById('bannerTrack');
+      if (!track || !track.clientWidth) return;
+      const idx = Math.round(track.scrollLeft / track.clientWidth);
+      bannerSlideIdx = idx;
+      document.querySelectorAll('.b-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
+    }
+
+    setInterval(() => {
+      const track = document.getElementById('bannerTrack');
+      if (!track || banners.length <= 1 || !document.getElementById('screen-ledger').classList.contains('active')) return;
+      bannerSlideIdx = (bannerSlideIdx + 1) % banners.length;
+      track.scrollTo({ left: bannerSlideIdx * track.clientWidth, behavior: 'smooth' });
+    }, 3500);
+
+    function handleBannerClick(act) {
+      if (act === 'plan') openMainNav('plan');
+      else if (act === 'bills') openDirectTool('bills');
+      else if (act === 'website') window.open('https://anviganaralstore.github.io/', '_blank');
+      else openMainNav('plan');
+    }
+
+    function updateProUI() {
+      document.getElementById('headerPlanBadge').textContent = isPro ? 'PRO 👑' : 'FREE';
+      document.querySelectorAll('.pro-lock').forEach(el => el.style.display = isPro ? 'none' : 'inline-block');
+
+      const planBox = document.getElementById('activePlanBox');
+      if (planBox) {
+        planBox.innerHTML = isPro
+          ? `<span style="background:#16a34a; color:#fff; font-size:11px; font-weight:800; padding:3px 10px; border-radius:20px;">PRO ACTIVE 👑</span>
+             <h3 style="margin-top:10px; color:#15803d;">Anvi Khata PRO Unlocked!</h3>
+             <p style="font-size:13px; color:#475569;">Aapke sabhi ₹49 Pro features (Unlimited Accounts, 4 Bill Templates, Stock, Auto Reminder) chalu hain.</p>`
+          : `<span style="background:#e2e8f0; color:#334155; font-size:11px; font-weight:800; padding:3px 10px; border-radius:20px;">CURRENT: FREE PLAN</span>
+             <h3 style="margin-top:10px;">Sirf ₹49/Month mein PRO Banayein!</h3>
+             <p style="font-size:13px; color:#475569;">Free plan mein 20 accounts aur 1 bill template milta hai. ₹49/Month plan se sab kuch unlock karein.</p>`;
+      }
+    }
+
+    function requirePro(featureName) {
+      if (isPro) return true;
+      if (confirm(`🔒 "${featureName}" ek PRO Feature hai!\n\nSirf ₹49/Month mein sabhi Pro features unlock karne ke liye OK dabayein.`)) {
+        openMainNav('plan');
+      }
+      return false;
+    }
+
+    function payForPro(amt, planName) {
+      window.location.href = `upi://pay?pa=${ADMIN_UPI}&pn=Anvi%20Khata%20Pro&am=${amt}&tn=${encodeURIComponent(planName)}&cu=INR`;
+    }
+
+    function sendProScreenshot() {
+      const msg = `Namaste Anvi General Store & CSC,\nMaine Anvi Khata PRO (₹49 / ₹199) ka payment kar diya hai. Kripya mera Pro Activation Code bhej dein.`;
+      window.open(`https://wa.me/916200076771?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function activateProKey() {
+      const code = (document.getElementById('proKeyInput')?.value || '').trim().toUpperCase();
+      if (VALID_KEYS.includes(code)) {
+        isPro = true;
+        localStorage.setItem(PRO_KEY, 'true');
+        updateProUI();
+        alert('🎉 Badhai ho! Anvi Khata PRO safaltapoorvak activate ho gaya hai!');
+      } else {
+        alert('❌ Galat Activation Code! Payment ke baad WhatsApp par code mangwayein.');
+      }
+    }
+
     function getBalance(acc) {
       return acc.transactions.reduce((sum, t) => t.type === 'gave' ? sum + Number(t.amount) : sum - Number(t.amount), 0);
     }
@@ -552,18 +724,16 @@
       }).join('');
     }
 
-    /* Bottom Nav & More Drawer */
     function openMainNav(screen) {
       document.getElementById('moreOverlay').classList.remove('open');
       document.getElementById('moreIcon').textContent = '⌃';
       document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-
       document.getElementById('screen-' + screen).classList.add('active');
       const navBtn = document.getElementById('nav-' + screen);
       if (navBtn) navBtn.classList.add('active');
-
       if (screen === 'collection') renderCollectionScreen();
+      if (screen === 'plan') updateProUI();
     }
 
     function toggleMoreDrawer() {
@@ -579,26 +749,28 @@
       const today = getTodayStr();
       let todayGot = 0;
       accounts.forEach(a => a.transactions.forEach(t => { if (t.type === 'got' && t.date === today) todayGot += Number(t.amount); }));
-
       document.getElementById('colTotalDue').textContent = '₹' + totalDue.toLocaleString('en-IN');
       document.getElementById('colTodayGot').textContent = '₹' + todayGot.toLocaleString('en-IN');
-
       const el = document.getElementById('collectionList');
       el.innerHTML = dueAccs.length ? dueAccs.map(a => `
         <div class="acc-item" onclick="openDetail('${a.id}')">
-          <div>
-            <div class="acc-name">${a.name}</div>
-            <div class="acc-meta">${a.phone || 'No Phone'} • Baki: ₹${getBalance(a).toLocaleString('en-IN')}</div>
-          </div>
+          <div><div class="acc-name">${a.name}</div><div class="acc-meta">${a.phone || 'No Phone'} • Baki: ₹${getBalance(a).toLocaleString('en-IN')}</div></div>
           <button class="mini-btn" style="background:#dcfce7; color:#15803d;" onclick="event.stopPropagation(); quickRemind('${a.id}')">📲 Vasooli</button>
         </div>`).join('') : '<div class="empty-state">Abhi kisi par koi baki nahi hai!</div>';
     }
 
     function quickRemind(id) { selectedAccId = id; sendWhatsAppReminder(); }
 
-    /* More 8 Options Handler */
     function openMoreOption(opt) {
       toggleMoreDrawer();
+      openDirectTool(opt);
+    }
+
+    function openDirectTool(opt) {
+      if (opt === 'stock' && !requirePro('Stock Management')) return;
+      if (opt === 'multidevice' && !requirePro('Multi Device Sync')) return;
+      if (opt === 'autoreminder' && !requirePro('Auto Defaulter Reminder')) return;
+
       document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
       document.getElementById('screen-tool').classList.add('active');
       const box = document.getElementById('toolContent');
@@ -610,8 +782,8 @@
           <div class="card-box">
             <h3>📄 Account Statement Summary</h3>
             <div class="stat-grid">
-              <div class="stat-tile"><small>Kul Udhar Diya (Total Gave)</small><strong style="color:#dc2626;">₹${totalGave.toLocaleString('en-IN')}</strong></div>
-              <div class="stat-tile"><small>Kul Jama Hua (Total Got)</small><strong style="color:#16a34a;">₹${totalGot.toLocaleString('en-IN')}</strong></div>
+              <div class="stat-tile"><small>Kul Udhar Diya</small><strong style="color:#dc2626;">₹${totalGave.toLocaleString('en-IN')}</strong></div>
+              <div class="stat-tile"><small>Kul Jama Hua</small><strong style="color:#16a34a;">₹${totalGot.toLocaleString('en-IN')}</strong></div>
             </div>
             <div class="stat-tile"><small>Total Active Accounts</small><strong>${accounts.length} Accounts</strong></div>
             <button class="btn-primary" onclick="exportBackup()">⬇️ Download Full Account Backup</button>
@@ -622,7 +794,7 @@
             <h3>👤 Business & User Profile</h3>
             <div class="form-group"><label>Aapka Naam</label><input id="profName" value="${profile.name || ''}"></div>
             <div class="form-group"><label>Dukan ka Naam</label><input id="profShop" value="${profile.shop || 'Anvi General Store & CSC Center'}"></div>
-            <div class="form-group"><label>Aapki UPI ID (Customer Payment ke liye)</label><input id="profUpi" value="${profile.upi || ''}" placeholder="jaise: 6200076771@ybl"></div>
+            <div class="form-group"><label>Aapki UPI ID</label><input id="profUpi" value="${profile.upi || ''}" placeholder="jaise: 6200076771@ybl"></div>
             <button class="btn-primary" onclick="saveProfileForm()">Save Profile</button>
           </div>`;
       } else if (opt === 'help') {
@@ -630,7 +802,7 @@
           <div class="card-box">
             <h3>🙏 Help & Support</h3>
             <p style="font-size:13.5px; color:#475569; line-height:1.6; margin-bottom:14px;">
-              <b>Anvi Khata Book</b> — Anvi General Store & CSC Center (Damakunda, Sonaraithari, Deoghar) dwara sanchalit free digital ledger app hai.
+              <b>Anvi Khata Book</b> — Anvi General Store & CSC Center (Damakunda, Sonaraithari, Deoghar) dwara sanchalit digital ledger app hai.
             </p>
             <button class="btn-primary" style="background:#16a34a;" onclick="window.open('https://wa.me/916200076771','_blank')">💬 WhatsApp Support (+91 6200076771)</button>
             <button class="btn-primary" onclick="window.location.href='tel:+916200076771'">📞 Direct Call Karein</button>
@@ -644,28 +816,20 @@
             <button class="btn-primary" style="background:#dc2626;" onclick="clearAllApp()">🗑️ Reset / Clear All Data</button>
           </div>`;
       } else if (opt === 'bills') {
-        box.innerHTML = `
-          <div class="card-box">
-            <h3>🧾 Quick Bill / Kachchi Parchi</h3>
-            <div class="form-group"><label>Customer Name</label><input id="billCust" placeholder="Grahak ka naam"></div>
-            <div class="form-group"><label>Mobile Number (Optional)</label><input id="billPhone" type="tel" placeholder="10 digit number"></div>
-            <div class="form-group"><label>Saman ka Vivaran</label><input id="billItems" placeholder="Jaise: Chini 2kg, Tel 1L, Recharge"></div>
-            <div class="form-group"><label>Total Bill Amount (₹)</label><input id="billAmt" type="number" placeholder="0"></div>
-            <button class="btn-primary" style="background:#16a34a;" onclick="sendWhatsAppBill()">📲 Send Bill on WhatsApp</button>
-          </div>`;
+        selectedBillTpl = 'kirana';
+        billItems = [{ name: 'General Item', qty: 1, rate: 0 }];
+        renderBillsMaker();
+      } else if (opt === 'banners') {
+        renderBannerManager();
       } else if (opt === 'stock') {
         renderStockTool();
       } else if (opt === 'multidevice') {
         box.innerHTML = `
           <div class="card-box">
-            <h3>📱 Multi Device Sync</h3>
+            <h3>📱 Multi Device Sync (PRO)</h3>
             <p style="font-size:13.5px; color:#475569; line-height:1.6; margin-bottom:12px;">
-              Aapka khata data aapke phone mein surakshit rehta hai. Doosre phone mein apna khata kholne ke liye:
+              Doosre phone mein apna khata kholne ke liye Backup download karein aur doosre phone mein Restore kar lein:
             </p>
-            <ol style="font-size:13px; color:#334155; line-height:1.8; padding-left:18px; margin-bottom:14px;">
-              <li>Neeche <b>Download Backup</b> dabayein aur file WhatsApp par bhej dein.</li>
-              <li>Doosre phone mein Anvi Khata kholkar <b>Restore Backup</b> par click karein.</li>
-            </ol>
             <button class="btn-primary" onclick="exportBackup()">⬇️ Download Backup for Other Phone</button>
             <button class="btn-primary" style="background:#16a34a;" onclick="document.getElementById('restoreFile').click()">♻️ Restore Backup Here</button>
           </div>`;
@@ -673,8 +837,8 @@
         const defs = accounts.filter(isDefaulter);
         box.innerHTML = `
           <div class="card-box">
-            <h3>🔔 Auto Reminder (Defaulters List)</h3>
-            <p style="font-size:13px; color:#64748b; margin-bottom:10px;">Kul <b>${defs.length} Defaulters</b> ka baki pending hai. Ek click mein reminder bhejein:</p>
+            <h3>🔔 Auto Reminder (PRO Defaulters List)</h3>
+            <p style="font-size:13px; color:#64748b; margin-bottom:10px;">Kul <b>${defs.length} Defaulters</b> ka baki pending hai:</p>
             ${defs.length ? defs.map(d => `
               <div class="tx-row">
                 <div><strong>${d.name}</strong><br><small style="color:#dc2626;">Due: ₹${getBalance(d).toLocaleString('en-IN')}</small></div>
@@ -682,6 +846,194 @@
               </div>`).join('') : '<div class="empty-state">Koi defaulter nahi hai!</div>'}
           </div>`;
       }
+    }
+
+    /* BANNER MANAGER (Add / Delete / Reset Sliding Banners) */
+    function renderBannerManager() {
+      const box = document.getElementById('toolContent');
+      box.innerHTML = `
+        <div class="card-box">
+          <h3>🖼️ Sliding Banners Lagayein / Manage Karein</h3>
+          <div class="form-group"><label>Banner Headline *</label><input id="bnTitle" placeholder="Jaise: Festive Offer! 20% Discount"></div>
+          <div class="form-group"><label>Banner Details *</label><input id="bnSub" placeholder="Jaise: Cosmetics aur General items par khas chhoot"></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div class="form-group">
+              <label>Banner Color</label>
+              <select id="bnColor">
+                <option value="#e2ece9">Soft Mint Green</option>
+                <option value="#fef9c3">Bright Yellow</option>
+                <option value="#dbeafe">Sky Blue</option>
+                <option value="#fee2e2">Soft Coral Red</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Click Action</label>
+              <select id="bnAction">
+                <option value="plan">Open My Plan (₹49 Offer)</option>
+                <option value="bills">Open Bill Maker</option>
+                <option value="website">Open Store Website</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn-primary" style="background:#16a34a;" onclick="addNewBanner()">+ Add Slide Banner</button>
+
+          <h4 style="margin:16px 0 8px; font-size:14px;">Active Sliding Banners (${banners.length}):</h4>
+          <div class="tx-list">
+            ${banners.map((b, i) => `
+              <div class="tx-row" style="background:${b.bg};">
+                <div><strong>${b.title}</strong><br><small>${b.sub}</small></div>
+                <button class="mini-btn" style="color:#dc2626;" onclick="deleteBanner(${i})">🗑️</button>
+              </div>`).join('')}
+          </div>
+          <button class="mini-btn" style="margin-top:8px;" onclick="resetDefaultBanners()">↺ Reset Default Banners</button>
+        </div>`;
+    }
+
+    function addNewBanner() {
+      const title = document.getElementById('bnTitle').value.trim();
+      const sub = document.getElementById('bnSub').value.trim();
+      if (!title || !sub) return alert('Banner ka title aur details likhein!');
+      banners.push({
+        title,
+        sub,
+        bg: document.getElementById('bnColor').value,
+        badgeBg: '#0f4c81',
+        icon: '📢',
+        action: document.getElementById('bnAction').value
+      });
+      localStorage.setItem(BANNER_KEY, JSON.stringify(banners));
+      renderBanners();
+      renderBannerManager();
+    }
+
+    function deleteBanner(idx) {
+      banners.splice(idx, 1);
+      localStorage.setItem(BANNER_KEY, JSON.stringify(banners));
+      renderBanners();
+      renderBannerManager();
+    }
+
+    function resetDefaultBanners() {
+      banners = [...DEFAULT_BANNERS];
+      localStorage.setItem(BANNER_KEY, JSON.stringify(banners));
+      renderBanners();
+      renderBannerManager();
+    }
+
+    /* BILLS WITH 4 TEMPLATES */
+    function renderBillsMaker() {
+      const box = document.getElementById('toolContent');
+      box.innerHTML = `
+        <div class="card-box">
+          <h3>🧾 Choose Bill Template</h3>
+          <div class="tpl-grid">
+            <div class="tpl-card ${selectedBillTpl==='kirana'?'selected':''}" onclick="selectBillTpl('kirana')">
+              <span class="tpl-badge" style="background:#0f4c81;">FREE</span>
+              <div class="tpl-title">🏪 Kirana / General</div>
+              <div class="tpl-desc">Rashan & Store Bill</div>
+            </div>
+            <div class="tpl-card ${selectedBillTpl==='csc'?'selected':''}" onclick="selectBillTpl('csc')">
+              <span class="tpl-badge" style="background:#eab308; color:#0f172a;">${isPro?'PRO':'🔒 PRO'}</span>
+              <div class="tpl-title">💻 CSC / Digital Seva</div>
+              <div class="tpl-desc">Online Form & Recharge</div>
+            </div>
+            <div class="tpl-card ${selectedBillTpl==='tax'?'selected':''}" onclick="selectBillTpl('tax')">
+              <span class="tpl-badge" style="background:#eab308; color:#0f172a;">${isPro?'PRO':'🔒 PRO'}</span>
+              <div class="tpl-title">📄 Pakka Invoice</div>
+              <div class="tpl-desc">Professional Box Style</div>
+            </div>
+            <div class="tpl-card ${selectedBillTpl==='pos'?'selected':''}" onclick="selectBillTpl('pos')">
+              <span class="tpl-badge" style="background:#eab308; color:#0f172a;">${isPro?'PRO':'🔒 PRO'}</span>
+              <div class="tpl-title">🎫 POS Slip</div>
+              <div class="tpl-desc">Thermal Receipt Style</div>
+            </div>
+          </div>
+
+          <div class="form-group"><label>Customer Name</label><input id="bCust" placeholder="Grahak ka naam" oninput="updateBillPreview()"></div>
+          <div class="form-group"><label>Customer Mobile (WhatsApp ke liye)</label><input id="bPhone" type="tel" placeholder="10 digit number"></div>
+
+          <label style="display:block; font-size:12px; font-weight:700; color:#475569; margin-bottom:6px;">Items / Services List:</label>
+          <div id="billItemsEditor"></div>
+          <button class="mini-btn" style="margin-bottom:12px;" onclick="addBillRow()">+ Add More Item</button>
+
+          <div class="bill-preview tpl-${selectedBillTpl}" id="billPreviewBox"></div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button class="btn-primary" style="background:#16a34a;" onclick="shareTemplateBillWA()">📲 WhatsApp Bill</button>
+            <button class="btn-primary" style="background:#334155;" onclick="window.print()">🖨️ Print / PDF</button>
+          </div>
+        </div>`;
+      renderBillRows();
+      updateBillPreview();
+    }
+
+    function selectBillTpl(tpl) {
+      if (tpl !== 'kirana' && !requirePro('Premium Bill Templates')) return;
+      selectedBillTpl = tpl;
+      renderBillsMaker();
+    }
+
+    function renderBillRows() {
+      const ed = document.getElementById('billItemsEditor');
+      if (!ed) return;
+      ed.innerHTML = billItems.map((it, idx) => `
+        <div style="display:grid; grid-template-columns:2.2fr 0.8fr 1fr auto; gap:5px; margin-bottom:6px;">
+          <input value="${it.name}" placeholder="Item" oninput="billItems[${idx}].name=this.value; updateBillPreview()" style="padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:12.5px;">
+          <input type="number" value="${it.qty}" placeholder="Qty" oninput="billItems[${idx}].qty=Number(this.value||0); updateBillPreview()" style="padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:12.5px;">
+          <input type="number" value="${it.rate||''}" placeholder="₹ Rate" oninput="billItems[${idx}].rate=Number(this.value||0); updateBillPreview()" style="padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:12.5px;">
+          <button class="mini-btn" style="color:#dc2626;" onclick="billItems.splice(${idx},1); renderBillRows(); updateBillPreview()">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function addBillRow() { billItems.push({ name: '', qty: 1, rate: 0 }); renderBillRows(); updateBillPreview(); }
+
+    function updateBillPreview() {
+      const prev = document.getElementById('billPreviewBox');
+      if (!prev) return;
+      const cust = (document.getElementById('bCust')?.value || '').trim() || 'Cash Customer';
+      const shop = profile.shop || 'Anvi General Store & CSC Center';
+      const total = billItems.reduce((s, i) => s + (i.qty * i.rate), 0);
+      const tag = selectedBillTpl === 'csc' ? 'DIGITAL SEVA / CSC RECEIPT'
+                : selectedBillTpl === 'tax' ? 'TAX / RETAIL INVOICE'
+                : selectedBillTpl === 'pos' ? 'CASH MEMO / POS SLIP'
+                : 'ESTIMATE / RETAIL BILL';
+
+      prev.innerHTML = `
+        <div style="text-align:center; border-bottom:1px solid #cbd5e1; padding-bottom:8px; margin-bottom:8px;">
+          <div style="font-size:10px; font-weight:800; letter-spacing:1px; color:#64748b;">${tag}</div>
+          <div style="font-size:16px; font-weight:800; color:#0f172a;">${shop}</div>
+          <div style="font-size:11px; color:#475569;">Damakunda, Sonaraithari, Deoghar • +91 6200076771</div>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:11.5px; margin-bottom:6px;">
+          <span><b>Bill To:</b> ${cust}</span>
+          <span><b>Date:</b> ${getTodayStr()}</span>
+        </div>
+        <table class="bill-table">
+          <thead><tr><th>Item / Service</th><th>Qty</th><th>Total</th></tr></thead>
+          <tbody>
+            ${billItems.map(i => `<tr><td>${i.name || 'Item'}</td><td>${i.qty}</td><td>₹${(i.qty * i.rate).toLocaleString('en-IN')}</td></tr>`).join('')}
+          </tbody>
+        </table>
+        <div style="display:flex; justify-content:space-between; font-size:15px; font-weight:800; padding-top:6px;">
+          <span>Grand Total</span>
+          <span style="color:#16a34a;">₹${total.toLocaleString('en-IN')}</span>
+        </div>
+        <div style="text-align:center; font-size:10.5px; color:#64748b; margin-top:10px;">
+          Pro: ${profile.name || 'Nivas Kumar Rana'} • Thank you for visiting!
+        </div>`;
+    }
+
+    function shareTemplateBillWA() {
+      const cust = (document.getElementById('bCust')?.value || '').trim() || 'Customer';
+      const phone = (document.getElementById('bPhone')?.value || '').replace(/\D/g, '');
+      const shop = profile.shop || 'Anvi General Store & CSC Center';
+      const total = billItems.reduce((s, i) => s + (i.qty * i.rate), 0);
+      const lines = billItems.map((i, idx) => `${idx+1}. ${i.name || 'Item'} (${i.qty} x ₹${i.rate}) = ₹${i.qty * i.rate}`).join('\n');
+      const header = selectedBillTpl === 'csc' ? '💻 *CSC / DIGITAL SEVA RECEIPT*' : '🧾 *DIGITAL BILL RECEIPT*';
+      const msg = `${header}\n*${shop}*\nDamakunda, Sonaraithari, Deoghar\n------------------\nCustomer: ${cust}\nDate: ${getTodayStr()}\n------------------\n${lines}\n------------------\n*Grand Total: ₹${total.toLocaleString('en-IN')}*\nPro: ${profile.name || 'Nivas Kumar Rana'}\nDhanyawad!`;
+      const url = phone.length >= 10 ? `https://wa.me/91${phone.slice(-10)}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
     }
 
     function saveProfileForm() {
@@ -692,21 +1044,11 @@
       alert('Profile update ho gayi!');
     }
 
-    function sendWhatsAppBill() {
-      const cust = document.getElementById('billCust').value.trim() || 'Customer';
-      const phone = document.getElementById('billPhone').value.replace(/\D/g, '');
-      const items = document.getElementById('billItems').value.trim() || 'Store Items';
-      const amt = document.getElementById('billAmt').value || '0';
-      const msg = `*${profile.shop || 'Anvi General Store & CSC'}*\nDamakunda, Sonaraithari, Deoghar\n------------------\nCustomer: ${cust}\nItems: ${items}\n*Total Bill: ₹${amt}*\n------------------\nDhanyawad!`;
-      const url = phone.length >= 10 ? `https://wa.me/91${phone.slice(-10)}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-      window.open(url, '_blank');
-    }
-
     function renderStockTool() {
       const box = document.getElementById('toolContent');
       box.innerHTML = `
         <div class="card-box">
-          <h3>📦 Stock Management</h3>
+          <h3>📦 Stock Management (PRO)</h3>
           <div style="display:grid; grid-template-columns:2fr 1fr 1fr; gap:6px; margin-bottom:10px;">
             <input id="stkName" placeholder="Item Name" style="padding:9px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
             <input id="stkQty" type="number" placeholder="Qty" style="padding:9px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
@@ -736,16 +1078,8 @@
       localStorage.setItem(STOCK_KEY, JSON.stringify(stocks));
       renderStockTool();
     }
-    function updStock(i, d) {
-      stocks[i].qty = Math.max(0, stocks[i].qty + d);
-      localStorage.setItem(STOCK_KEY, JSON.stringify(stocks));
-      renderStockTool();
-    }
-    function delStock(i) {
-      stocks.splice(i, 1);
-      localStorage.setItem(STOCK_KEY, JSON.stringify(stocks));
-      renderStockTool();
-    }
+    function updStock(i, d) { stocks[i].qty = Math.max(0, stocks[i].qty + d); localStorage.setItem(STOCK_KEY, JSON.stringify(stocks)); renderStockTool(); }
+    function delStock(i) { stocks.splice(i, 1); localStorage.setItem(STOCK_KEY, JSON.stringify(stocks)); renderStockTool(); }
 
     function clearAllApp() {
       if (confirm('Kya aap saara data delete karna chahte hain?')) {
@@ -758,6 +1092,9 @@
 
     /* Modals & Transactions */
     function openAddModal() {
+      if (!isPro && accounts.length >= 20) {
+        return requirePro('20 se zyada Unlimited Accounts');
+      }
       document.getElementById('accType').value = currentTab === 'supplier' ? 'supplier' : 'customer';
       document.getElementById('accName').value = '';
       document.getElementById('accPhone').value = '';
@@ -829,7 +1166,7 @@
     }
     function openVasooliList() { switchTab('pending_due'); }
     function exportBackup() {
-      const blob = new Blob([JSON.stringify({ profile, accounts, stocks }, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ profile, accounts, stocks, banners }, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = `Anvi-Khata-Backup-${getTodayStr()}.json`;
@@ -846,6 +1183,7 @@
             accounts = data.accounts;
             if (data.profile) { profile = data.profile; localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); }
             if (Array.isArray(data.stocks)) { stocks = data.stocks; localStorage.setItem(STOCK_KEY, JSON.stringify(stocks)); }
+            if (Array.isArray(data.banners)) { banners = data.banners; localStorage.setItem(BANNER_KEY, JSON.stringify(banners)); renderBanners(); }
             saveData();
             alert('Backup safaltapoorvak restore ho gaya!');
           }
@@ -855,6 +1193,8 @@
     }
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+    renderBanners();
+    updateProUI();
     renderList();
   </script>
 </body>
