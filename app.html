@@ -1244,19 +1244,7 @@ function submitTransaction() {
   openDetail(selectedAccId);
 }
 
-      document.getElementById('txAmount').value = '';
-      document.getElementById('txNote').value = '';
-      document.getElementById('detailModal').classList.add('open');
-    }
-    function addTransaction(type) {
-      const amt = parseFloat(document.getElementById('txAmount').value);
-      if (!amt || amt <= 0) return alert('Sahi rashi darj karein!');
-      const acc = accounts.find(a => a.id === selectedAccId);
-      if (!acc) return;
-      acc.transactions.push({ id: Date.now().toString(), type, amount: amt, note: document.getElementById('txNote').value.trim(), date: getTodayStr() });
-      saveData();
-      openDetail(selectedAccId);
-    }
+      
     function editDueDate() {
       const acc = accounts.find(a => a.id === selectedAccId);
       if (!acc) return;
