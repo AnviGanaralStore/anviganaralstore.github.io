@@ -265,6 +265,70 @@
     .btn-got { background: #16a34a; color: #fff; border: none; padding: 12px; border-radius: 10px; font-weight: 800; cursor: pointer; }
     .empty-state { text-align: center; padding: 36px 20px; color: #64748b; font-size: 14px; }
 
+    /* Dark Theme Support */
+    body.dark-mode { background: #0f172a; color: #f8fafc; }
+    body.dark-mode .balance-card, body.dark-mode .card-box, body.dark-mode .acc-item,
+    body.dark-mode .bottom-nav, body.dark-mode .modal-sheet, body.dark-mode .more-drawer,
+    body.dark-mode .search-box, body.dark-mode .tab-pill, body.dark-mode .set-card {
+      background: #1e293b; color: #f8fafc; border-color: #334155;
+    }
+    body.dark-mode .acc-name, body.dark-mode .net-label, body.dark-mode .card-box h3 { color: #f8fafc; }
+    body.dark-mode .set-row { border-bottom-color: #334155; }
+    body.dark-mode .set-row:active { background: #0f172a; }
+    body.dark-mode .tx-row, body.dark-mode .stat-tile { background: #0f172a; border-color: #334155; }
+
+    /* Settings & Sub-screens (OkCredit Style) */
+    .set-card {
+      background: #fff; margin: 10px 12px; border-radius: 16px;
+      border: 1px solid #e2e8f0; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .set-row {
+      width: 100%; background: none; border: none; border-bottom: 1px solid #f1f5f9;
+      padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
+      text-align: left; cursor: pointer; color: inherit;
+    }
+    .set-row:last-child { border-bottom: none; }
+    .set-left { display: flex; align-items: center; gap: 13px; }
+    .set-ico {
+      width: 34px; height: 34px; border-radius: 10px; background: #ecfdf5;
+      color: #15803d; display: flex; align-items: center; justify-content: center;
+      font-size: 17px; flex-shrink: 0;
+    }
+    .set-title { font-size: 14.5px; font-weight: 700; }
+    .set-sub { font-size: 11.5px; color: #64748b; margin-top: 2px; }
+    .lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .lang-card {
+      padding: 16px 14px; border-radius: 14px; border: 2px solid transparent;
+      cursor: pointer; position: relative; text-align: left;
+    }
+    .lang-card.selected { border-color: #16a34a; }
+    .lang-tick {
+      position: absolute; top: 8px; right: 8px; width: 20px; height: 20px;
+      border-radius: 50%; background: #16a34a; color: #fff; font-size: 11px;
+      display: flex; align-items: center; justify-content: center; font-weight: 900;
+    }
+
+    /* Toggle Switch */
+    .sw-toggle { position: relative; width: 44px; height: 24px; display: inline-block; flex-shrink: 0; }
+    .sw-toggle input { opacity: 0; width: 0; height: 0; }
+    .sw-slider {
+      position: absolute; cursor: pointer; inset: 0; background: #cbd5e1;
+      border-radius: 24px; transition: 0.2s;
+    }
+    .sw-slider:before {
+      position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px;
+      background: #fff; border-radius: 50%; transition: 0.2s;
+    }
+    .sw-toggle input:checked + .sw-slider { background: #16a34a; }
+    .sw-toggle input:checked + .sw-slider:before { transform: translateX(20px); }
+
+    /* App Lock Fullscreen Overlay */
+    #appLockOverlay {
+      display: none; position: fixed; inset: 0; background: #0f4c81; color: #fff;
+      z-index: 9999; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
+    }
+    #appLockOverlay.open { display: flex; }
+
     @media print {
       body * { visibility: hidden; }
       #billPreviewBox, #billPreviewBox * { visibility: visible; }
@@ -273,6 +337,16 @@
   </style>
 </head>
 <body>
+
+  <!-- App Lock PIN Screen -->
+  <div id="appLockOverlay">
+    <img src="logo.png" alt="Logo" style="width:72px; height:72px; border-radius:50%; border:3px solid #eab308; background:#fff; margin-bottom:14px;">
+    <h2 style="font-size:20px; font-weight:800; margin-bottom:6px;">Anvi Khata Book Locked</h2>
+    <p style="font-size:13px; color:#cbd5e1; margin-bottom:18px;">Aage badhne ke liye 4-digit Security PIN darj karein</p>
+    <input type="password" id="unlockPinInput" maxlength="4" inputmode="numeric" placeholder="••••"
+      style="width:160px; text-align:center; font-size:24px; letter-spacing:8px; padding:10px; border-radius:12px; border:2px solid #eab308; outline:none; margin-bottom:14px; color:#0f172a;" />
+    <button onclick="verifyAppLockPin()" class="btn-primary" style="width:160px; background:#16a34a;">Unlock App</button>
+  </div>
 
   <!-- Header -->
   <div class="app-header">
@@ -818,22 +892,36 @@
           </div>`;
       } else if (opt === 'help') {
         box.innerHTML = `
-          <div class="card-box">
-            <h3>🙏 Help & Support</h3>
-            <p style="font-size:13.5px; color:#475569; line-height:1.6; margin-bottom:14px;">
-              <b>Anvi Khata Book</b> — Anvi General Store & CSC Center (Damakunda, Sonaraithari, Deoghar) dwara sanchalit digital ledger app hai.
-            </p>
-            <button class="btn-primary" style="background:#16a34a;" onclick="window.open('https://wa.me/916200076771','_blank')">💬 WhatsApp Support (+91 6200076771)</button>
-            <button class="btn-primary" onclick="window.location.href='tel:+916200076771'">📞 Direct Call Karein</button>
+          <div style="padding:10px 14px 4px; font-size:18px; font-weight:800;">Help & Support</div>
+          <div class="set-card">
+            <button class="set-row" onclick="alert('Anvi Khata Book Guide:\n\n1. + Add Customer se grahak jodein.\n2. Naam par click karke Udhar Diya / Jama Hua likhein.\n3. Receipt/Slip ka photo bhi jod sakte hain.\n4. WhatsApp button se baki ka reminder bhejein.')">
+              <div class="set-left"><div class="set-ico">?</div><div><div class="set-title">How to use Anvi Khata?</div><div class="set-sub">App chalane ki asan jankari</div></div></div>
+              <span>›</span>
+            </button>
+            <button class="set-row" onclick="alert('Anvi Khata Book\nAnvi General Store & CSC Center\nPro: Nivas Kumar Rana\nDamakunda, Sonaraithari, Deoghar, Jharkhand\nMobile: +91 6200076771')">
+              <div class="set-left"><div class="set-ico">i</div><div><div class="set-title">About Anvi Khata Book</div><div class="set-sub">Anvi General Store & CSC Center</div></div></div>
+              <span>›</span>
+            </button>
+            <button class="set-row" onclick="alert('Privacy Policy:\nAapka poora khata aur photos aapke apne phone ke local storage mein surakshit rehta hai. Kripya samay-samay par Backup download karte rahein.')">
+              <div class="set-left"><div class="set-ico">🔒</div><div><div class="set-title">Privacy Policy & Security</div></div></div>
+              <span>›</span>
+            </button>
+            <button class="set-row" onclick="alert('Terms & Conditions:\nYeh digital ledger app grahakon aur dukandaron ki suvidha ke liye banaya gaya hai.')">
+              <div class="set-left"><div class="set-ico">📄</div><div><div class="set-title">Terms & Conditions</div></div></div>
+              <span>›</span>
+            </button>
+            <button class="set-row" onclick="alert('Refund Policy:\nKisi bhi payment ya billing sambandhit sawal ke liye seedha WhatsApp ya call par sampark karein: +91 6200076771')">
+              <div class="set-left"><div class="set-ico">₹</div><div><div class="set-title">Refund Policy</div></div></div>
+              <span>›</span>
+            </button>
+          </div>
+          <div style="padding:14px 12px;">
+            <button class="btn-primary" style="background:#16a34a; border-radius:28px; padding:14px;" onclick="window.open('https://wa.me/916200076771','_blank')">
+              💬 Chat with Us (7AM - 9PM)
+            </button>
           </div>`;
       } else if (opt === 'settings') {
-        box.innerHTML = `
-          <div class="card-box">
-            <h3>⚙️ App Settings & Data</h3>
-            <button class="btn-primary" onclick="exportBackup()">⬇️ Export Data Backup (.json)</button>
-            <button class="btn-primary" style="background:#334155;" onclick="document.getElementById('restoreFile').click()">♻️ Restore Backup File</button>
-            <button class="btn-primary" style="background:#dc2626;" onclick="clearAllApp()">🗑️ Reset / Clear All Data</button>
-          </div>`;
+        renderSettingsScreen();
       } else if (opt === 'bills') {
         selectedBillTpl = 'kirana';
         billItems = [{ name: 'General Item', qty: 1, rate: 0 }];
@@ -1226,6 +1314,13 @@
     }
 
     function submitTransaction() {
+      if (secCfg && secCfg.payPin) {
+        const entered = prompt('🔒 Entry save karne ke liye 4-digit Payment PIN darj karein:');
+        if (entered !== secCfg.pin) {
+          if (entered !== null) alert('❌ Galat Payment PIN!');
+          return;
+        }
+      }
       const amt = parseFloat(document.getElementById('txAmount').value);
       if (!amt || amt <= 0) return alert('Sahi amount darj karein!');
       const acc = accounts.find(a => a.id === selectedAccId);
@@ -1334,6 +1429,227 @@
       } catch (err) {
         console.log('Contact pick cancelled', err);
       }
+    }
+
+    // ==================== NEW SETTINGS, LANGUAGE, BACKUP & SECURITY ====================
+    const SEC_KEY = 'anvi_khata_security_v1';
+    const LANG_KEY = 'anvi_khata_lang_v1';
+    const THEME_KEY = 'anvi_khata_theme_v1';
+
+    let secCfg = JSON.parse(localStorage.getItem(SEC_KEY) || '{"appLock":false,"payPin":false,"pin":"1234"}');
+    let appLang = localStorage.getItem(LANG_KEY) || 'English';
+    let isDarkTheme = localStorage.getItem(THEME_KEY) === 'dark';
+
+    const LANG_OPTIONS = [
+      { code: 'English', label: 'English', sub: '', bg: '#fef2f2', clr: '#dc2626' },
+      { code: 'Hindi', label: 'हिंदी', sub: 'Hindi', bg: '#eff6ff', clr: '#2563eb' },
+      { code: 'Marathi', label: 'मराठी', sub: 'Marathi', bg: '#eef2ff', clr: '#4f46e5' },
+      { code: 'Hinglish', label: 'Hinglish', sub: 'Hindi in English', bg: '#ecfeff', clr: '#0d9488' },
+      { code: 'Gujarati', label: 'ગુજરાતી', sub: 'Gujarati', bg: '#f0fdf4', clr: '#16a34a' },
+      { code: 'Tamil', label: 'தமிழ்', sub: 'Tamil', bg: '#fff7ed', clr: '#ea580c' },
+      { code: 'Telugu', label: 'తెలుగు', sub: 'Telugu', bg: '#f5f3ff', clr: '#6d28d9' },
+      { code: 'Punjabi', label: 'ਪੰਜਾਬੀ', sub: 'Punjabi', bg: '#fdf2f8', clr: '#db2777' },
+      { code: 'Malayalam', label: 'മലയാളം', sub: 'Malayalam', bg: '#faf5ff', clr: '#7e22ce' },
+      { code: 'Kannada', label: 'ಕನ್ನಡ', sub: 'Kannada', bg: '#f1f5f9', clr: '#475569' },
+      { code: 'Bangla', label: 'বাংলা', sub: 'Bangla', bg: '#fef2f2', clr: '#991b1b' }
+    ];
+
+    function applyTheme() {
+      document.body.classList.toggle('dark-mode', isDarkTheme);
+    }
+    applyTheme();
+
+    function toggleDarkTheme() {
+      isDarkTheme = !isDarkTheme;
+      localStorage.setItem(THEME_KEY, isDarkTheme ? 'dark' : 'light');
+      applyTheme();
+      renderSettingsScreen();
+    }
+
+    function renderSettingsScreen() {
+      const box = document.getElementById('toolContent');
+      box.innerHTML = `
+        <div style="padding:10px 14px 4px; font-size:18px; font-weight:800;">Settings</div>
+
+        <div class="set-card">
+          <button class="set-row" onclick="renderLanguageScreen()">
+            <div class="set-left"><div class="set-ico">अA</div><div class="set-title">Language</div></div>
+            <span style="color:#16a34a; font-weight:800; font-size:13px;">${appLang} ›</span>
+          </button>
+          <button class="set-row" onclick="changeShopMobile()">
+            <div class="set-left"><div class="set-ico">📱</div><div class="set-title">Change Mobile Number</div></div>
+            <span style="font-size:12px; color:#64748b;">${profile.phone || '6200076771'} ›</span>
+          </button>
+        </div>
+
+        <div class="set-card">
+          <button class="set-row" onclick="renderBackupPhotosScreen()">
+            <div class="set-left"><div class="set-ico">☁️</div><div><div class="set-title">Backup Photos</div><div class="set-sub">View & export saved receipt slips</div></div></div>
+            <span>›</span>
+          </button>
+          <div class="set-row">
+            <div class="set-left"><div class="set-ico">🌙</div><div><div class="set-title">App Theme (Dark Mode)</div><div class="set-sub">${isDarkTheme ? 'Dark Mode On' : 'Light Mode On'}</div></div></div>
+            <label class="sw-toggle"><input type="checkbox" ${isDarkTheme ? 'checked' : ''} onchange="toggleDarkTheme()"><span class="sw-slider"></span></label>
+          </div>
+          <button class="set-row" onclick="renderUpiQrScreen()">
+            <div class="set-left"><div class="set-ico">🏁</div><div><div class="set-title">UPI QR for collection</div><div class="set-sub">Share QR with customers to collect payments</div></div></div>
+            <span>›</span>
+          </button>
+        </div>
+
+        <div class="set-card">
+          <button class="set-row" onclick="exportBackup()">
+            <div class="set-left"><div class="set-ico">🛡️</div><div><div class="set-title">Data Security Checkup</div><div class="set-sub">Download full JSON backup now</div></div></div>
+            <span>›</span>
+          </button>
+          <button class="set-row" onclick="renderSecurityScreen()">
+            <div class="set-left"><div class="set-ico">🔒</div><div><div class="set-title">Security</div><div class="set-sub">App lock, PIN, password, reset</div></div></div>
+            <span>›</span>
+          </button>
+        </div>
+
+        <div style="text-align:center; padding:18px 12px; font-size:12px; color:#64748b;">
+          <div>Version v2026.12.17 (Anvi Pro)</div>
+          <div style="margin-top:4px; font-weight:700;">Made with ❤️ in India 🇮🇳</div>
+        </div>`;
+    }
+
+    function changeShopMobile() {
+      const m = prompt('Apna 10-digit Mobile Number darj karein:', profile.phone || '6200076771');
+      if (m && m.trim().length >= 10) {
+        profile.phone = m.trim();
+        localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+        renderSettingsScreen();
+        alert('Mobile number update ho gaya!');
+      }
+    }
+
+    function renderLanguageScreen() {
+      const box = document.getElementById('toolContent');
+      box.innerHTML = `
+        <div style="padding:10px 14px 4px; display:flex; align-items:center; justify-content:space-between;">
+          <strong style="font-size:18px;">Language</strong>
+          <button class="mini-btn" onclick="renderSettingsScreen()">← Settings</button>
+        </div>
+        <div style="padding:6px 12px;">
+          <div class="lang-grid">
+            ${LANG_OPTIONS.map(l => `
+              <div class="lang-card ${appLang === l.code ? 'selected' : ''}" style="background:${l.bg};" onclick="selectAppLanguage('${l.code}')">
+                ${appLang === l.code ? '<div class="lang-tick">✓</div>' : ''}
+                <div style="font-size:19px; font-weight:800; color:${l.clr};">${l.label}</div>
+                ${l.sub ? `<div style="font-size:12px; color:#475569; margin-top:2px;">${l.sub}</div>` : ''}
+              </div>`).join('')}
+          </div>
+          <p style="text-align:center; font-size:12.5px; color:#64748b; margin:16px 0;">Choose Anvi Khata Book App language</p>
+        </div>`;
+    }
+
+    function selectAppLanguage(code) {
+      appLang = code;
+      localStorage.setItem(LANG_KEY, code);
+      renderLanguageScreen();
+      alert(`Language set to: ${code}`);
+    }
+
+    function renderBackupPhotosScreen() {
+      let totalSlips = 0;
+      accounts.forEach(a => a.transactions.forEach(t => { if (t.slip) totalSlips++; }));
+      const box = document.getElementById('toolContent');
+      box.innerHTML = `
+        <div style="padding:10px 14px 4px; display:flex; align-items:center; justify-content:space-between;">
+          <strong style="font-size:18px;">Backup Photos</strong>
+          <button class="mini-btn" onclick="renderSettingsScreen()">← Settings</button>
+        </div>
+        <div class="card-box">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div style="font-size:28px;">☁️</div>
+            <div>
+              <strong style="font-size:15px;">Phone / Local Backup</strong>
+              <div style="font-size:12px; color:#64748b;">Total Saved Receipt Slips: <b>${totalSlips} Photos</b></div>
+            </div>
+          </div>
+          <p style="font-size:12px; color:#64748b; margin:12px 0;">
+            Aapke sabhi bill slips aur khata entries ko ek file mein download karke Google Drive par safe rakh sakte hain.
+          </p>
+          <button class="btn-primary" style="background:#16a34a;" onclick="exportBackup()">⬇️ Backup All Data & Photos</button>
+          <button class="btn-primary" style="background:#334155;" onclick="document.getElementById('restoreFile').click()">♻️ Restore Old Backup</button>
+        </div>`;
+    }
+
+    function renderUpiQrScreen() {
+      const upiId = profile.upi || '6200076771@ybl';
+      const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(profile.shop || 'Anvi General Store')}&cu=INR`;
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(upiUri)}`;
+      const box = document.getElementById('toolContent');
+      box.innerHTML = `
+        <div style="padding:10px 14px 4px; display:flex; align-items:center; justify-content:space-between;">
+          <strong style="font-size:18px;">UPI QR for Collection</strong>
+          <button class="mini-btn" onclick="renderSettingsScreen()">← Settings</button>
+        </div>
+        <div class="card-box" style="text-align:center;">
+          <h3>${profile.shop || 'Anvi General Store & CSC Center'}</h3>
+          <p style="font-size:12.5px; color:#64748b; margin-bottom:14px;">Customer ko yeh QR dikha kar seedha payment lein:</p>
+          <img src="${qrUrl}" alt="UPI QR" style="width:220px; height:220px; border-radius:14px; border:2px solid #cbd5e1; padding:8px; background:#fff;" />
+          <div style="margin-top:12px; font-weight:800; color:#0f4c81; font-size:14px;">UPI ID: ${upiId}</div>
+          <button class="btn-primary" style="margin-top:14px;" onclick="window.open('https://wa.me/?text=${encodeURIComponent('Anvi General Store & CSC Center ko payment karne ke liye UPI ID: ' + upiId)}','_blank')">📲 Share UPI ID on WhatsApp</button>
+        </div>`;
+    }
+
+    function renderSecurityScreen() {
+      const box = document.getElementById('toolContent');
+      box.innerHTML = `
+        <div style="padding:10px 14px 4px; display:flex; align-items:center; justify-content:space-between;">
+          <strong style="font-size:18px;">Security</strong>
+          <button class="mini-btn" onclick="renderSettingsScreen()">← Settings</button>
+        </div>
+        <div class="set-card">
+          <div class="set-row">
+            <div class="set-left"><div class="set-ico">📱</div><div><div class="set-title">App Lock</div><div class="set-sub">Lock app with 4-digit PIN on open</div></div></div>
+            <label class="sw-toggle"><input type="checkbox" ${secCfg.appLock ? 'checked' : ''} onchange="toggleAppLock(this.checked)"><span class="sw-slider"></span></label>
+          </div>
+          <button class="set-row" onclick="changeSecurityPin()">
+            <div class="set-left"><div class="set-ico">🔑</div><div><div class="set-title">Change Security PIN</div><div class="set-sub">Default PIN: 1234 (Update anytime)</div></div></div>
+            <span>›</span>
+          </button>
+          <div class="set-row">
+            <div class="set-left"><div class="set-ico">💳</div><div><div class="set-title">Payment PIN</div><div class="set-sub">Ask PIN before saving entry</div></div></div>
+            <label class="sw-toggle"><input type="checkbox" ${secCfg.payPin ? 'checked' : ''} onchange="togglePayPin(this.checked)"><span class="sw-slider"></span></label>
+          </div>
+        </div>
+        <div class="set-card">
+          <button class="set-row" onclick="clearAllApp()">
+            <div class="set-left"><div class="set-ico" style="background:#fef2f2; color:#dc2626;">🗑️</div><div class="set-title" style="color:#dc2626;">Reset / Clear All Data</div></div>
+          </button>
+        </div>`;
+    }
+
+    function saveSecCfg() { localStorage.setItem(SEC_KEY, JSON.stringify(secCfg)); }
+    function toggleAppLock(val) { secCfg.appLock = val; saveSecCfg(); alert(val ? 'App Lock ON ho gaya! (PIN: ' + secCfg.pin + ')' : 'App Lock OFF ho gaya.'); }
+    function togglePayPin(val) { secCfg.payPin = val; saveSecCfg(); alert(val ? 'Payment PIN ON ho gaya!' : 'Payment PIN OFF ho gaya.'); }
+    function changeSecurityPin() {
+      const p = prompt('Naya 4-digit Security PIN darj karein:', secCfg.pin || '1234');
+      if (p && /^\d{4}$/.test(p.trim())) {
+        secCfg.pin = p.trim();
+        saveSecCfg();
+        alert('Security PIN badal diya gaya hai!');
+      } else if (p !== null) {
+        alert('Kripya sirf 4 ank (digits) ka PIN darj karein.');
+      }
+    }
+
+    function verifyAppLockPin() {
+      const val = document.getElementById('unlockPinInput').value.trim();
+      if (val === secCfg.pin) {
+        document.getElementById('appLockOverlay').classList.remove('open');
+        document.getElementById('unlockPinInput').value = '';
+      } else {
+        alert('❌ Galat PIN! Kripya sahi 4-digit PIN darj karein.');
+      }
+    }
+
+    // Check App Lock on load
+    if (secCfg.appLock) {
+      document.getElementById('appLockOverlay').classList.add('open');
     }
   </script>
 </body>
