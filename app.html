@@ -626,7 +626,8 @@
     ];
 
     let accounts = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    let profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{"name":"Nivas Kumar Rana","shop":"Anvi General Store & CSC Center","upi":""}');
+    let profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}');
+
     let stocks = JSON.parse(localStorage.getItem(STOCK_KEY) || '[]');
     let banners = JSON.parse(localStorage.getItem(BANNER_KEY) || JSON.stringify(DEFAULT_BANNERS));
     let isPro = true;
