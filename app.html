@@ -2374,6 +2374,80 @@
       `;
       modal.style.display = 'flex';
     }
+    // ==================== OKCREDIT STYLE BILLS & QUOTES DASHBOARD ====================
+    function renderBillsDashboard(activeTab = 'bill') {
+      const box = document.getElementById('toolContent');
+      const isBill = activeTab === 'bill';
+
+      box.innerHTML = `
+        <!-- Top Header with Bill / Quote Switcher -->
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 12px; background:#fff; border-bottom:1px solid #e2e8f0; margin-top:8px;">
+          <button type="button" onclick="openMainNav('ledger')" style="background:none; border:none; font-size:20px; cursor:pointer; color:#0f172a;">←</button>
+          <div style="display:flex; background:#f1f5f9; border-radius:24px; padding:3px; border:1px solid #e2e8f0;">
+            <button type="button" onclick="renderBillsDashboard('bill')" style="border:none; padding:6px 20px; border-radius:20px; font-size:13.5px; font-weight:800; cursor:pointer; background:${isBill ? '#fff' : 'transparent'}; color:${isBill ? '#15803d' : '#475569'}; box-shadow:${isBill ? '0 1px 4px rgba(0,0,0,0.08)' : 'none'};">Bill</button>
+            <button type="button" onclick="renderBillsDashboard('quote')" style="border:none; padding:6px 20px; border-radius:20px; font-size:13.5px; font-weight:800; cursor:pointer; background:${!isBill ? '#fff' : 'transparent'}; color:${!isBill ? '#15803d' : '#475569'}; box-shadow:${!isBill ? '0 1px 4px rgba(0,0,0,0.08)' : 'none'};">Quote</button>
+          </div>
+          <div style="width:28px;"></div>
+        </div>
+
+        ${isBill ? `
+          <!-- Filter Strip -->
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 14px; background:#fff;">
+            <span style="border:1.5px solid #cbd5e1; border-radius:20px; padding:5px 12px; font-size:12px; font-weight:700; color:#334155;">📅 All Time ▾</span>
+            <span style="font-size:18px; color:#475569;">⏚</span>
+          </div>
+
+          <!-- Total Sales & Total GST Strip -->
+          <div style="background:#f8fafc; border-top:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0; padding:12px 16px; display:flex; justify-content:space-between; align-items:center;">
+            <div style="font-size:14.5px; color:#334155;"><b style="font-size:16px; color:#0f172a;">₹0</b> total Sales</div>
+            <div style="text-align:right;">
+              <div style="font-size:15px; font-weight:800; color:#0f172a;">₹0</div>
+              <div style="font-size:11.5px; color:#64748b;">Total GST</div>
+            </div>
+          </div>
+
+          <!-- Empty State Illustration (Bill) -->
+          <div style="text-align:center; padding:50px 20px 24px;">
+            <div style="display:inline-flex; align-items:center; justify-content:center; width:150px; height:150px; border-radius:50%; background:#fef3c7; font-size:64px; margin-bottom:18px;">
+              🧾
+            </div>
+            <p style="font-size:16px; font-weight:600; color:#334155; line-height:1.5; max-width:280px; margin:0 auto;">
+              Create your first kaccha, pakka or GST bills and share
+            </p>
+          </div>
+
+          <!-- Bottom Create Bill Button -->
+          <div style="padding:10px 16px 24px;">
+            <button type="button" onclick="openBillMakerFromDashboard('kirana')" style="width:100%; background:#d1e7dd; color:#0f172a; border:none; border-radius:28px; padding:14px; font-size:15.5px; font-weight:800; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+              + Create Bill
+            </button>
+          </div>
+        ` : `
+          <!-- Empty State Illustration (Quote) -->
+          <div style="text-align:center; padding:64px 20px 30px;">
+            <div style="display:inline-flex; align-items:center; justify-content:center; width:150px; height:150px; border-radius:20px; background:#dcfce7; border:2px solid #22c55e; font-size:56px; margin-bottom:18px; color:#15803d;">
+              📋
+            </div>
+            <p style="font-size:16px; font-weight:600; color:#334155; line-height:1.5; max-width:280px; margin:0 auto;">
+              Create your first quotation and share
+            </p>
+          </div>
+
+          <!-- Bottom Create Quote Button -->
+          <div style="padding:10px 16px 24px;">
+            <button type="button" onclick="openBillMakerFromDashboard('tax')" style="width:100%; background:#d1e7dd; color:#0f172a; border:none; border-radius:28px; padding:14px; font-size:15.5px; font-weight:800; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+              + Create Quote
+            </button>
+          </div>
+        `}
+      `;
+    }
+
+    function openBillMakerFromDashboard(tpl) {
+      selectedBillTpl = tpl || 'kirana';
+      billItems = [{ name: 'General Item', qty: 1, rate: 0 }];
+      renderBillsMaker();
+    }
 
     
 
