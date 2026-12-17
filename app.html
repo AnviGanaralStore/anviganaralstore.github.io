@@ -920,7 +920,9 @@
           </div>`;
       } else if (opt === 'settings') {
         renderSettingsScreen();
-      } else if (opt === 'bills') {
+            } else if (opt === 'bills') {
+        renderBillsDashboard('bill');
+
         selectedBillTpl = 'kirana';
         billItems = [{ name: 'General Item', qty: 1, rate: 0 }];
         renderBillsMaker();
