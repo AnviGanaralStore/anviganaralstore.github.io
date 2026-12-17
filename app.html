@@ -1830,6 +1830,59 @@
 
     // Apply saved language on load
     applyAppLanguage();
+    // ==================== 2. SINGLE TRANSACTION EDIT & DELETE ====================
+    function editSingleTx(idx) {
+      const acc = accounts.find(a => a.id === selectedAccId);
+      if (!acc || !acc.transactions[idx]) return;
+      const t = acc.transactions[idx];
+
+      const newAmt = prompt('Nayi Rakam (Amount ₹) darj karein:', t.amount);
+      if (newAmt === null) return;
+      const parsedAmt = parseFloat(newAmt);
+      if (!parsedAmt || parsedAmt <= 0) return alert('Sahi amount darj karein!');
+
+      const newNote = prompt('Item / Note badlein (Optional):', t.note || '');
+      if (newNote !== null) t.note = newNote.trim();
+      t.amount = parsedAmt;
+
+      saveData();
+      openDetail(selectedAccId);
+      if (typeof syncToCloud === 'function') syncToCloud();
+    }
+
+    function deleteSingleTx(idx) {
+      if (!confirm('Kya aap sirf is 1 entry ko delete karna chahte hain?')) return;
+      const acc = accounts.find(a => a.id === selectedAccId);
+      if (!acc) return;
+      acc.transactions.splice(idx, 1);
+      saveData();
+      openDetail(selectedAccId);
+      if (typeof syncToCloud === 'function') syncToCloud();
+    }
+
+    // ==================== 3. FULL WHATSAPP / PRINT STATEMENT ====================
+    function shareFullStatement() {
+      const acc = accounts.find(a => a.id === selectedAccId);
+      if (!acc) return;
+      const bal = getBalance(acc);
+      const shop = profile.shop || 'Anvi General Store & CSC Center';
+
+      let totalGave = 0, totalGot = 0;
+      const lines = acc.transactions.map((t, i) => {
+        if (t.type === 'gave') totalGave += Number(t.amount);
+        else totalGot += Number(t.amount);
+        const sign = t.type === 'gave' ? 'Udhar (-)' : 'Jama (+)';
+        return `${i + 1}. ${t.date || ''} | ${sign} ₹${t.amount}${t.note ? ' (' + t.note + ')' : ''}`;
+      }).join('\n');
+
+      const msg = `📄 *KHATA STATEMENT*\n*${shop}*\nDamakunda, Sonaraithari, Deoghar\n------------------\n*Customer:* ${acc.name}\n*Kul Udhar:* ₹${totalGave.toLocaleString('en-IN')}\n*Kul Jama:* ₹${totalGot.toLocaleString('en-IN')}\n*Final Balance:* ₹${Math.abs(bal).toLocaleString('en-IN')} (${bal >= 0 ? 'Baki / Due' : 'Advance'})\n------------------\n${lines || 'Koi len-den nahi'}\n------------------\nPro: ${profile.name || 'Nivas Kumar Rana'}\nDhanyawad!`;
+
+      const phone = (acc.phone || '').replace(/\D/g, '');
+      const url = phone.length >= 10
+        ? `https://wa.me/91${phone.slice(-10)}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
+    }
 
   </script>
 </body>
