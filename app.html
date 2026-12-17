@@ -1650,7 +1650,81 @@
     // Check App Lock on load
     if (secCfg.appLock) {
       document.getElementById('appLockOverlay').classList.add('open');
+    }    function renderAboutScreen() {
+      const box = document.getElementById('toolContent');
+      box.innerHTML = `
+        <div style="padding:10px 14px 4px; display:flex; align-items:center; justify-content:space-between;">
+          <strong style="font-size:18px;">About Anvi Khata Book</strong>
+          <button class="mini-btn" onclick="openDirectTool('help')">← Help</button>
+        </div>
+
+        <!-- Hero Section (OkCredit Website Style) -->
+        <div style="margin:10px 12px; padding:24px 18px; border-radius:20px; background:linear-gradient(135deg,#0f4c81 0%,#082f52 100%); color:#fff; text-align:center; box-shadow:0 8px 24px rgba(15,76,129,0.2);">
+          <img src="logo.png" alt="Anvi Khata Book" style="width:74px; height:74px; border-radius:50%; border:3px solid #eab308; background:#fff; margin-bottom:12px;" />
+          <h2 style="font-size:21px; font-weight:800; line-height:1.25;">Simple, Safe & Trusted<br>Digital Khata Book</h2>
+          <p style="font-size:12.5px; color:#cbd5e1; margin:8px 0 16px; line-height:1.5;">
+            Anvi General Store & CSC Center (Damakunda, Deoghar) ka apna digital ledger aur billing app — ab bahi-khata manage karein seedha mobile se.
+          </p>
+          <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+            <a href="https://anviganaralstore.github.io/" target="_blank" style="background:#eab308; color:#0f172a; text-decoration:none; padding:9px 16px; border-radius:24px; font-size:12.5px; font-weight:800;">🌐 Visit Website</a>
+            <a href="https://wa.me/916200076771" target="_blank" style="background:#16a34a; color:#fff; text-decoration:none; padding:9px 16px; border-radius:24px; font-size:12.5px; font-weight:800;">💬 WhatsApp Us</a>
+          </div>
+        </div>
+
+        <!-- Trust Stats -->
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin:10px 12px;">
+          <div style="background:#ecfdf5; border:1px solid #bbf7d0; border-radius:14px; padding:12px 6px; text-align:center;">
+            <div style="font-size:16px; font-weight:900; color:#15803d;">100%</div>
+            <div style="font-size:10.5px; color:#334155; font-weight:700;">Safe & Local</div>
+          </div>
+          <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:14px; padding:12px 6px; text-align:center;">
+            <div style="font-size:16px; font-weight:900; color:#1d4ed8;">11+</div>
+            <div style="font-size:10.5px; color:#334155; font-weight:700;">Languages</div>
+          </div>
+          <div style="background:#fefce8; border:1px solid #fef08a; border-radius:14px; padding:12px 6px; text-align:center;">
+            <div style="font-size:16px; font-weight:900; color:#b45309;">Free</div>
+            <div style="font-size:10.5px; color:#334155; font-weight:700;">Digital App</div>
+          </div>
+        </div>
+
+        <!-- Key Features -->
+        <div class="card-box">
+          <h3>✨ Why Choose Anvi Khata Book?</h3>
+          <div style="display:flex; flex-direction:column; gap:10px; font-size:13px;">
+            <div style="display:flex; gap:10px; align-items:flex-start;">
+              <span style="font-size:18px;">📒</span>
+              <div><strong>Easy Udhar-Jama Ledger</strong><br><small style="color:#64748b;">Customer aur Supplier ka poora hisab alag-alag rakhein.</small></div>
+            </div>
+            <div style="display:flex; gap:10px; align-items:flex-start;">
+              <span style="font-size:18px;">💬</span>
+              <div><strong>1-Click WhatsApp Vasooli</strong><br><small style="color:#64748b;">Baki paisa lene ke liye turant WhatsApp reminder bhejein.</small></div>
+            </div>
+            <div style="display:flex; gap:10px; align-items:flex-start;">
+              <span style="font-size:18px;">📎</span>
+              <div><strong>Bill & Receipt Photo Attachment</strong><br><small style="color:#64748b;">Har entry ke saath parchi ya payment screenshot jodein.</small></div>
+            </div>
+            <div style="display:flex; gap:10px; align-items:flex-start;">
+              <span style="font-size:18px;">🔒</span>
+              <div><strong>App Lock & Payment PIN</strong><br><small style="color:#64748b;">4-digit PIN lock se apna khata surakshit rakhein.</small></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact / Footer Card -->
+        <div class="card-box" style="text-align:center;">
+          <h3>🏪 Anvi General Store & CSC Center</h3>
+          <p style="font-size:12.5px; color:#475569; line-height:1.6;">
+            <b>Proprietor:</b> Nivas Kumar Rana<br>
+            <b>Address:</b> Damakunda, Sonaraithari, Deoghar, Jharkhand<br>
+            <b>Mobile / WhatsApp:</b> +91 6200076771
+          </p>
+          <div style="margin-top:12px; padding-top:10px; border-top:1px dashed #cbd5e1; font-size:11.5px; color:#64748b;">
+            Version v2026.12.17 • Made with ❤️ in India 🇮🇳
+          </div>
+        </div>
+      `;
     }
+
   </script>
 </body>
 </html>
