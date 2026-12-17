@@ -1903,6 +1903,33 @@
       _origSaveData();
       syncToCloud();
     };
+    // Single Entry Edit & Delete Functions
+    function editSingleTx(idx) {
+      const acc = accounts.find(a => a.id === selectedAccId);
+      if (!acc || !acc.transactions[idx]) return;
+      const t = acc.transactions[idx];
+
+      const newAmt = prompt('Nayi Rakam (Amount ₹) darj karein:', t.amount);
+      if (newAmt === null) return;
+      const parsedAmt = parseFloat(newAmt);
+      if (!parsedAmt || parsedAmt <= 0) return alert('Sahi amount darj karein!');
+
+      const newNote = prompt('Item / Note badlein (Optional):', t.note || '');
+      if (newNote !== null) t.note = newNote.trim();
+      t.amount = parsedAmt;
+
+      saveData();
+      openDetail(selectedAccId);
+    }
+
+    function deleteSingleTx(idx) {
+      if (!confirm('Kya aap sirf is 1 entry ko delete karna chahte hain?')) return;
+      const acc = accounts.find(a => a.id === selectedAccId);
+      if (!acc) return;
+      acc.transactions.splice(idx, 1);
+      saveData();
+      openDetail(selectedAccId);
+    }
 
   </script>
 </body>
