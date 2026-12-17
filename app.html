@@ -1727,6 +1727,95 @@
         </div>
       `;
     }
+    // ==================== AUTO TRANSLATION (11 LANGUAGES) ====================
+    const I18N = {
+      English: {
+        ledger: 'Ledger', collection: 'Collection', plan: 'My Plan', more: 'More',
+        customer: 'Customer', supplier: 'Supplier', dueToday: 'Due Today',
+        pendingDue: 'Pending Due', upcomingDue: 'Upcoming Due', defaulters: 'Defaulters',
+        netBalance: 'Net Balance', youGet: 'You Get', youGive: 'You Give',
+        addCust: '+ Add Customer', addSupp: '+ Add Supplier',
+        vasooli: '💬 1-Click Vasooli (WhatsApp)', search: 'Search name or mobile number...',
+        gave: '➖ You Gave', got: '➕ You Got'
+      },
+      Hindi: {
+        ledger: 'खाता बही', collection: 'वसूली', plan: 'मेरा प्लान', more: 'अन्य',
+        customer: 'ग्राहक', supplier: 'सप्लायर', dueToday: 'आज देय',
+        pendingDue: 'बकाया राशि', upcomingDue: 'आने वाला देय', defaulters: 'डिफ़ॉल्टर',
+        netBalance: 'कुल बैलेंस', youGet: 'आपको मिलेंगे', youGive: 'आपको देने हैं',
+        addCust: '+ ग्राहक जोड़ें', addSupp: '+ सप्लायर जोड़ें',
+        vasooli: '💬 1-क्लिक वसूली (WhatsApp)', search: 'नाम या मोबाइल नंबर खोजें...',
+        gave: '➖ उधार दिया', got: '➕ जमा हुआ'
+      },
+      Hinglish: {
+        ledger: 'Khata', collection: 'Vasooli', plan: 'My Plan', more: 'More',
+        customer: 'Customer', supplier: 'Supplier', dueToday: 'Aaj Due',
+        pendingDue: 'Baki Due', upcomingDue: 'Aane Wala Due', defaulters: 'Defaulters',
+        netBalance: 'Net Balance', youGet: 'Aapko Milenge', youGive: 'Aapko Dene Hain',
+        addCust: '+ Customer Jodein', addSupp: '+ Supplier Jodein',
+        vasooli: '💬 1-Click Vasooli (WhatsApp)', search: 'Naam ya mobile number khojein...',
+        gave: '➖ Udhar Diya', got: '➕ Jama Hua'
+      },
+      Marathi: {
+        ledger: 'खातेवही', collection: 'वसुली', plan: 'माझा प्लॅन', more: 'अधिक',
+        customer: 'ग्राहक', supplier: 'पुरवठादार', dueToday: 'आज देय',
+        pendingDue: 'थकबाकी', upcomingDue: 'येणारे देय', defaulters: 'थकबाकीदार',
+        netBalance: 'एकूण शिल्लक', youGet: 'तुम्हाला मिळतील', youGive: 'तुम्हाला द्यायचे',
+        addCust: '+ ग्राहक जोडा', addSupp: '+ पुरवठादार जोडा',
+        vasooli: '💬 1-क्लिक वसुली (WhatsApp)', search: 'नाव किंवा नंबर शोधा...',
+        gave: '➖ उधार दिले', got: '➕ जमा झाले'
+      },
+      Gujarati: {
+        ledger: 'ખાતાવહી', collection: 'વસૂલાત', plan: 'મારો પ્લાન', more: 'વધુ',
+        customer: 'ગ્રાહક', supplier: 'સપ્લાયર', dueToday: 'આજે બાકી',
+        pendingDue: 'બાકી રકમ', upcomingDue: 'આવનાર બાકી', defaulters: 'ડિફોલ્ટર',
+        netBalance: 'કુલ બેલેન્સ', youGet: 'તમને મળશે', youGive: 'તમારે આપવાના',
+        addCust: '+ ગ્રાહક ઉમેરો', addSupp: '+ સપ્લાયર ઉમેરો',
+        vasooli: '💬 1-ક્લિક વસૂલાત (WhatsApp)', search: 'નામ અથવા નંબર શોધો...',
+        gave: '➖ ઉધાર આપ્યા', got: '➕ જમા થયા'
+      },
+      Bangla: {
+        ledger: 'খাতা', collection: 'আদায়', plan: 'আমার প্ল্যান', more: 'আরও',
+        customer: 'ক্রেতা', supplier: 'সাপ্লায়ার', dueToday: 'আজ বাকি',
+        pendingDue: 'বকেয়া', upcomingDue: 'আসন্ন বাকি', defaulters: 'খেলাপি',
+        netBalance: 'মোট ব্যালেন্স', youGet: 'আপনি পাবেন', youGive: 'আপনি দেবেন',
+        addCust: '+ ক্রেতা যোগ করুন', addSupp: '+ সাপ্লায়ার যোগ করুন',
+        vasooli: '💬 ১-ক্লিক আদায় (WhatsApp)', search: 'নাম বা মোবাইল নম্বর খুঁজুন...',
+        gave: '➖ ধার দিলেন', got: '➕ জমা হলো'
+      }
+    };
+
+    function applyAppLanguage() {
+      const t = I18N[appLang] || I18N.English;
+      const setTxt = (sel, txt) => { const el = document.querySelector(sel); if (el) el.textContent = txt; };
+
+      // Bottom Nav
+      setTxt('#nav-ledger span:last-child', t.ledger);
+      setTxt('#nav-collection span:last-child', t.collection);
+      setTxt('#nav-plan span:last-child', t.plan);
+      setTxt('#nav-more span:last-child', t.more);
+
+      // Tabs
+      setTxt('.tab-pill[data-tab="customer"]', t.customer);
+      setTxt('.tab-pill[data-tab="supplier"]', t.supplier);
+      setTxt('.tab-pill[data-tab="due_today"]', t.dueToday);
+      setTxt('.tab-pill[data-tab="pending_due"]', t.pendingDue);
+      setTxt('.tab-pill[data-tab="upcoming_due"]', t.upcomingDue);
+      setTxt('.tab-pill[data-tab="defaulters"]', t.defaulters);
+
+      // Labels & Buttons
+      setTxt('.net-label', t.netBalance);
+      setTxt('.fab-vasooli', t.vasooli);
+      const addBtn = document.getElementById('fabAddBtn');
+      if (addBtn) addBtn.textContent = currentTab === 'supplier' ? t.addSupp : t.addCust;
+      const sInput = document.getElementById('searchInput');
+      if (sInput) sInput.placeholder = t.search;
+      setTxt('.btn-gave', t.gave);
+      setTxt('.btn-got', t.got);
+    }
+
+    // Apply saved language on load
+    applyAppLanguage();
 
   </script>
 </body>
