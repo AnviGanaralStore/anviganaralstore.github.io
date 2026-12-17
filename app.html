@@ -2046,7 +2046,176 @@
         body: JSON.stringify({ profile, accounts, stocks, banners, updatedAt: new Date().toISOString() })
       }).then(() => console.log('Cloud sync done'))
         .catch(err => console.warn('Cloud sync failed', err));
+    }    // ==================== OKCREDIT STYLE PROFILE SCREEN ====================
+    function renderProfileScreen() {
+      const box = document.getElementById('toolContent');
+      const shopName = profile.shop || 'Anvi General Store & CSC Center';
+      const firstLetter = (shopName.trim().charAt(0) || 'A').toUpperCase();
+
+      box.innerHTML = `
+        <div style="padding:10px 14px 4px; display:flex; align-items:center; justify-content:space-between;">
+          <strong style="font-size:18px;">Profile</strong>
+          <button class="mini-btn" onclick="openMainNav('ledger')">← Back</button>
+        </div>
+
+        <!-- Avatar with Edit Pencil -->
+        <div style="text-align:center; padding:18px 0 10px;">
+          <div style="position:relative; display:inline-block;">
+            <div style="width:84px; height:84px; border-radius:50%; background:#f5b942; color:#fff; font-size:36px; font-weight:800; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(0,0,0,0.08);">
+              ${firstLetter}
+            </div>
+            <button onclick="editProfileField('shop', 'Shop / Profile Name')" style="position:absolute; bottom:0; right:0; width:30px; height:30px; border-radius:50%; background:#16a34a; color:#fff; border:2px solid #fff; font-size:13px; cursor:pointer; display:flex; align-items:center; justify-content:center;">✎</button>
+          </div>
+        </div>
+
+        <!-- Business Information Section -->
+        <div style="padding:8px 14px 4px; font-size:15px; font-weight:800; color:#0f172a;">Business Information</div>
+        <div class="set-card">
+          <button class="set-row" onclick="shareBusinessCard()">
+            <div class="set-left">
+              <div class="set-ico" style="color:#16a34a;">🪪</div>
+              <div>
+                <div class="set-title">Share your business card</div>
+                <div class="set-sub">Share your business card on WhatsApp</div>
+              </div>
+            </div>
+            <span style="font-size:18px; color:#0f172a;">⤴</span>
+          </button>
+
+          <button class="set-row" onclick="editProfileField('shop', 'Shop / Business Name')">
+            <div class="set-left">
+              <div class="set-ico" style="color:#16a34a;">🏪</div>
+              <div>
+                <div class="set-title">${shopName}</div>
+                <div class="set-sub">Profile name will be visible to your customers</div>
+              </div>
+            </div>
+            <span>›</span>
+          </button>
+
+          <button class="set-row" onclick="editProfileField('phone', 'Mobile Number')">
+            <div class="set-left">
+              <div class="set-ico" style="color:#16a34a;">📱</div>
+              <div>
+                <div class="set-title">${profile.phone || '6200076771'}</div>
+                <div class="set-sub">Mobile Number</div>
+              </div>
+            </div>
+            <span>✎</span>
+          </button>
+
+          <button class="set-row" onclick="editProfileField('gst', 'GST Number')">
+            <div class="set-left">
+              <div class="set-ico" style="color:#16a34a; font-size:11px; font-weight:900;">GST</div>
+              <div>
+                <div class="set-title">${profile.gst || 'Enter GST number'}</div>
+                <div class="set-sub">GST Number</div>
+              </div>
+            </div>
+            <span>›</span>
+          </button>
+
+          <button class="set-row" onclick="editProfileField('bizType', 'Business Type (e.g. Retail / Personal Use)')">
+            <div class="set-left">
+              <div class="set-ico" style="color:#16a34a;">🏢</div>
+              <div>
+                <div class="set-title">${profile.bizType || 'Retail Store & CSC'}</div>
+                <div class="set-sub">Business Type</div>
+              </div>
+            </div>
+            <span>›</span>
+          </button>
+
+          <button class="set-row" onclick="editProfileField('category', 'Category (e.g. General Store, Repair Services)')">
+            <div class="set-left">
+              <div class="set-ico" style="color:#16a34a;">🏷️</div>
+              <div>
+                <div class="set-title">${profile.category || 'General Store & Digital Seva'}</div>
+                <div class="set-sub">Category</div>
+              </div>
+            </div>
+            <span>›</span>
+          </button>
+
+          <button class="set-row" onclick="editProfileField('address', 'Address')">
+            <div class="set-left">
+              <div class="set-ico" style="color:#16a34a;">📍</div>
+              <div>
+                <div class="set-title">${profile.address || 'Damakunda, Sonaraithari, Deoghar, Jharkhand'}</div>
+                <div class="set-sub">Address</div>
+              </div>
+            </div>
+            <span>›</span>
+          </button>
+
+          <button class="set-row" onclick="editProfileField('upi', 'UPI ID (for payment reminders)')">
+            <div class="set-left">
+              <div class="set-ico" style="color:#16a34a;">₹</div>
+              <div>
+                <div class="set-title">${profile.upi || '6200076771@ybl'}</div>
+                <div class="set-sub">UPI ID</div>
+              </div>
+            </div>
+            <span>›</span>
+          </button>
+        </div>
+
+        <!-- Other Information Section -->
+        <div style="padding:12px 14px 4px; font-size:15px; font-weight:800; color:#0f172a;">Other Information</div>
+        <div class="set-card">
+          <button class="set-row" onclick="editProfileField('email', 'Email Address')">
+            <div class="set-left">
+              <div class="set-ico" style="color:#16a34a;">✉️</div>
+              <div>
+                <div class="set-title">${profile.email || 'Add Email Address'}</div>
+                <div class="set-sub">Email</div>
+              </div>
+            </div>
+            <span>›</span>
+          </button>
+
+          <button class="set-row" onclick="editProfileField('about', 'About Us')">
+            <div class="set-left">
+              <div class="set-ico" style="color:#16a34a;">ℹ️</div>
+              <div>
+                <div class="set-title">${profile.about || 'General Store, Cosmetics & CSC Services'}</div>
+                <div class="set-sub">About Us</div>
+              </div>
+            </div>
+            <span>›</span>
+          </button>
+
+          <button class="set-row" onclick="editProfileField('name', 'Contact Person Name')">
+            <div class="set-left">
+              <div class="set-ico" style="color:#16a34a;">👤</div>
+              <div>
+                <div class="set-title">by ${profile.name || 'Nivas Kumar Rana'}</div>
+                <div class="set-sub">Contact Person Name</div>
+              </div>
+            </div>
+            <span>›</span>
+          </button>
+        </div>
+      `;
     }
+
+    function editProfileField(key, label) {
+      const currentVal = profile[key] || '';
+      const newVal = prompt(`${label} darj karein:`, currentVal);
+      if (newVal !== null) {
+        profile[key] = newVal.trim();
+        localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+        if (typeof syncToCloud === 'function') syncToCloud();
+        renderProfileScreen();
+      }
+    }
+
+    function shareBusinessCard() {
+      const shop = profile.shop || 'Anvi General Store & CSC Center';
+      const msg = `🏪 *${shop}*\n👤 Pro: ${profile.name || 'Nivas Kumar Rana'}\n📞 Mobile: ${profile.phone || '+916200076771'}\n📍 Address: ${profile.address || 'Damakunda, Sonaraithari, Deoghar, Jharkhand'}\n🏷️ Category: ${profile.category || 'General Store & Digital Seva'}\n${profile.gst ? 'GST: ' + profile.gst + '\n' : ''}${profile.email ? '✉️ Email: ' + profile.email + '\n' : ''}\n${profile.about ? 'ℹ️ ' + profile.about + '\n' : ''}\n_Digital Khata by Anvi Khata Book_`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
   </script>
 </body>
 </html>
