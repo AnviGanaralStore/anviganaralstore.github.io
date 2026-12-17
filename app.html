@@ -2041,18 +2041,24 @@
       window.open(url, '_blank');
     }
 
-    // ==================== FIREBASE CLOUD SYNC ====================
-    const FIREBASE_CLOUD_URL = 'https://anvi-khata-default-rtdb.asia-southeast1.firebasedatabase.app/anvi_khata.json';
+        // ==================== USER-WISE FIREBASE CLOUD SYNC ====================
+    function getUserCloudUrl() {
+      const ph = (profile.phone || '').replace(/\D/g, '').slice(-10);
+      if (ph.length !== 10) return '';
+      return `https://anvi-khata-default-rtdb.asia-southeast1.firebasedatabase.app/users/${ph}.json`;
+    }
 
     function syncToCloud() {
-      if (!FIREBASE_CLOUD_URL) return;
-      fetch(FIREBASE_CLOUD_URL, {
+      const url = getUserCloudUrl();
+      if (!url) return;
+      fetch(url, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ profile, accounts, stocks, banners, updatedAt: new Date().toISOString() })
-      }).then(() => console.log('Cloud sync done'))
+        body: JSON.stringify({ profile, accounts, stocks, updatedAt: new Date().toISOString() })
+      }).then(() => console.log('User cloud sync done'))
         .catch(err => console.warn('Cloud sync failed', err));
     }
+
 
     // ==================== OKCREDIT STYLE PROFILE SCREEN ====================
     function renderProfileScreen() {
