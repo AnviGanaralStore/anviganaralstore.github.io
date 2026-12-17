@@ -1883,6 +1883,26 @@
         : `https://wa.me/?text=${encodeURIComponent(msg)}`;
       window.open(url, '_blank');
     }
+    // ==================== 1. FIREBASE CLOUD SYNC READY ====================
+    // Jab aap Firebase Console se apna config le aayein, toh use yahan paste karein:
+    const FIREBASE_CLOUD_URL = ''; // Udaharan: 'https://aapka-project.firebaseio.com/anvi_khata.json'
+
+    function syncToCloud() {
+      if (!FIREBASE_CLOUD_URL) return; // Jab tak URL nahi dalenge, local storage par hi chalega
+      fetch(FIREBASE_CLOUD_URL, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ profile, accounts, stocks, banners, updatedAt: new Date().toISOString() })
+      }).then(() => console.log('Cloud sync done'))
+        .catch(err => console.warn('Cloud sync failed', err));
+    }
+
+    // Purane saveData() ko cloud sync se jodne ke liye wrap karein:
+    const _origSaveData = saveData;
+    saveData = function() {
+      _origSaveData();
+      syncToCloud();
+    };
 
   </script>
 </body>
