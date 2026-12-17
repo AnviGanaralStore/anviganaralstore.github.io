@@ -885,14 +885,8 @@
             <button class="btn-primary" onclick="exportBackup()">⬇️ Download Full Account Backup</button>
           </div>`;
       } else if (opt === 'profile') {
-        box.innerHTML = `
-          <div class="card-box">
-            <h3>👤 Business & User Profile</h3>
-            <div class="form-group"><label>Aapka Naam</label><input id="profName" value="${profile.name || ''}"></div>
-            <div class="form-group"><label>Dukan ka Naam</label><input id="profShop" value="${profile.shop || 'Anvi General Store & CSC Center'}"></div>
-            <div class="form-group"><label>Aapki UPI ID</label><input id="profUpi" value="${profile.upi || ''}" placeholder="jaise: 6200076771@ybl"></div>
-            <button class="btn-primary" onclick="saveProfileForm()">Save Profile</button>
-          </div>`;
+                renderProfileScreen();
+
       } else if (opt === 'help') {
         box.innerHTML = `
           <div style="padding:10px 14px 4px; font-size:18px; font-weight:800;">Help & Support</div>
