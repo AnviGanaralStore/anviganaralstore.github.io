@@ -2209,12 +2209,170 @@
         renderProfileScreen();
       }
     }
+    // ==================== VISUAL BUSINESS CARD (10 PREMIUM THEMES) ====================
+    const CARD_THEMES = [
+      {
+        name: 'Royal Navy',
+        bg: 'linear-gradient(135deg, #0b1e5b 0%, #0d2b7a 60%, #163b96 100%)',
+        text: '#ffffff',
+        sub: '#cbd5e1',
+        accent: '#38bdf8',
+        pattern: 'radial-gradient(circle at 10% 15%, rgba(56,189,248,0.28) 0 18px, transparent 19px), radial-gradient(circle at 90% 85%, rgba(96,165,250,0.3) 0 28px, transparent 29px)'
+      },
+      {
+        name: 'Emerald Green',
+        bg: 'linear-gradient(135deg, #064e3b 0%, #047857 60%, #10b981 100%)',
+        text: '#ffffff',
+        sub: '#d1fae5',
+        accent: '#6ee7b7',
+        pattern: 'linear-gradient(120deg, rgba(255,255,255,0.08) 25%, transparent 25%, transparent 50%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.08) 75%, transparent 75%)'
+      },
+      {
+        name: 'Royal Gold',
+        bg: 'linear-gradient(135deg, #1c1917 0%, #292524 55%, #44403c 100%)',
+        text: '#fef3c7',
+        sub: '#d6d3d1',
+        accent: '#eab308',
+        pattern: 'radial-gradient(circle at 85% 15%, rgba(234,179,8,0.32) 0 42px, transparent 43px), radial-gradient(circle at 12% 88%, rgba(234,179,8,0.2) 0 32px, transparent 33px)'
+      },
+      {
+        name: 'Crimson Red',
+        bg: 'linear-gradient(135deg, #7f1d1d 0%, #991b1b 55%, #dc2626 100%)',
+        text: '#ffffff',
+        sub: '#fee2e2',
+        accent: '#fca5a5',
+        pattern: 'repeating-linear-gradient(45deg, rgba(255,255,255,0.06) 0, rgba(255,255,255,0.06) 10px, transparent 10px, transparent 20px)'
+      },
+      {
+        name: 'Purple Velvet',
+        bg: 'linear-gradient(135deg, #3b0764 0%, #581c87 55%, #7e22ce 100%)',
+        text: '#ffffff',
+        sub: '#e9d5ff',
+        accent: '#c084fc',
+        pattern: 'radial-gradient(circle at 90% 20%, rgba(192,132,252,0.3) 0 36px, transparent 37px), radial-gradient(circle at 10% 80%, rgba(216,180,254,0.22) 0 26px, transparent 27px)'
+      },
+      {
+        name: 'Sunset Orange',
+        bg: 'linear-gradient(135deg, #7c2d12 0%, #c2410c 55%, #ea580c 100%)',
+        text: '#ffffff',
+        sub: '#ffedd5',
+        accent: '#fdba74',
+        pattern: 'linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 45%, rgba(0,0,0,0.18) 100%)'
+      },
+      {
+        name: 'Ocean Teal',
+        bg: 'linear-gradient(135deg, #134e4a 0%, #0f766e 55%, #0d9488 100%)',
+        text: '#ffffff',
+        sub: '#ccfbf1',
+        accent: '#5eead4',
+        pattern: 'radial-gradient(circle at 80% 85%, rgba(94,234,212,0.25) 0 40px, transparent 41px)'
+      },
+      {
+        name: 'Midnight Cyber',
+        bg: 'linear-gradient(135deg, #09090b 0%, #18181b 60%, #27272a 100%)',
+        text: '#e0f2fe',
+        sub: '#a1a1aa',
+        accent: '#22d3ee',
+        pattern: 'linear-gradient(90deg, rgba(34,211,238,0.12) 1px, transparent 1px), linear-gradient(rgba(34,211,238,0.12) 1px, transparent 1px)'
+      },
+      {
+        name: 'Classic White',
+        bg: 'linear-gradient(135deg, #ffffff 0%, #f8fafc 60%, #e2e8f0 100%)',
+        text: '#0f172a',
+        sub: '#475569',
+        accent: '#0f4c81',
+        pattern: 'radial-gradient(circle at 92% 14%, rgba(15,76,129,0.12) 0 38px, transparent 39px)'
+      },
+      {
+        name: 'Rose Magenta',
+        bg: 'linear-gradient(135deg, #831843 0%, #be185d 55%, #e11d48 100%)',
+        text: '#ffffff',
+        sub: '#fce7f3',
+        accent: '#f9a8d4',
+        pattern: 'radial-gradient(circle at 15% 20%, rgba(255,255,255,0.15) 0 22px, transparent 23px), radial-gradient(circle at 85% 80%, rgba(249,168,212,0.28) 0 30px, transparent 31px)'
+      }
+    ];
+
+    let activeCardThemeIdx = parseInt(localStorage.getItem('anvi_card_theme_idx') || '0', 10);
+
+    function setCardTheme(idx) {
+      activeCardThemeIdx = idx;
+      localStorage.setItem('anvi_card_theme_idx', idx);
+      shareBusinessCard();
+    }
 
     function shareBusinessCard() {
       const shop = profile.shop || 'Anvi General Store & CSC Center';
-      const msg = `🏪 *${shop}*\n👤 Pro: ${profile.name || 'Nivas Kumar Rana'}\n📞 Mobile: ${profile.phone || '+916200076771'}\n📍 Address: ${profile.address || 'Damakunda, Sonaraithari, Deoghar, Jharkhand'}\n🏷️ Category: ${profile.category || 'General Store & Digital Seva'}\n${profile.gst ? 'GST: ' + profile.gst + '\n' : ''}${profile.email ? '✉️ Email: ' + profile.email + '\n' : ''}\n${profile.about ? 'ℹ️ ' + profile.about + '\n' : ''}\n_Digital Khata by Anvi Khata Book_`;
-      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+      const owner = profile.name || 'Nivas Kumar Rana';
+      const phone = profile.phone || '6200076771';
+      const address = profile.address || 'Damakunda, Sonaraithari, Deoghar, Jharkhand';
+      const t = CARD_THEMES[activeCardThemeIdx] || CARD_THEMES[0];
+
+      let modal = document.getElementById('bizCardModal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'bizCardModal';
+        modal.style.cssText = 'position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:9999; display:flex; align-items:flex-end; justify-content:center;';
+        modal.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
+        document.body.appendChild(modal);
+      }
+
+      modal.innerHTML = `
+        <div style="background:#fff; width:100%; max-width:480px; border-radius:24px 24px 0 0; padding:20px 18px 26px; box-shadow:0 -8px 28px rgba(0,0,0,0.2);">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px;">
+            <div>
+              <h3 style="margin:0; font-size:20px; font-weight:800; color:#0f172a;">Business Card</h3>
+              <p style="margin:3px 0 0; font-size:12.5px; color:#64748b;">Theme: <b>${t.name}</b> • Expand your business by sharing</p>
+            </div>
+            <button type="button" onclick="document.getElementById('bizCardModal').style.display='none'" style="width:32px; height:32px; border-radius:50%; background:#94a3b8; color:#fff; border:none; font-size:16px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center;">✕</button>
+          </div>
+
+          <!-- Selected Theme Business Card -->
+          <div style="position:relative; overflow:hidden; border-radius:16px; padding:22px 20px; min-height:190px; background:${t.bg}; color:${t.text}; box-shadow:0 8px 20px rgba(15,23,42,0.22); border:${activeCardThemeIdx === 8 ? '1.5px solid #cbd5e1' : 'none'}; display:flex; flex-direction:column; justify-content:space-between;">
+            <div style="position:absolute; inset:0; background-image:${t.pattern}; background-size:${activeCardThemeIdx === 7 ? '24px 24px' : 'auto'}; pointer-events:none;"></div>
+
+            <!-- Top Info -->
+            <div style="position:relative; z-index:1; padding-left:10px;">
+              <div style="font-size:13.5px; font-weight:600; color:${t.sub};">by ${owner}</div>
+              <div style="font-size:15px; font-weight:800; margin-top:3px; letter-spacing:0.5px;">${phone}</div>
+            </div>
+
+            <!-- Bottom Info -->
+            <div style="position:relative; z-index:1; margin-top:34px; padding-left:10px; padding-right:105px;">
+              <div style="font-size:16.5px; font-weight:800; line-height:1.25;">${shop}</div>
+              <div style="font-size:11.5px; color:${t.sub}; margin-top:4px; line-height:1.4;">${address}</div>
+            </div>
+
+            <!-- Verified User Badge -->
+            <div style="position:absolute; right:0; bottom:16px; background:#fff; color:#0f172a; padding:5px 12px 5px 10px; border-radius:8px 0 0 8px; box-shadow:0 2px 8px rgba(0,0,0,0.2); z-index:2; text-align:right; border:1px solid #e2e8f0;">
+              <div style="font-size:9px; color:#475569; font-weight:700; line-height:1;">Verified User</div>
+              <div style="font-size:12px; font-weight:900; color:#15803d; margin-top:2px; display:flex; align-items:center; gap:4px;">
+                <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#16a34a;"></span>
+                Anvi Khata
+              </div>
+            </div>
+          </div>
+
+          <!-- 10 Theme Selector Swatches -->
+          <div style="margin-top:14px;">
+            <div style="font-size:12px; font-weight:700; color:#475569; margin-bottom:8px;">Choose Card Theme (10 Designs):</div>
+            <div style="display:flex; gap:10px; overflow-x:auto; padding:4px 2px 6px; scrollbar-width:none;">
+              ${CARD_THEMES.map((th, idx) => `
+                <button type="button" onclick="setCardTheme(${idx})" title="${th.name}" style="min-width:34px; height:34px; border-radius:50%; background:${th.bg}; border:${idx === activeCardThemeIdx ? '3px solid #16a34a' : '2px solid #cbd5e1'}; box-shadow:${idx === activeCardThemeIdx ? '0 0 0 2px #dcfce7' : 'none'}; cursor:pointer; flex-shrink:0;"></button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- WhatsApp Share Button -->
+          <button type="button" onclick="sendBusinessCardWA()" style="width:100%; margin-top:14px; background:#15803d; color:#fff; border:none; border-radius:28px; padding:13px; font-size:15px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 4px 12px rgba(21,128,61,0.3);">
+            📲 Share on WhatsApp
+          </button>
+        </div>
+      `;
+      modal.style.display = 'flex';
     }
+
+    
 
   </script>
 </body>
