@@ -162,7 +162,7 @@
     .nav-item.active { color: #15803d; }
     .nav-item.active .nav-icon-box { background: #dcfce7; }
 
-    /* More Bottom Drawer (9 Options) */
+    /* More Bottom Drawer */
     .more-overlay {
       display: none; position: fixed; inset: 0; bottom: 64px;
       background: rgba(15, 23, 42, 0.45); z-index: 80; align-items: flex-end;
@@ -277,7 +277,7 @@
     body.dark-mode .set-row:active { background: #0f172a; }
     body.dark-mode .tx-row, body.dark-mode .stat-tile { background: #0f172a; border-color: #334155; }
 
-    /* Settings & Sub-screens (OkCredit Style) */
+    /* Settings & Sub-screens */
     .set-card {
       background: #fff; margin: 10px 12px; border-radius: 16px;
       border: 1px solid #e2e8f0; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.03);
@@ -419,14 +419,13 @@
     <div class="account-list" id="collectionList"></div>
   </div>
 
-  <!-- 3. MY PLAN SCREEN (₹49 Monthly & ₹199 Yearly PRO) -->
+  <!-- 3. MY PLAN SCREEN -->
   <div id="screen-plan" class="page-section">
     <div class="card-box" id="activePlanBox"></div>
 
     <div class="card-box">
       <h3>💎 Choose Your Pro Plan</h3>
 
-      <!-- ₹49 Monthly Plan -->
       <div class="plan-card pro">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <strong>👑 Starter PRO (Monthly Offer)</strong>
@@ -442,7 +441,6 @@
         <button class="btn-primary" style="background:#16a34a;" onclick="payForPro(49, 'Monthly Pro 49')">💳 Pay ₹49 via UPI (Activate Now)</button>
       </div>
 
-      <!-- ₹199 Yearly Plan -->
       <div class="plan-card">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <strong>🏆 Super Saver PRO (Yearly)</strong>
@@ -547,17 +545,17 @@
           <div style="font-size:12px; color:#64748b;">Current Balance</div>
           <div style="font-size:20px; font-weight:800;" id="detBalance">₹0</div>
         </div>
-        <div style="display:flex; gap:6px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
           <button class="mini-btn" style="background:#dcfce7; color:#166534; border-color:#86efac;" onclick="sendWhatsAppReminder()">📲 WhatsApp</button>
-          <button class="mini-btn" onclick="editDueDate()">📅 Due</button>          <button class="mini-btn" style="background:#e0f2fe; color:#0369a1; border-color:#7dd3fc;" onclick="shareFullStatement()">📄 Statement</button>
-
+          <button class="mini-btn" onclick="editDueDate()">📅 Due</button>
+          <button class="mini-btn" style="background:#e0f2fe; color:#0369a1; border-color:#7dd3fc;" onclick="shareFullStatement()">📄 Statement</button>
           <button class="mini-btn" style="color:#dc2626;" onclick="deleteCurrentAccount()">🗑️</button>
         </div>
       </div>
 
       <div class="tx-list" id="txList"></div>
 
-      <!-- Conditional Amount + Slip/Screenshot Form (Hidden until Gave/Got clicked) -->
+      <!-- Conditional Amount + Slip/Screenshot Form -->
       <div id="txFormWrap" style="display:none; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px; margin-top:10px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
           <strong id="txFormTitle" style="font-size:14px; color:#0f172a;">Entry Jodein</strong>
@@ -639,7 +637,11 @@
     }));
 
     function getTodayStr() { return new Date().toISOString().split('T')[0]; }
-    function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(accounts)); renderList(); }
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(accounts));
+      renderList();
+      if (typeof syncToCloud === 'function') syncToCloud();
+    }
     function payShop() { window.location.href = `upi://pay?pa=${ADMIN_UPI}&pn=Anvi%20General%20Store&cu=INR`; }
 
     /* Sliding Banner Functions */
@@ -895,24 +897,23 @@
         box.innerHTML = `
           <div style="padding:10px 14px 4px; font-size:18px; font-weight:800;">Help & Support</div>
           <div class="set-card">
-            <button class="set-row" onclick="alert('Anvi Khata Book Guide:\n\n1. + Add Customer se grahak jodein.\n2. Naam par click karke Udhar Diya / Jama Hua likhein.\n3. Receipt/Slip ka photo bhi jod sakte hain.\n4. WhatsApp button se baki ka reminder bhejein.')">
+            <button class="set-row" onclick="openHelpPage('how')">
               <div class="set-left"><div class="set-ico">?</div><div><div class="set-title">How to use Anvi Khata?</div><div class="set-sub">App chalane ki asan jankari</div></div></div>
               <span>›</span>
             </button>
-                        <button class="set-row" onclick="renderAboutScreen()">
+            <button class="set-row" onclick="renderAboutScreen()">
               <div class="set-left"><div class="set-ico">i</div><div><div class="set-title">About Anvi Khata Book</div><div class="set-sub">App ki jankari, features aur website</div></div></div>
               <span>›</span>
             </button>
-
-            <button class="set-row" onclick="alert('Privacy Policy:\nAapka poora khata aur photos aapke apne phone ke local storage mein surakshit rehta hai. Kripya samay-samay par Backup download karte rahein.')">
+            <button class="set-row" onclick="openHelpPage('privacy')">
               <div class="set-left"><div class="set-ico">🔒</div><div><div class="set-title">Privacy Policy & Security</div></div></div>
               <span>›</span>
             </button>
-            <button class="set-row" onclick="alert('Terms & Conditions:\nYeh digital ledger app grahakon aur dukandaron ki suvidha ke liye banaya gaya hai.')">
+            <button class="set-row" onclick="openHelpPage('terms')">
               <div class="set-left"><div class="set-ico">📄</div><div><div class="set-title">Terms & Conditions</div></div></div>
               <span>›</span>
             </button>
-            <button class="set-row" onclick="alert('Refund Policy:\nKisi bhi payment ya billing sambandhit sawal ke liye seedha WhatsApp ya call par sampark karein: +91 6200076771')">
+            <button class="set-row" onclick="openHelpPage('refund')">
               <div class="set-left"><div class="set-ico">₹</div><div><div class="set-title">Refund Policy</div></div></div>
               <span>›</span>
             </button>
@@ -1302,7 +1303,7 @@
       const balEl = document.getElementById('detBalance');
       balEl.textContent = `₹${Math.abs(bal).toLocaleString('en-IN')}`;
       balEl.style.color = bal >= 0 ? '#dc2626' : '#16a34a';
-            const txEl = document.getElementById('txList');
+      const txEl = document.getElementById('txList');
       txEl.innerHTML = acc.transactions.length ? acc.transactions.slice().reverse().map((t, revIdx) => {
         const realIdx = acc.transactions.length - 1 - revIdx;
         return `
@@ -1446,7 +1447,7 @@
       }
     }
 
-    // ==================== NEW SETTINGS, LANGUAGE, BACKUP & SECURITY ====================
+    // ==================== SETTINGS, LANGUAGE, BACKUP & SECURITY ====================
     const SEC_KEY = 'anvi_khata_security_v1';
     const LANG_KEY = 'anvi_khata_lang_v1';
     const THEME_KEY = 'anvi_khata_theme_v1';
@@ -1559,14 +1560,13 @@
         </div>`;
     }
 
-        function selectAppLanguage(code) {
+    function selectAppLanguage(code) {
       appLang = code;
       localStorage.setItem(LANG_KEY, code);
       applyAppLanguage();
       renderLanguageScreen();
       alert(`Language set to: ${code}`);
     }
-
 
     function renderBackupPhotosScreen() {
       let totalSlips = 0;
@@ -1664,10 +1664,11 @@
       }
     }
 
-    // Check App Lock on load
     if (secCfg.appLock) {
       document.getElementById('appLockOverlay').classList.add('open');
-    }    function renderAboutScreen() {
+    }
+
+    function renderAboutScreen() {
       const box = document.getElementById('toolContent');
       box.innerHTML = `
         <div style="padding:10px 14px 4px; display:flex; align-items:center; justify-content:space-between;">
@@ -1675,7 +1676,6 @@
           <button class="mini-btn" onclick="openDirectTool('help')">← Help</button>
         </div>
 
-        <!-- Hero Section (OkCredit Website Style) -->
         <div style="margin:10px 12px; padding:24px 18px; border-radius:20px; background:linear-gradient(135deg,#0f4c81 0%,#082f52 100%); color:#fff; text-align:center; box-shadow:0 8px 24px rgba(15,76,129,0.2);">
           <img src="logo.png" alt="Anvi Khata Book" style="width:74px; height:74px; border-radius:50%; border:3px solid #eab308; background:#fff; margin-bottom:12px;" />
           <h2 style="font-size:21px; font-weight:800; line-height:1.25;">Simple, Safe & Trusted<br>Digital Khata Book</h2>
@@ -1688,7 +1688,6 @@
           </div>
         </div>
 
-        <!-- Trust Stats -->
         <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin:10px 12px;">
           <div style="background:#ecfdf5; border:1px solid #bbf7d0; border-radius:14px; padding:12px 6px; text-align:center;">
             <div style="font-size:16px; font-weight:900; color:#15803d;">100%</div>
@@ -1704,7 +1703,6 @@
           </div>
         </div>
 
-        <!-- Key Features -->
         <div class="card-box">
           <h3>✨ Why Choose Anvi Khata Book?</h3>
           <div style="display:flex; flex-direction:column; gap:10px; font-size:13px;">
@@ -1727,7 +1725,6 @@
           </div>
         </div>
 
-        <!-- Contact / Footer Card -->
         <div class="card-box" style="text-align:center;">
           <h3>🏪 Anvi General Store & CSC Center</h3>
           <p style="font-size:12.5px; color:#475569; line-height:1.6;">
@@ -1741,6 +1738,171 @@
         </div>
       `;
     }
+
+    // ==================== FULL-SCREEN HELP & POLICY PAGES ====================
+    function openHelpPage(type) {
+      const pages = {
+        how: {
+          title: 'How to use Anvi Khata Book?',
+          badge: 'Guide',
+          html: `
+            <h3 style="margin:0 0 8px; color:#0f172a;">1. Naya Grahak (Customer) Jodein</h3>
+            <p style="margin:0 0 14px; color:#475569; line-height:1.6;">Home screen par <b>+ Add Customer</b> par click karein, naam aur mobile number dalein aur Save kar dein.</p>
+
+            <h3 style="margin:0 0 8px; color:#0f172a;">2. Udhar aur Jama Likhein</h3>
+            <p style="margin:0 0 14px; color:#475569; line-height:1.6;">Kisi bhi grahak ke naam par tap karein. <b>Udhar (Laal button)</b> se baki likhein aur <b>Jama (Hara button)</b> se mila hua paisa darj karein.</p>
+
+            <h3 style="margin:0 0 8px; color:#0f172a;">3. Entry Edit ya Delete Karein</h3>
+            <p style="margin:0 0 14px; color:#475569; line-height:1.6;">Grahak ke khate mein har entry ke neeche <b>✏️ (Edit)</b> aur <b>🗑️ (Delete)</b> ka button diya gaya hai. Galat rakam hone par seedha wahi 1 entry sudhar ya hata sakte hain.</p>
+
+            <h3 style="margin:0 0 8px; color:#0f172a;">4. 1-Click WhatsApp Statement</h3>
+            <p style="margin:0 0 14px; color:#475569; line-height:1.6;"><b>📄 Statement</b> button dabate hi grahak ka poora len-den hisab WhatsApp par bhejne ke liye taiyar ho jata hai.</p>
+
+            <h3 style="margin:0 0 8px; color:#0f172a;">5. Cloud Backup (Auto-Sync)</h3>
+            <p style="margin:0; color:#475569; line-height:1.6;">Aapka data phone ke sath-sath aapke Firebase Cloud par bhi surakshit save hota hai.</p>
+          `
+        },
+        privacy: {
+          title: 'Privacy Policy',
+          badge: 'Security',
+          html: `
+            <div style="text-align:center; padding:12px 0 20px;">
+              <div style="display:inline-flex; align-items:center; justify-content:center; width:88px; height:88px; border-radius:50%; border:2px solid #16a34a; background:#f0fdf4;">
+                <svg width="46" height="46" viewBox="0 0 24 24" fill="#16a34a">
+                  <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/>
+                </svg>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:14px; align-items:flex-start; margin-bottom:22px;">
+              <div style="font-size:22px; line-height:1;">☁️</div>
+              <div>
+                <h3 style="margin:0 0 8px; font-size:16px; color:#0f172a;">Why my data is online?</h3>
+                <ul style="margin:0; padding-left:18px; color:#475569; line-height:1.7; font-size:14px;">
+                  <li style="margin-bottom:8px;">So that your data may be recovered when the phone is lost or defective.</li>
+                  <li>So that WhatsApp / SMS updates can be sent for every transaction.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:14px; align-items:flex-start; margin-bottom:24px;">
+              <div style="font-size:22px; line-height:1;">🗄️</div>
+              <div>
+                <h3 style="margin:0 0 8px; font-size:16px; color:#0f172a;">Is my data shared with another person or organisation?</h3>
+                <ul style="margin:0; padding-left:18px; color:#475569; line-height:1.7; font-size:14px;">
+                  <li>No, we do not share your data with anyone. We use it to improve your <b>Anvi Khata Book</b> experience.</li>
+                </ul>
+              </div>
+            </div>
+
+            <hr style="border:none; border-top:1px solid #e2e8f0; margin:20px 0 14px;">
+            <div style="text-align:center;">
+              <p style="margin:0 0 6px; font-size:13px; color:#334155;"><b>Anvi Khata Book</b> is committed to the security of your data!</p>
+              <a href="javascript:void(0)" onclick="openHelpPage('terms')" style="font-size:13px; color:#16a34a; font-weight:700; text-decoration:none;">Click to know more about Terms & Policies</a>
+            </div>
+          `
+        },
+        terms: {
+          title: 'Terms & Conditions',
+          badge: 'Simple · Paperless · Secure',
+          html: `
+            <p style="margin:0 0 12px; font-size:12px; font-weight:700; color:#64748b;">LAST UPDATED: 17/12/2026</p>
+            <p style="margin:0 0 10px; color:#475569; line-height:1.6;">These terms and conditions (“Terms”) govern the use of or access to the <b>Anvi Khata Book</b> web application, mobile app, platform, and Services made available by <b>Anvi General Store & CSC Center</b> (Proprietor: Nivas Kumar Rana, Damakunda, Sonaraithari, Deoghar, Jharkhand) (“Anvi Khata Book”, “we”, “us” or “our”).</p>
+            <p style="margin:0 0 12px; color:#475569; line-height:1.6;">By accessing or using the Services, you agree to be bound by these Terms.</p>
+
+            <h3 style="margin:14px 0 6px; color:#0f172a;">1. SERVICES</h3>
+            <p style="margin:0 0 10px; color:#475569; line-height:1.6;">The Platform enables small businesses, vendors, merchants, and suppliers (“Merchants”) to digitally record and maintain a ledger of daily credit/payment transactions with their customers (“Customers”), send payment reminders, and generate 1-Click WhatsApp statements.</p>
+
+            <h3 style="margin:14px 0 6px; color:#0f172a;">2. PROFILE CREATION</h3>
+            <p style="margin:0 0 10px; color:#475569; line-height:1.6;">You are solely responsible for maintaining the confidentiality of your device, App Lock/PIN, and account access, and must immediately notify us at <b>+916200076771</b> in case of any unauthorized use.</p>
+
+            <h3 style="margin:14px 0 6px; color:#0f172a;">3. KNOW YOUR CUSTOMER (KYC)</h3>
+            <p style="margin:0 0 10px; color:#475569; line-height:1.6;">Where required for specific features, Users agree to provide true, complete, and up-to-date verification details in accordance with our Privacy Policy.</p>
+
+            <h3 style="margin:14px 0 6px; color:#0f172a;">4. TRANSACTION INFORMATION</h3>
+            <p style="margin:0 0 10px; color:#475569; line-height:1.6;">Merchants may record transaction details such as sales, credit given, payments received, and notes, and share them via WhatsApp, SMS, or calls with Customer consent.</p>
+
+            <h3 style="margin:14px 0 6px; color:#0f172a;">5. DEFAULTERS INFORMATION</h3>
+            <p style="margin:0 0 10px; color:#475569; line-height:1.6;">Where enabled, Merchants may mark overdue accounts as “Defaulter” and agree to promptly unmark them upon receiving payment of dues.</p>
+
+            <h3 style="margin:14px 0 6px; color:#0f172a;">6. THIRD PARTY SERVICES</h3>
+            <p style="margin:0 0 10px; color:#475569; line-height:1.6;">The Platform may integrate Third Party Services (WhatsApp, Firebase Cloud Sync, payment links). Their use is subject to their respective terms and policies.</p>
+
+            <h3 style="margin:14px 0 6px; color:#0f172a;">7. YOUR RESPONSIBILITIES</h3>
+            <ul style="margin:0 0 10px; padding-left:18px; color:#475569; line-height:1.7;">
+              <li>Provide accurate information and comply with applicable Indian laws.</li>
+              <li>Do not use the Platform for prohibited, fraudulent, or unlawful activities.</li>
+              <li>Regularly maintain independent backups (.json export) alongside cloud sync.</li>
+            </ul>
+
+            <h3 style="margin:14px 0 6px; color:#0f172a;">8. DISCLAIMERS & WARRANTIES</h3>
+            <p style="margin:0 0 10px; color:#475569; line-height:1.6;">The Services are provided “as is”. Anvi Khata Book is a technology ledger tool only—it is not registered with the RBI and is not a bank or financial institution.</p>
+
+            <h3 style="margin:14px 0 6px; color:#0f172a;">9. GOVERNING LAW & JURISDICTION</h3>
+            <p style="margin:0 0 10px; color:#475569; line-height:1.6;">These Terms are governed by the laws of India, with exclusive jurisdiction of the courts in <b>Deoghar, Jharkhand</b>.</p>
+
+            <h3 style="margin:14px 0 6px; color:#0f172a;">10. CONTACT</h3>
+            <p style="margin:0 0 10px; color:#475569; line-height:1.6;">Contact us at <b>+916200076771</b> (Anvi General Store & CSC Center, Damakunda, Sonaraithari, Deoghar, Jharkhand).</p>
+            <p style="margin:12px 0 0; font-size:12px; color:#94a3b8;">© 2026 Anvi Khata Book | Anvi General Store & CSC Center | Made with ♥ in India</p>
+          `
+        },
+        refund: {
+          title: 'Refund Policy',
+          badge: 'Simple · Paperless · Secure',
+          html: `
+            <p style="margin:0 0 12px; font-size:12px; font-weight:700; color:#64748b;">LAST UPDATED: 17/12/2026</p>
+            <p style="margin:0 0 14px; color:#475569; line-height:1.6;">Thank you for choosing <b>Anvi Khata Book</b>. This Refund Policy outlines the terms and conditions regarding subscription charges, refunds, and cancellations for services purchased through <b>Anvi Khata Book</b> (Anvi General Store & CSC Center).</p>
+
+            <h3 style="margin:14px 0 6px; color:#0f172a;">1. Subscription Charges</h3>
+            <p style="margin:0 0 8px; color:#475569; line-height:1.6;"><b>Billing Terms:</b> All fees for subscription plans are clearly communicated prior to purchase and billed in advance for the selected duration.</p>
+            <p style="margin:0 0 12px; color:#475569; line-height:1.6;"><b>Auto-Renewal:</b> Certain plans automatically renew unless disabled via account settings before the renewal date.</p>
+
+            <h3 style="margin:14px 0 6px; color:#0f172a;">2. No Refunds Policy</h3>
+            <ul style="margin:0 0 10px; padding-left:18px; color:#475569; line-height:1.7;">
+              <li>No refunds for partial subscription periods.</li>
+              <li>No refunds for unused services or features.</li>
+              <li>No refunds for auto-renewed subscription terms once processed.</li>
+            </ul>
+
+            <h3 style="margin:14px 0 6px; color:#0f172a;">3. Exceptions</h3>
+            <ul style="margin:0 0 10px; padding-left:18px; color:#475569; line-height:1.7;">
+              <li><b>Duplicate Payment:</b> Charged more than once due to a technical issue.</li>
+              <li><b>Unauthorized Transaction:</b> Charged fraudulently without your authorization.</li>
+              <li><b>Technical Failures:</b> Unable to access the service due to a fault on our end.</li>
+            </ul>
+            <p style="margin:0 0 8px; color:#475569; line-height:1.6;">Contact Customer Support at <b>+916200076771</b> within <b>7 days</b> of the charge. Approved refunds are processed within <b>5–7 days</b>.</p>
+
+            <h3 style="margin:14px 0 6px; color:#0f172a;">4. Dispute Resolution & Changes</h3>
+            <p style="margin:0; color:#475569; line-height:1.6;">Please contact us directly before disputing a charge. Anvi Khata Book reserves the right to update this Refund Policy at any time.</p>
+          `
+        }
+      };
+
+      const p = pages[type];
+      if (!p) return;
+
+      let ov = document.getElementById('customHelpPageOverlay');
+      if (!ov) {
+        ov = document.createElement('div');
+        ov.id = 'customHelpPageOverlay';
+        ov.style.cssText = 'position:fixed; inset:0; background:#f8fafc; z-index:9999; overflow-y:auto; padding:16px;';
+        document.body.appendChild(ov);
+      }
+
+      ov.innerHTML = `
+        <div style="max-width:600px; margin:0 auto;">
+          <button type="button" onclick="document.getElementById('customHelpPageOverlay').style.display='none'" style="background:#e2e8f0; color:#0f172a; border:none; border-radius:10px; padding:8px 14px; font-weight:700; cursor:pointer; margin-bottom:14px;">← Back</button>
+          <div style="background:#fff; border-radius:16px; padding:20px; box-shadow:0 4px 14px rgba(15,23,42,0.06); border:1px solid #e2e8f0;">
+            <span style="display:inline-block; background:#e0f2fe; color:#0369a1; font-size:11px; font-weight:800; padding:3px 10px; border-radius:99px; margin-bottom:8px;">${p.badge}</span>
+            <h2 style="margin:0 0 14px; font-size:20px; color:#0f172a;">${p.title}</h2>
+            <div style="font-size:14px;">${p.html}</div>
+          </div>
+          <div style="text-align:center; color:#94a3b8; font-size:12px; margin-top:16px;">Anvi General Store & CSC Center • Damakunda, Deoghar</div>
+        </div>
+      `;
+      ov.style.display = 'block';
+    }
+
     // ==================== AUTO TRANSLATION (11 LANGUAGES) ====================
     const I18N = {
       English: {
@@ -1803,13 +1965,11 @@
       const t = I18N[appLang] || I18N.English;
       const setTxt = (sel, txt) => { const el = document.querySelector(sel); if (el) el.textContent = txt; };
 
-      // Bottom Nav
       setTxt('#nav-ledger span:last-child', t.ledger);
       setTxt('#nav-collection span:last-child', t.collection);
       setTxt('#nav-plan span:last-child', t.plan);
       setTxt('#nav-more span:last-child', t.more);
 
-      // Tabs
       setTxt('.tab-pill[data-tab="customer"]', t.customer);
       setTxt('.tab-pill[data-tab="supplier"]', t.supplier);
       setTxt('.tab-pill[data-tab="due_today"]', t.dueToday);
@@ -1817,7 +1977,6 @@
       setTxt('.tab-pill[data-tab="upcoming_due"]', t.upcomingDue);
       setTxt('.tab-pill[data-tab="defaulters"]', t.defaulters);
 
-      // Labels & Buttons
       setTxt('.net-label', t.netBalance);
       setTxt('.fab-vasooli', t.vasooli);
       const addBtn = document.getElementById('fabAddBtn');
@@ -1828,9 +1987,9 @@
       setTxt('.btn-got', t.got);
     }
 
-    // Apply saved language on load
     applyAppLanguage();
-    // ==================== 2. SINGLE TRANSACTION EDIT & DELETE ====================
+
+    // ==================== SINGLE TRANSACTION EDIT & DELETE ====================
     function editSingleTx(idx) {
       const acc = accounts.find(a => a.id === selectedAccId);
       if (!acc || !acc.transactions[idx]) return;
@@ -1847,7 +2006,6 @@
 
       saveData();
       openDetail(selectedAccId);
-      if (typeof syncToCloud === 'function') syncToCloud();
     }
 
     function deleteSingleTx(idx) {
@@ -1857,10 +2015,9 @@
       acc.transactions.splice(idx, 1);
       saveData();
       openDetail(selectedAccId);
-      if (typeof syncToCloud === 'function') syncToCloud();
     }
 
-    // ==================== 3. FULL WHATSAPP / PRINT STATEMENT ====================
+    // ==================== FULL WHATSAPP STATEMENT ====================
     function shareFullStatement() {
       const acc = accounts.find(a => a.id === selectedAccId);
       if (!acc) return;
@@ -1883,13 +2040,12 @@
         : `https://wa.me/?text=${encodeURIComponent(msg)}`;
       window.open(url, '_blank');
     }
-    // ==================== 1. FIREBASE CLOUD SYNC READY ====================
-    // Jab aap Firebase Console se apna config le aayein, toh use yahan paste karein:
-        const FIREBASE_CLOUD_URL = 'https://anvi-khata-default-rtdb.asia-southeast1.firebasedatabase.app/anvi_khata.json';
 
+    // ==================== FIREBASE CLOUD SYNC ====================
+    const FIREBASE_CLOUD_URL = 'https://anvi-khata-default-rtdb.asia-southeast1.firebasedatabase.app/anvi_khata.json';
 
     function syncToCloud() {
-      if (!FIREBASE_CLOUD_URL) return; // Jab tak URL nahi dalenge, local storage par hi chalega
+      if (!FIREBASE_CLOUD_URL) return;
       fetch(FIREBASE_CLOUD_URL, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
@@ -1897,41 +2053,6 @@
       }).then(() => console.log('Cloud sync done'))
         .catch(err => console.warn('Cloud sync failed', err));
     }
-
-    // Purane saveData() ko cloud sync se jodne ke liye wrap karein:
-    const _origSaveData = saveData;
-    saveData = function() {
-      _origSaveData();
-      syncToCloud();
-    };
-    // Single Entry Edit & Delete Functions
-    function editSingleTx(idx) {
-      const acc = accounts.find(a => a.id === selectedAccId);
-      if (!acc || !acc.transactions[idx]) return;
-      const t = acc.transactions[idx];
-
-      const newAmt = prompt('Nayi Rakam (Amount ₹) darj karein:', t.amount);
-      if (newAmt === null) return;
-      const parsedAmt = parseFloat(newAmt);
-      if (!parsedAmt || parsedAmt <= 0) return alert('Sahi amount darj karein!');
-
-      const newNote = prompt('Item / Note badlein (Optional):', t.note || '');
-      if (newNote !== null) t.note = newNote.trim();
-      t.amount = parsedAmt;
-
-      saveData();
-      openDetail(selectedAccId);
-    }
-
-    function deleteSingleTx(idx) {
-      if (!confirm('Kya aap sirf is 1 entry ko delete karna chahte hain?')) return;
-      const acc = accounts.find(a => a.id === selectedAccId);
-      if (!acc) return;
-      acc.transactions.splice(idx, 1);
-      saveData();
-      openDetail(selectedAccId);
-    }
-
   </script>
 </body>
 </html>
