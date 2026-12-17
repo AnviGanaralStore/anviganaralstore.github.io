@@ -349,7 +349,6 @@
   </div>
 
   <!-- Header -->
-    <!-- Header -->
   <div class="app-header">
     <div class="store-info" onclick="tapAdminSecret()">
       <img src="logo.png" alt="Logo" />
@@ -360,14 +359,13 @@
     <div style="display:flex; align-items:center; gap:8px;">
       <button type="button" onclick="openNotificationScreen()" style="position:relative; width:36px; height:36px; border-radius:50%; background:rgba(255,255,255,0.16); border:none; color:#fff; font-size:17px; cursor:pointer; display:flex; align-items:center; justify-content:center;" title="Notifications">
         🔔
-        <span id="notifBadge" style="position:absolute; top:-2px; right:-2px; background:#ea580c; color:#fff; font-size:9px; font-weight:900; min-width:16px; height:16px; border-radius:99px; display:flex; align-items:center; justify-content:center; padding:0 4px;">4</span>
+        <span id="notifBadge" style="position:absolute; top:-2px; right:-2px; background:#ea580c; color:#fff; font-size:9px; font-weight:900; min-width:16px; height:16px; border-radius:99px; display:none; align-items:center; justify-content:center; padding:0 4px;">0</span>
       </button>
       <button type="button" onclick="openAccountSearchScreen()" style="width:36px; height:36px; border-radius:50%; background:rgba(255,255,255,0.16); border:none; color:#fff; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center;" title="Search Accounts">
         🔍
       </button>
     </div>
   </div>
-
 
   <!-- 1. LEDGER SCREEN -->
   <div id="screen-ledger" class="page-section active">
@@ -508,8 +506,7 @@
         <button class="more-opt" onclick="openMoreOption('profile')"><div class="more-circle">👤</div><span>Profile</span></button>
         <button class="more-opt" onclick="openMoreOption('help')"><div class="more-circle">🙏</div><span>Help</span></button>
         <button class="more-opt" onclick="openMoreOption('settings')"><div class="more-circle">⚙️</div><span>Settings</span></button>
-                <button class="more-opt" onclick="openMoreOption('bills')"><div class="more-circle">🧾</div><span>Bills</span></button>
-
+        <button class="more-opt" onclick="openMoreOption('bills')"><div class="more-circle">🧾</div><span>Bills</span></button>
         <button class="more-opt" onclick="openMoreOption('stock')"><div class="more-circle">📦<span class="lock-tag pro-lock">PRO</span></div><span>Stock Management</span></button>
         <button class="more-opt" onclick="openMoreOption('multidevice')"><div class="more-circle">📱<span class="lock-tag pro-lock">PRO</span></div><span>Multi Device</span></button>
         <button class="more-opt" onclick="openMoreOption('autoreminder')"><div class="more-circle">🔔<span class="lock-tag pro-lock">PRO</span></div><span>Auto Reminder</span></button>
@@ -896,8 +893,7 @@
             <button class="btn-primary" onclick="exportBackup()">⬇️ Download Full Account Backup</button>
           </div>`;
       } else if (opt === 'profile') {
-                renderProfileScreen();
-
+        renderProfileScreen();
       } else if (opt === 'help') {
         box.innerHTML = `
           <div style="padding:10px 14px 4px; font-size:18px; font-weight:800;">Help & Support</div>
@@ -930,12 +926,8 @@
           </div>`;
       } else if (opt === 'settings') {
         renderSettingsScreen();
-            } else if (opt === 'bills') {
+      } else if (opt === 'bills') {
         renderBillsDashboard('bill');
-
-        selectedBillTpl = 'kirana';
-        billItems = [{ name: 'General Item', qty: 1, rate: 0 }];
-        renderBillsMaker();
       } else if (opt === 'banners') {
         renderBannerManager();
       } else if (opt === 'stock') {
@@ -2059,7 +2051,9 @@
         body: JSON.stringify({ profile, accounts, stocks, banners, updatedAt: new Date().toISOString() })
       }).then(() => console.log('Cloud sync done'))
         .catch(err => console.warn('Cloud sync failed', err));
-    }    // ==================== OKCREDIT STYLE PROFILE SCREEN ====================
+    }
+
+    // ==================== OKCREDIT STYLE PROFILE SCREEN ====================
     function renderProfileScreen() {
       const box = document.getElementById('toolContent');
       const shopName = profile.shop || 'Anvi General Store & CSC Center';
@@ -2222,6 +2216,7 @@
         renderProfileScreen();
       }
     }
+
     // ==================== VISUAL BUSINESS CARD (10 PREMIUM THEMES) ====================
     const CARD_THEMES = [
       {
@@ -2384,6 +2379,13 @@
       `;
       modal.style.display = 'flex';
     }
+
+    function sendBusinessCardWA() {
+      const shop = profile.shop || 'Anvi General Store & CSC Center';
+      const msg = `🏪 *${shop}*\n👤 by ${profile.name || 'Nivas Kumar Rana'}\n📞 Mobile: ${profile.phone || '+916200076771'}\n📍 Address: ${profile.address || 'Damakunda, Sonaraithari, Deoghar, Jharkhand'}\n🏷️ Category: ${profile.category || 'General Store & Digital Seva'}\n${profile.gst ? 'GST: ' + profile.gst + '\n' : ''}${profile.email ? '✉️ Email: ' + profile.email + '\n' : ''}\n_Verified User • Anvi Khata Book_`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
     // ==================== OKCREDIT STYLE BILLS & QUOTES DASHBOARD ====================
     function renderBillsDashboard(activeTab = 'bill') {
       const box = document.getElementById('toolContent');
@@ -2458,83 +2460,6 @@
       billItems = [{ name: 'General Item', qty: 1, rate: 0 }];
       renderBillsMaker();
     }
-    // ==================== NOTIFICATIONS SCREEN (READ / UNREAD / FAV) ====================
-    const NOTIF_KEY = 'anvi_khata_notifs_v1';
-    const DEFAULT_NOTIFS = [
-      { id: 1, icon: '💬', title: '1-Click WhatsApp Vasooli', body: 'Sabhi customers ko 1-tap mein baki reminder bhejein aur jaldi payment mangwayein.', date: 'Today', read: false, fav: false },
-      { id: 2, icon: '🚀', title: 'Anvi Khata Book PRO Active', body: 'Namaste! Aapke sabhi PRO features (Unlimited Khata, Bill Maker, Stock) chalu hain.', date: 'Today', read: false, fav: false },
-      { id: 3, icon: '🌙', title: 'Dark Mode Live', body: 'Naya look, aankhon ke liye aaramdayak aur battery bachaye. Settings se chalu karein.', date: 'Yesterday', read: false, fav: false },
-      { id: 4, icon: '🪪', title: '10 Business Card Themes', body: 'Profile → Share your business card mein 10 naye card designs uplabdh hain.', date: 'Yesterday', read: false, fav: false }
-    ];
-    let notifications = JSON.parse(localStorage.getItem(NOTIF_KEY) || JSON.stringify(DEFAULT_NOTIFS));
-    let activeNotifTab = 'unread';
-
-    function updateNotifBadge() {
-      const badge = document.getElementById('notifBadge');
-      if (!badge) return;
-      const unreadCount = notifications.filter(n => !n.read).length;
-      badge.textContent = unreadCount;
-      badge.style.display = unreadCount > 0 ? 'flex' : 'none';
-    }
-
-    function openNotificationScreen(tab = 'unread') {
-      activeNotifTab = tab;
-      let ov = document.getElementById('notifOverlay');
-      if (!ov) {
-        ov = document.createElement('div');
-        ov.id = 'notifOverlay';
-        ov.style.cssText = 'position:fixed; inset:0; background:#f4f6f9; z-index:9998; overflow-y:auto;';
-        document.body.appendChild(ov);
-      }
-
-      const readCount = notifications.filter(n => n.read).length;
-      const unreadCount = notifications.filter(n => !n.read).length;
-      const favCount = notifications.filter(n => n.fav).length;
-      const list = notifications.filter(n =>
-        tab === 'read' ? n.read : tab === 'fav' ? n.fav : !n.read
-      );
-
-      ov.innerHTML = `
-        <div style="background:#fff; padding:14px 16px; display:flex; align-items:center; gap:14px; border-bottom:1px solid #e2e8f0; position:sticky; top:0; z-index:5;">
-          <button type="button" onclick="document.getElementById('notifOverlay').style.display='none'" style="background:none; border:none; font-size:20px; cursor:pointer; color:#0f172a;">←</button>
-          <strong style="font-size:18px; color:#0f172a;">Notifications</strong>
-        </div>
-
-        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; background:#fff; border-bottom:1px solid #e2e8f0;">
-          <button type="button" onclick="openNotificationScreen('read')" style="padding:12px 4px; border:none; background:none; font-weight:800; font-size:13px; cursor:pointer; color:${tab==='read'?'#15803d':'#64748b'}; border-bottom:3px solid ${tab==='read'?'#15803d':'transparent'};">✅ Read (${readCount})</button>
-          <button type="button" onclick="openNotificationScreen('unread')" style="padding:12px 4px; border:none; background:none; font-weight:800; font-size:13px; cursor:pointer; color:${tab==='unread'?'#15803d':'#64748b'}; border-bottom:3px solid ${tab==='unread'?'#15803d':'transparent'};">🔴 Unread (${unreadCount})</button>
-          <button type="button" onclick="openNotificationScreen('fav')" style="padding:12px 4px; border:none; background:none; font-weight:800; font-size:13px; cursor:pointer; color:${tab==='fav'?'#15803d':'#64748b'}; border-bottom:3px solid ${tab==='fav'?'#15803d':'transparent'};">⭐ Fav (${favCount})</button>
-        </div>
-
-        <div style="padding:12px; display:flex; flex-direction:column; gap:10px;">
-          ${list.length ? list.map(n => `
-            <div onclick="markNotifRead(${n.id})" style="background:#fff; border-radius:14px; padding:14px; border:1px solid #e2e8f0; display:flex; gap:12px; align-items:flex-start; box-shadow:0 1px 4px rgba(0,0,0,0.03); cursor:pointer;">
-              <div style="position:relative; width:42px; height:42px; border-radius:50%; background:#f1f5f9; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0;">
-                ${n.icon}
-                ${!n.read ? '<span style="position:absolute; top:0; right:0; width:9px; height:9px; background:#dc2626; border-radius:50%;"></span>' : ''}
-              </div>
-              <div style="flex:1;">
-                <div style="font-size:14.5px; font-weight:800; color:#0f172a;">${n.title}</div>
-                <div style="font-size:12.5px; color:#475569; margin-top:4px; line-height:1.45;">${n.body}</div>
-                <div style="font-size:11px; color:#94a3b8; text-align:right; margin-top:6px;">${n.date}</div>
-              </div>
-              <button type="button" onclick="event.stopPropagation(); toggleNotifFav(${n.id})" style="background:none; border:none; font-size:20px; cursor:pointer; color:${n.fav?'#eab308':'#cbd5e1'};">${n.fav ? '★' : '☆'}</button>
-            </div>
-          `).join('') : '<div style="text-align:center; padding:40px 20px; color:#94a3b8; font-size:14px;">Is tab mein koi notification nahi hai.</div>'}
-        </div>
-      `;
-      ov.style.display = 'block';
-    }
-
-    function markNotifRead(id) {
-      const n = notifications.find(x => x.id === id);
-      if (n) { n.read = true; localStorage.setItem(NOTIF_KEY, JSON.stringify(notifications)); updateNotifBadge(); openNotificationScreen(activeNotifTab); }
-    }
-
-    function toggleNotifFav(id) {
-      const n = notifications.find(x => x.id === id);
-      if (n) { n.fav = !n.fav; localStorage.setItem(NOTIF_KEY, JSON.stringify(notifications)); openNotificationScreen(activeNotifTab); }
-    }
 
     // ==================== FULL-SCREEN ACCOUNT SEARCH ====================
     function openAccountSearchScreen() {
@@ -2591,7 +2516,6 @@
       }).join('');
     }
 
-    updateNotifBadge();
     // ==================== LIVE ADMIN NOTIFICATIONS (FIREBASE SYNC) ====================
     const NOTIF_CLOUD_URL = 'https://anvi-khata-default-rtdb.asia-southeast1.firebasedatabase.app/anvi_notifications.json';
     const NOTIF_READ_KEY = 'anvi_khata_notif_reads_v1';
@@ -2602,7 +2526,6 @@
     let adminNotifications = [];
     let activeNotifTab = 'unread';
 
-    // Load live notifications from Firebase
     function loadAdminNotifications(callback) {
       fetch(NOTIF_CLOUD_URL)
         .then(r => r.json())
@@ -2687,14 +2610,6 @@
         </div>
       `;
       ov.style.display = 'block';
-      // Auto refresh from Firebase when opened
-      loadAdminNotifications(() => {
-        if (ov.style.display === 'block') {
-          const r = adminNotifications.filter(n => readNotifIds.includes(n.id)).length;
-          const u = adminNotifications.filter(n => !readNotifIds.includes(n.id)).length;
-          updateNotifBadge();
-        }
-      });
     }
 
     function markNotifRead(id) {
@@ -2716,7 +2631,6 @@
       openNotificationScreen(activeNotifTab);
     }
 
-    // Admin Notification Sender (Protected by PIN 620007)
     function adminSendNotifPrompt() {
       const pin = prompt('🔒 Admin PIN darj karein:');
       if (pin !== '620007') {
@@ -2749,11 +2663,7 @@
       .catch(() => alert('❌ Notification bhejne mein error aaya!'));
     }
 
-    // Load notifications automatically on app start
     loadAdminNotifications();
-
-    
-
   </script>
 </body>
 </html>
