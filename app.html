@@ -1885,7 +1885,8 @@
     }
     // ==================== 1. FIREBASE CLOUD SYNC READY ====================
     // Jab aap Firebase Console se apna config le aayein, toh use yahan paste karein:
-    const FIREBASE_CLOUD_URL = ''; // Udaharan: 'https://aapka-project.firebaseio.com/anvi_khata.json'
+        const FIREBASE_CLOUD_URL = 'https://anvi-khata-default-rtdb.asia-southeast1.firebasedatabase.app/anvi_khata.json';
+
 
     function syncToCloud() {
       if (!FIREBASE_CLOUD_URL) return; // Jab tak URL nahi dalenge, local storage par hi chalega
