@@ -2664,7 +2664,103 @@
       .catch(() => alert('❌ Notification bhejne mein error aaya!'));
     }
 
-    loadAdminNotifications();
+    loadAdminNotifications();    // ==================== NEW USER REGISTRATION / LOGIN SCREEN ====================
+    function checkUserRegistration() {
+      if (profile && profile.phone && profile.phone.replace(/\D/g, '').length === 10 && profile.shop) {
+        return; // User pehle se registered hai
+      }
+
+      let ov = document.getElementById('regOverlay');
+      if (!ov) {
+        ov = document.createElement('div');
+        ov.id = 'regOverlay';
+        ov.style.cssText = 'position:fixed; inset:0; background:#0f4c81; z-index:10000; display:flex; align-items:center; justify-content:center; padding:18px; overflow-y:auto;';
+        document.body.appendChild(ov);
+      }
+
+      ov.innerHTML = `
+        <div style="background:#fff; width:100%; max-width:400px; border-radius:20px; padding:24px 20px; box-shadow:0 10px 30px rgba(0,0,0,0.25);">
+          <div style="text-align:center; margin-bottom:16px;">
+            <img src="logo.png" alt="Logo" style="width:64px; height:64px; border-radius:50%; border:2px solid #eab308; background:#fff;" />
+            <h2 style="font-size:20px; font-weight:800; color:#0f172a; margin-top:8px;">Anvi Khata Book</h2>
+            <p style="font-size:12.5px; color:#64748b; margin-top:2px;">Apna Business Register karein ya purana data wapas layein</p>
+          </div>
+
+          <div class="form-group">
+            <label>Aapka Naam *</label>
+            <input type="text" id="regName" placeholder="Jaise: Ramesh Kumar" />
+          </div>
+          <div class="form-group">
+            <label>Dukaan / Business ka Naam *</label>
+            <input type="text" id="regShop" placeholder="Jaise: Ramesh Kirana Store" />
+          </div>
+          <div class="form-group">
+            <label>10-Digit Mobile Number *</label>
+            <input type="tel" id="regPhone" maxlength="10" placeholder="Jaise: 9876543210" />
+          </div>
+          <div class="form-group">
+            <label>Address (City / Village)</label>
+            <input type="text" id="regAddr" placeholder="Jaise: Deoghar, Jharkhand" />
+          </div>
+
+          <button type="button" onclick="completeUserRegistration()" class="btn-primary" style="background:#16a34a; padding:13px; font-size:15px;">
+            ✅ Register & Start Khata
+          </button>
+          <p style="text-align:center; font-size:11.5px; color:#64748b; margin-top:12px;">
+            Agar aapka account pehle se hai, toh apna wahi Mobile Number daalein — aapka purana data apne aap load ho jayega.
+          </p>
+        </div>
+      `;
+      ov.style.display = 'flex';
+    }
+
+    function completeUserRegistration() {
+      const name = document.getElementById('regName').value.trim();
+      const shop = document.getElementById('regShop').value.trim();
+      const phone = document.getElementById('regPhone').value.replace(/\D/g, '').slice(-10);
+      const address = document.getElementById('regAddr').value.trim();
+
+      if (!name || !shop || phone.length !== 10) {
+        return alert('Kripya apna Naam, Dukaan ka Naam aur sahi 10-digit Mobile Number darj karein!');
+      }
+
+      const url = `https://anvi-khata-default-rtdb.asia-southeast1.firebasedatabase.app/users/${phone}.json`;
+      fetch(url)
+        .then(r => r.json())
+        .then(data => {
+          if (data && data.profile) {
+            // Purana user wapas aaya — uska data restore karein
+            profile = data.profile;
+            accounts = Array.isArray(data.accounts) ? data.accounts : [];
+            stocks = Array.isArray(data.stocks) ? data.stocks : [];
+            alert('🎉 Welcome back! Aapka purana khata data restore ho gaya.');
+          } else {
+            // Bilkul naya user — fresh khata banayein
+            profile = { name, shop, phone, address, upi: '', gst: '', bizType: '', category: '', email: '', about: '' };
+            accounts = [];
+            stocks = [];
+          }
+          localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(accounts));
+          localStorage.setItem(STOCK_KEY, JSON.stringify(stocks));
+          syncToCloud();
+
+          const ov = document.getElementById('regOverlay');
+          if (ov) ov.style.display = 'none';
+          renderList();
+        })
+        .catch(() => {
+          profile = { name, shop, phone, address, upi: '' };
+          localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+          const ov = document.getElementById('regOverlay');
+          if (ov) ov.style.display = 'none';
+          renderList();
+        });
+    }
+
+    // App khulte hi check karein ki user registered hai ya nahi
+    checkUserRegistration();
+
   </script>
 </body>
 </html>
