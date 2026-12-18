@@ -2842,6 +2842,91 @@
           }
         });
     }
+    // ==================== GMAIL OTP (EMAILJS) + COMBINED VERIFY ====================
+    const EMAILJS_PUBLIC_KEY  = 'YOUR_PUBLIC_KEY';   // EmailJS se milne par badlein
+    const EMAILJS_SERVICE_ID  = 'YOUR_SERVICE_ID';   // EmailJS se milne par badlein
+    const EMAILJS_TEMPLATE_ID = 'YOUR_TEMPLATE_ID';  // EmailJS se milne par badlein
+
+    let generatedEmailOtp = null;
+    let emailOtpAttempts  = 0;
+    let emailOtpExpiry    = 0;
+
+    // 1. Gmail par OTP bhejein
+    function sendEmailOtp(targetEmail, onSentCallback) {
+      if (!targetEmail || !targetEmail.includes('@')) {
+        return alert('❌ Sahi Gmail / Email ID darj karein!');
+      }
+      if (EMAILJS_PUBLIC_KEY === 'YOUR_PUBLIC_KEY') {
+        return alert('ℹ️ Gmail OTP abhi setup nahi hua hai. Pehle EmailJS keys daalein.');
+      }
+
+      generatedEmailOtp = String(Math.floor(100000 + Math.random() * 900000));
+      emailOtpAttempts  = 0;
+      emailOtpExpiry    = Date.now() + (5 * 60 * 1000); // 5 minute valid
+
+      emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+      emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+        to_email: targetEmail.trim(),
+        otp: generatedEmailOtp
+      })
+      .then(() => {
+        alert(`📩 6-digit OTP aapke Gmail (${targetEmail}) par bhej diya gaya hai!`);
+        if (typeof onSentCallback === 'function') onSentCallback();
+      })
+      .catch(() => {
+        generatedEmailOtp = null;
+        alert('❌ Gmail OTP bhejne mein error aaya! Dobara koshish karein.');
+      });
+    }
+
+    // 2. Gmail OTP check karein (Galat OTP par turant block)
+    function verifyEmailOtp(userEnteredOtp, onSuccessCallback) {
+      const code = (userEnteredOtp || '').trim();
+      if (!generatedEmailOtp || Date.now() > emailOtpExpiry) {
+        generatedEmailOtp = null;
+        return alert('⏰ OTP expire ho gaya hai! Kripya naya OTP mangwayein.');
+      }
+      if (code === generatedEmailOtp) {
+        generatedEmailOtp = null;
+        emailOtpAttempts  = 0;
+        alert('✅ Gmail verify ho gaya!');
+        if (typeof onSuccessCallback === 'function') onSuccessCallback();
+      } else {
+        emailOtpAttempts++;
+        const left = 3 - emailOtpAttempts;
+        if (left > 0) {
+          alert(`❌ Galat OTP! Sahi OTP darj karein. (${left} mauke bache hain)`);
+        } else {
+          generatedEmailOtp = null;
+          alert('🚫 3 baar galat OTP! Suraksha ke liye OTP band kar diya gaya hai. Naya OTP mangwayein.');
+        }
+      }
+    }
+
+    // 3. Combined Button Flow (Mobile SMS ya Gmail chunein -> Verify karein)
+    function startOtpVerification(phone, email, onVerified) {
+      const choice = confirm(
+        'OTP kahan mangwana chahte hain?\n\n' +
+        '• OK dabayein: Mobile Number (+91 ' + phone + ') par SMS OTP\n' +
+        '• Cancel dabayein: Gmail par Email OTP'
+      );
+
+      if (choice) {
+        // Mobile SMS OTP (Firebase)
+        sendMobileOtp(phone, () => {
+          const entered = prompt('📩 Mobile (+91 ' + phone + ') par aaya 6-digit OTP darj karein:');
+          if (entered !== null) verifyMobileOtp(entered, onVerified);
+        });
+      } else {
+        // Gmail OTP (EmailJS)
+        const targetEmail = email || prompt('Apna Gmail / Email ID darj karein:');
+        if (!targetEmail) return;
+        sendEmailOtp(targetEmail, () => {
+          const entered = prompt('📩 Gmail (' + targetEmail + ') par aaya 6-digit OTP darj karein:');
+          if (entered !== null) verifyEmailOtp(entered, onVerified);
+        });
+      }
+    }
 
   </script>
 </body>
