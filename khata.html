@@ -809,7 +809,8 @@
     const statementLink = `${BASE_STATEMENT_URL}?id=${custId}`;
     let msg = `🔔 *PAYMENT REMINDER*\n`;
     msg += `Namaste *${c.name}* Ji,\n`;
-    msg += `Aapka *Anvi General Store & CSC Center (Damakunda)* mein *₹${bal.toLocaleString('en-IN')}* ka balance due hai.\n\n`;
+    msg += `Aapka *${profile.shop || 'Your Shop Name'}${profile.address ? ' (' + profile.address + ')' : ''}* mein *₹${bal.toLocaleString('en-IN')}* ka balance due hai.\n\n`;
+
     msg += `📲 *Pay via UPI ID:* ${shopSettings.upiId}\n`;
     msg += `🔗 *View Statement & Scan QR:*\n${statementLink}\n\n`;
     msg += `Kripya jald bhugtan karein. Dhanyawad!\n`;
