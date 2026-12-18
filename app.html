@@ -2768,6 +2768,79 @@
 
     // App khulte hi check karein ki user registered hai ya nahi
     checkUserRegistration();
+    // ==================== FIREBASE MOBILE NUMBER OTP ====================
+    const firebaseConfig = {
+      apiKey: "AIzaSyCPM4frfeYmC1cV7lruQmZzygEsCz0JUWg",
+      authDomain: "anvi-khata.firebaseapp.com",
+      databaseURL: "https://anvi-khata-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "anvi-khata",
+      storageBucket: "anvi-khata.firebasestorage.app",
+      messagingSenderId: "869800512941",
+      appId: "1:869800512941:web:737976dc8477e5694c2524"
+    };
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+
+    let confirmationResultRef = null;
+    let mobileOtpAttempts = 0;
+
+    // 1. Mobile Number par SMS OTP bhejein
+    function sendMobileOtp(phone10Digit, onSentCallback) {
+      const clean = (phone10Digit || '').replace(/\D/g, '').slice(-10);
+      if (clean.length !== 10) return alert('❌ Sahi 10-digit Mobile Number darj karein!');
+
+      let recBox = document.getElementById('recaptcha-container');
+      if (!recBox) {
+        recBox = document.createElement('div');
+        recBox.id = 'recaptcha-container';
+        document.body.appendChild(recBox);
+      }
+
+      if (!window.recaptchaVerifier) {
+        window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', {
+          size: 'invisible'
+        });
+      }
+
+      mobileOtpAttempts = 0;
+      firebase.auth().signInWithPhoneNumber('+91' + clean, window.recaptchaVerifier)
+        .then(result => {
+          confirmationResultRef = result;
+          alert(`📩 6-digit OTP aapke mobile (+91 ${clean}) par bhej diya gaya hai!`);
+          if (typeof onSentCallback === 'function') onSentCallback();
+        })
+        .catch(err => {
+          alert('❌ OTP bhejne mein error: ' + err.message);
+        });
+    }
+
+    // 2. OTP verify karein (Galat OTP par turant block karega)
+    function verifyMobileOtp(userEnteredOtp, onSuccessCallback) {
+      const code = (userEnteredOtp || '').trim();
+      if (!confirmationResultRef) {
+        return alert('⏰ Pehle OTP mangwayein!');
+      }
+      if (code.length !== 6) {
+        return alert('❌ Kripya 6-digit OTP darj karein!');
+      }
+
+      confirmationResultRef.confirm(code)
+        .then(() => {
+          confirmationResultRef = null;
+          mobileOtpAttempts = 0;
+          alert('✅ Mobile Number verify ho gaya!');
+          if (typeof onSuccessCallback === 'function') onSuccessCallback();
+        })
+        .catch(() => {
+          mobileOtpAttempts++;
+          const left = 3 - mobileOtpAttempts;
+          if (left > 0) {
+            alert(`❌ Galat OTP! Sahi OTP darj karein. (${left} mauke bache hain)`);
+          } else {
+            confirmationResultRef = null;
+            alert('🚫 3 baar galat OTP! Suraksha ke liye OTP band kar diya gaya hai. Dobara OTP mangwayein.');
+          }
+        });
+    }
 
   </script>
 </body>
