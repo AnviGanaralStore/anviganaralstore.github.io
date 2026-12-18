@@ -1116,7 +1116,8 @@
         <div style="text-align:center; border-bottom:1px solid #cbd5e1; padding-bottom:8px; margin-bottom:8px;">
           <div style="font-size:10px; font-weight:800; letter-spacing:1px; color:#64748b;">${tag}</div>
           <div style="font-size:16px; font-weight:800; color:#0f172a;">${shop}</div>
-          <div style="font-size:11px; color:#475569;">Damakunda, Sonaraithari, Deoghar • +91 6200076771</div>
+          <div style="font-size:11px; color:#475569;">${profile.address || 'Your Address'}${profile.phone ? ' • ' + profile.phone : ''}</div>
+
         </div>
         <div style="display:flex; justify-content:space-between; font-size:11.5px; margin-bottom:6px;">
           <span><b>Bill To:</b> ${cust}</span>
