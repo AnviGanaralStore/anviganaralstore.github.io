@@ -799,7 +799,8 @@
     }
     sms += bal > 0 ? `Total Due Amount: Rs.${bal}\n` : `Account Clear (Total Due: Rs.0)\n`;
     sms += `Full Statement: ${statementLink}\n`;
-    sms += `Pro: Nivas Kumar Rana (+916200076771)`;
+    sms += `Pro: ${profile.name || 'Your Name'}${profile.phone ? ' (' + profile.phone + ')' : ''}`;
+
     return sms;
   }
 
