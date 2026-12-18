@@ -790,7 +790,8 @@
 
   function buildShortSmsText(custId, c, bal, tx) {
     const statementLink = `${BASE_STATEMENT_URL}?id=${custId}`;
-    let sms = `ANVI GENERAL STORE & CSC CENTER (Damakunda)\nCustomer: ${c.name}\n`;
+    let sms = `ANVI GENERAL STORE & CSC CENTER${profile.address ? ' (' + profile.address + ')' : ''}\nCustomer: ${c.name}\n`;
+
     if (tx) {
       sms += tx.type === "give"
         ? `Today's Amount (Credit): Rs.${tx.amount} (${tx.note || 'Item/Service'})\n`
