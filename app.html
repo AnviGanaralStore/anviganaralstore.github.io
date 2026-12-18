@@ -1382,12 +1382,29 @@
     }
     function openVasooliList() { switchTab('pending_due'); }
     function exportBackup() {
-      const blob = new Blob([JSON.stringify({ profile, accounts, stocks, banners }, null, 2)], { type: 'application/json' });
+  // 1. Profile mein save Gmail nikalna
+  const userEmail = (profile?.email || document.getElementById('profileEmail')?.value || '').trim();
+
+  if (!userEmail || !userEmail.includes('@')) {
+    return alert('Pehle Profile mein apna Gmail ID save karein, tabhi Backup hoga!');
+  }
+
+  // 2. EmailJS se 6-digit OTP bhejna
+  sendEmailOtp(userEmail, function () {
+    const userOtp = prompt(`Aapke Gmail (${userEmail}) par 6-digit OTP bheja gaya hai.\nBackup ke liye OTP daalein:`);
+    if (!userOtp) return;
+
+    // 3. OTP sahi hone par hi backup download hoga
+    verifyEmailOtp(userOtp, function () {
+      const blob = new Blob([JSON.stringify({ accounts, profile, stocks, banners })], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `Anvi-Khata-Backup-${getTodayStr()}.json`;
+      a.download = `Anvi-Khata-Backup-${getToday()}.json`;
       a.click();
-    }
+    });
+  });
+}
+
     function importBackup(e) {
       const file = e.target.files[0];
       if (!file) return;
