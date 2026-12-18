@@ -2732,6 +2732,7 @@
       if (!name || !shop || phone.length !== 10) {
         return alert('Kripya apna Naam, Dukaan ka Naam aur sahi 10-digit Mobile Number darj karein!');
       }
+      startOtpVerification(phone, '', function() {
 
       const url = `https://anvi-khata-default-rtdb.asia-southeast1.firebasedatabase.app/users/${phone}.json`;
       fetch(url)
