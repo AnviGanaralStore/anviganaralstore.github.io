@@ -974,7 +974,8 @@
 
       ctx.fillStyle = "#fde047";
       ctx.font = "bold 19px 'Segoe UI', sans-serif";
-      ctx.fillText("Pro: Nivas Kumar Rana  |  Mob: +91 6200076771", 180, 120);
+      ctx.fillText(`Pro: ${profile.name || 'Your Name'}  |  Mob: ${profile.phone || 'Your Mobile'}`, 180, 120);
+
 
       ctx.fillStyle = "#e2e8f0";
       ctx.font = "18px 'Segoe UI', sans-serif";
