@@ -3788,6 +3788,188 @@
         location.reload();
       }
     }
-  </script>
+  </script><!-- ===== UNIVERSAL STANDARD BOX MODAL (FOR ALL INPUTS) ===== -->
+<div id="stdBoxOverlay" style="
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  z-index: 99999;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+">
+  <div style="background: #fff; width: 100%; max-width: 340px; border-radius: 18px; padding: 20px; box-shadow: 0 12px 32px rgba(0,0,0,0.22);">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+      <div id="stdBoxTitle" style="font-size: 16px; font-weight: 800; color: #0f172a;">Enter Details</div>
+      <button type="button" onclick="closeStdBox()" style="border:none; background:#f1f5f9; width:30px; height:30px; border-radius:50%; font-size:15px; cursor:pointer;">✕</button>
+    </div>
+
+    <input id="stdBoxInput" type="text" placeholder="Yahan likhein..."
+           style="width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1.5px solid #16a34a; border-radius: 10px; font-size: 15px; outline: none; margin-bottom: 16px; color: #0f172a;" />
+
+    <div style="display: flex; gap: 10px;">
+      <button type="button" onclick="closeStdBox()"
+              style="flex: 1; background: #f1f5f9; color: #334155; border: none; padding: 11px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer;">
+        Cancel
+      </button>
+      <button type="button" onclick="saveStdBox()"
+              style="flex: 1; background: #16a34a; color: #fff; border: none; padding: 11px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer;">
+        Save
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let _stdBoxCallback = null;
+
+  function openStandardInputBox(title, defaultValue, onSave, inputType = 'text') {
+    _stdBoxCallback = onSave;
+    const ov = document.getElementById('stdBoxOverlay');
+    const titleEl = document.getElementById('stdBoxTitle');
+    const inp = document.getElementById('stdBoxInput');
+
+    titleEl.textContent = title || 'Enter Details';
+    inp.type = inputType;
+    inp.value = defaultValue || '';
+    ov.style.display = 'flex';
+    setTimeout(() => inp.focus(), 100);
+  }
+
+  function closeStdBox() {
+    document.getElementById('stdBoxOverlay').style.display = 'none';
+    _stdBoxCallback = null;
+  }
+
+  function saveStdBox() {
+    const val = document.getElementById('stdBoxInput').value;
+    const cb = _stdBoxCallback;
+    closeStdBox();
+    if (typeof cb === 'function') cb(val);
+  }
+
+  // Enter key se bhi save ho
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && document.getElementById('stdBoxOverlay').style.display === 'flex') {
+      saveStdBox();
+    }
+  });
+
+  // ===== SABHI PURANE prompt() KO STANDARD BOX SE REPLACE KAREIN =====
+
+  // 1. Profile Edit (Name, Shop, GST, Mobile, Email, About, UPI, Address)
+  editProfileField = function(key, label) {
+    const type = (key === 'email') ? 'email' : (key === 'phone') ? 'tel' : 'text';
+    openStandardInputBox(label, profile[key] || '', (newVal) => {
+      profile[key] = newVal.trim();
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+      if (typeof syncToCloud === 'function') syncToCloud();
+      renderProfileScreen();
+    }, type);
+  };
+
+  // 2. Settings -> Change Mobile Number
+  changeShopMobile = function() {
+    openStandardInputBox('10-digit Mobile Number', profile.phone || '', (m) => {
+      if (m && m.trim().length >= 10) {
+        profile.phone = m.trim();
+        localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+        renderSettingsScreen();
+        alert('Mobile number update ho gaya!');
+      }
+    }, 'tel');
+  };
+
+  // 3. Account Due Date Edit
+  editDueDate = function() {
+    const acc = accounts.find(a => a.id === selectedAccId);
+    if (!acc) return;
+    openStandardInputBox('Vasooli ki Tarikh', acc.dueDate || getTodayStr(), (d) => {
+      acc.dueDate = d.trim();
+      saveData();
+      openDetail(selectedAccId);
+    }, 'date');
+  };
+
+  // 4. Single Entry Edit (Amount + Note)
+  editSingleTx = function(idx) {
+    const acc = accounts.find(a => a.id === selectedAccId);
+    if (!acc || !acc.transactions[idx]) return;
+    const t = acc.transactions[idx];
+    openStandardInputBox('Nayi Rakam (₹)', t.amount, (newAmt) => {
+      const parsedAmt = parseFloat(newAmt);
+      if (!parsedAmt || parsedAmt <= 0) return alert('Sahi amount darj karein!');
+      openStandardInputBox('Item / Note (Optional)', t.note || '', (newNote) => {
+        t.amount = parsedAmt;
+        t.note = newNote.trim();
+        saveData();
+        openDetail(selectedAccId);
+      }, 'text');
+    }, 'number');
+  };
+
+  // 5. Daily Cashbook (Cash In / Cash Out)
+  addCashbookEntry = function(type) {
+    const label = type === 'in' ? 'Cash In (Bikri ₹)' : 'Cash Out (Kharcha ₹)';
+    openStandardInputBox(label, '', (amtStr) => {
+      const amount = parseFloat(amtStr);
+      if (!amount || amount <= 0) return alert('Sahi amount darj karein!');
+      openStandardInputBox('Detail / Note', type === 'in' ? 'Cash Sale' : 'Shop Expense', (note) => {
+        cashbookEntries.unshift({ id: Date.now().toString(), type, amount, note: note.trim(), date: getTodayStr() });
+        saveCashbook();
+        renderCashbookScreen();
+      }, 'text');
+    }, 'number');
+  };
+
+  // 6. Payment PIN check on saving entry
+  const _origSubmitTx = submitTransaction;
+  submitTransaction = function() {
+    if (secCfg && secCfg.payPin) {
+      openStandardInputBox('4-digit Payment PIN', '', (entered) => {
+        if (entered !== secCfg.pin) return alert('❌ Galat Payment PIN!');
+        const oldPayPin = secCfg.payPin;
+        secCfg.payPin = false;
+        _origSubmitTx();
+        secCfg.payPin = oldPayPin;
+      }, 'password');
+      return;
+    }
+    _origSubmitTx();
+  };
+
+  // 7. Owner Mode PIN
+  switchUserRole = function(role) {
+    if (role === 'owner' && currentRole === 'staff') {
+      openStandardInputBox('Owner Security PIN', '', (pin) => {
+        if (pin !== (secCfg.pin || '1234')) return alert('❌ Galat Owner PIN!');
+        currentRole = role;
+        localStorage.setItem(ROLE_KEY, role);
+        renderStaffRoleScreen();
+        alert('✅ Ab app OWNER mode mein chal raha hai.');
+      }, 'password');
+      return;
+    }
+    currentRole = role;
+    localStorage.setItem(ROLE_KEY, role);
+    renderStaffRoleScreen();
+    alert(`✅ Ab app ${role.toUpperCase()} mode mein chal raha hai.`);
+  };
+
+  // 8. Admin Banner PIN
+  tapAdminSecret = function() {
+    adminTapCount++;
+    if (adminTapCount >= 5) {
+      adminTapCount = 0;
+      openStandardInputBox('Admin PIN darj karein', '', (pin) => {
+        if (pin === '620007') openDirectTool('banners');
+        else alert('❌ Galat Admin PIN!');
+      }, 'password');
+    }
+  };
+</script>
+
 </body>
 </html>
