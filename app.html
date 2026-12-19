@@ -2733,7 +2733,18 @@
 
           <button type="button" onclick="completeUserRegistration()" class="btn-primary" style="background:#16a34a; padding:13px; font-size:15px;">
             ✅ Register & Start Khata
-          </button>
+          </button><!-- Login Button for Existing Users -->
+<div style="margin-top:14px; padding-top:12px; border-top:1px dashed #cbd5e1; text-align:center;">
+  <p style="font-size:12.5px; color:#475569; margin:0 0 8px;">Pehle se account hai? Seedha Login karein:</p>
+  <button type="button" onclick="quickLoginExistingUser()" style="width:100%; padding:11px; border-radius:10px; border:1.5px solid #0284c7; background:#f0f9ff; color:#0369a1; font-weight:700; font-size:14px; cursor:pointer;">
+    🔐 Sirf Mobile Number se Login Karein
+  </button>
+  <p style="font-size:11.5px; color:#64748b; margin:10px 0 0;">
+    Offline backup file hai? 
+    <a href="#" onclick="document.getElementById('restoreFile').click(); return false;" style="color:#0284c7; font-weight:600; text-decoration:underline;">Yahan se Restore karein</a>
+  </p>
+</div>
+
           <p style="text-align:center; font-size:11.5px; color:#64748b; margin-top:12px;">
             Agar aapka account pehle se hai, toh apna wahi Mobile Number daalein — aapka purana data apne aap load ho jayega.
           </p>
