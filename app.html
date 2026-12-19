@@ -3144,7 +3144,7 @@
         otp: generatedEmailOtp
       })
       .then(() => {
-        alert(`📩 6-digit OTP aapke Gmail (${targetEmail}) par bhej diya gaya hai!`);
+        
         if (typeof onSentCallback === 'function') onSentCallback();
       })
       .catch(() => {
@@ -3162,7 +3162,7 @@
       if (code === generatedEmailOtp) {
         generatedEmailOtp = null;
         emailOtpAttempts  = 0;
-        alert('✅ Gmail verify ho gaya!');
+        
         if (typeof onSuccessCallback === 'function') onSuccessCallback();
       } else {
         emailOtpAttempts++;
