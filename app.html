@@ -3969,7 +3969,136 @@
       }, 'password');
     }
   };
+</script><!-- ===== OKCREDIT STYLE COLLECTION QR SLIDER ===== -->
+<script>
+  let colFilter = 'all';
+  let colSlideIdx = 0;
+
+  function renderCollectionScreen() {
+    const screen = document.getElementById('screen-collection');
+    if (!screen) return;
+
+    const today = getTodayStr();
+    const allDue = accounts.filter(a => getBalance(a) > 0);
+    const filtered = allDue.filter(a => {
+      if (colFilter === 'due_today') return a.dueDate === today;
+      if (colFilter === 'pending_due') return !a.dueDate || a.dueDate < today;
+      if (colFilter === 'upcoming_due') return a.dueDate && a.dueDate > today;
+      return true;
+    });
+
+    if (colSlideIdx >= filtered.length) colSlideIdx = Math.max(0, filtered.length - 1);
+    const totalDue = allDue.reduce((s, a) => s + getBalance(a), 0);
+    const upiId = (profile.upi || ADMIN_UPI || '').trim();
+    const shopName = (profile.shop || profile.name || 'Anvi General Store').trim();
+
+    let cardHtml = '';
+    if (filtered.length > 0) {
+      const acc = filtered[colSlideIdx];
+      const bal = getBalance(acc);
+      const lastTx = acc.transactions[acc.transactions.length - 1];
+      const lastText = lastTx
+        ? `✓ ₹${Number(lastTx.amount).toLocaleString('en-IN')} ${lastTx.type === 'gave' ? 'Credit Added' : 'Payment'} on ${lastTx.date || ''}`
+        : 'Pending Balance';
+      const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(shopName)}&am=${bal}&tn=${encodeURIComponent('Due Payment - ' + acc.name)}&cu=INR`;
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiUri)}`;
+      const color = AVATAR_COLORS[colSlideIdx % AVATAR_COLORS.length];
+
+      cardHtml = `
+        <div style="position:relative; padding:6px 14px;">
+          <button type="button" onclick="slideColCard(-1)" style="position:absolute; left:4px; top:45%; transform:translateY(-50%); width:34px; height:34px; border-radius:50%; background:#fff; border:1px solid #cbd5e1; box-shadow:0 2px 8px rgba(0,0,0,0.12); font-size:18px; font-weight:800; color:#15803d; cursor:pointer; z-index:5;">‹</button>
+          <button type="button" onclick="slideColCard(1)" style="position:absolute; right:4px; top:45%; transform:translateY(-50%); width:34px; height:34px; border-radius:50%; background:#fff; border:1px solid #cbd5e1; box-shadow:0 2px 8px rgba(0,0,0,0.12); font-size:18px; font-weight:800; color:#15803d; cursor:pointer; z-index:5;">›</button>
+
+          <div style="background:#fff; border-radius:18px; border:1px solid #e2e8f0; box-shadow:0 4px 16px rgba(15,23,42,0.08); padding:16px; margin:0 6px;">
+            <div onclick="openDetail('${acc.id}')" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; cursor:pointer;">
+              <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                <div style="width:42px; height:42px; border-radius:50%; background:${color}; color:#fff; font-weight:800; font-size:17px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                  ${acc.name.charAt(0).toUpperCase()}
+                </div>
+                <div style="min-width:0;">
+                  <div style="font-size:15px; font-weight:800; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:155px;">${acc.name}</div>
+                  <div style="font-size:11px; color:#64748b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:155px;">${lastText}</div>
+                </div>
+              </div>
+              <div style="text-align:right; flex-shrink:0;">
+                <div style="font-size:17px; font-weight:800; color:#ea580c;">₹${bal.toLocaleString('en-IN')}</div>
+                <div style="font-size:11px; color:#64748b; font-weight:600;">Due</div>
+              </div>
+            </div>
+
+            <div style="border:1.5px solid #f1f5f9; border-radius:14px; padding:16px 12px; text-align:center; background:#f8fafc;">
+              <div style="font-size:12px; font-weight:700; color:#475569;">Payment Due Reminder!</div>
+              <div style="font-size:26px; font-weight:900; color:#0f172a; margin:4px 0 12px;">₹${bal.toLocaleString('en-IN')}</div>
+              <img src="${qrUrl}" alt="UPI QR" style="width:190px; height:190px; border-radius:12px; border:1px solid #e2e8f0; padding:6px; background:#fff; margin:0 auto; display:block;" />
+              <div style="font-size:12px; color:#475569; font-weight:600; margin-top:10px;">${shopName} (${upiId})</div>
+              <div style="display:flex; justify-content:center; gap:12px; margin-top:8px; font-size:10px; font-weight:800; color:#334155;">
+                <span>BHIM</span><span>PhonePe</span><span>Paytm</span><span>GPay</span>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:8px; margin-top:14px;">
+              <button type="button" onclick="selectedAccId='${acc.id}'; editDueDate();" style="flex:1; background:#fff; border:1.5px solid #cbd5e1; border-radius:24px; padding:9px 8px; font-size:12.5px; font-weight:700; color:#15803d; cursor:pointer;">📅 Due Date</button>
+              <button type="button" onclick="window.location.href='tel:${(acc.phone || '').replace(/\D/g, '')}'" style="flex:1; background:#fff; border:1.5px solid #cbd5e1; border-radius:24px; padding:9px 8px; font-size:12.5px; font-weight:700; color:#15803d; cursor:pointer;">📞 Call</button>
+              <button type="button" onclick="openDetail('${acc.id}')" style="width:40px; background:#fff; border:1.5px solid #cbd5e1; border-radius:50%; font-size:16px; font-weight:800; color:#334155; cursor:pointer;">⋮</button>
+            </div>
+
+            <button type="button" onclick="selectedAccId='${acc.id}'; sendWhatsAppReminder();" style="width:100%; margin-top:10px; background:#fff; border:1.5px solid #16a34a; border-radius:26px; padding:11px; font-size:14px; font-weight:800; color:#15803d; cursor:pointer;">
+              💬 Send WhatsApp
+            </button>
+          </div>
+
+          <div style="text-align:center; font-size:13px; font-weight:700; color:#475569; margin-top:10px;">
+            ${colSlideIdx + 1} / ${filtered.length}
+          </div>
+        </div>
+      `;
+    } else {
+      cardHtml = `<div class="empty-state">Is category mein kisi customer ka due nahi hai!</div>`;
+    }
+
+    screen.innerHTML = `
+      <div style="padding:12px 14px 4px; display:flex; justify-content:space-between; align-items:center;">
+        <div style="font-size:18px; font-weight:800; color:#0f172a;">Collection</div>
+        <div style="font-size:12.5px; font-weight:800; color:#dc2626;">Total Due: ₹${totalDue.toLocaleString('en-IN')}</div>
+      </div>
+
+      <div class="tabs-wrapper" style="padding:6px 12px 10px;">
+        <button class="tab-pill ${colFilter==='all'?'active':''}" onclick="setColFilter('all')">All (${allDue.length})</button>
+        <button class="tab-pill ${colFilter==='due_today'?'active':''}" onclick="setColFilter('due_today')">Due Today</button>
+        <button class="tab-pill ${colFilter==='pending_due'?'active':''}" onclick="setColFilter('pending_due')">Pending Due</button>
+        <button class="tab-pill ${colFilter==='upcoming_due'?'active':''}" onclick="setColFilter('upcoming_due')">Upcoming Due</button>
+      </div>
+
+      ${cardHtml}
+
+      <div style="padding:10px 16px 20px;">
+        <button type="button" onclick="switchTab('pending_due'); openMainNav('ledger');" style="width:100%; background:#15803d; color:#fff; border:none; border-radius:28px; padding:13px; font-size:14.5px; font-weight:800; cursor:pointer; box-shadow:0 4px 12px rgba(21,128,61,0.28);">
+          💬 Bulk WhatsApp &amp; Pending List
+        </button>
+      </div>
+    `;
+  }
+
+  function setColFilter(f) {
+    colFilter = f;
+    colSlideIdx = 0;
+    renderCollectionScreen();
+  }
+
+  function slideColCard(dir) {
+    const today = getTodayStr();
+    const filtered = accounts.filter(a => getBalance(a) > 0).filter(a => {
+      if (colFilter === 'due_today') return a.dueDate === today;
+      if (colFilter === 'pending_due') return !a.dueDate || a.dueDate < today;
+      if (colFilter === 'upcoming_due') return a.dueDate && a.dueDate > today;
+      return true;
+    });
+    if (!filtered.length) return;
+    colSlideIdx = (colSlideIdx + dir + filtered.length) % filtered.length;
+    renderCollectionScreen();
+  }
 </script>
+
 
 </body>
 </html>
