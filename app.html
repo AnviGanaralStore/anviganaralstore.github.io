@@ -2685,66 +2685,98 @@
     loadAdminNotifications();
 
     // ==================== NEW USER REGISTRATION / LOGIN SCREEN ====================
-    function checkUserRegistration() {
-      if (profile && profile.phone && profile.phone.replace(/\D/g, '').length === 10 && profile.shop) {
-        return;
-      }
+    // ==================== STYLISH OKCREDIT-STYLE REGISTER SCREEN ====================
+function checkUserRegistration() {
+  if (profile && profile.phone && profile.phone.replace(/\D/g, '').length === 10 && profile.shop) {
+    return;
+  }
 
-      let ov = document.getElementById('regOverlay');
-      if (!ov) {
-        ov = document.createElement('div');
-        ov.id = 'regOverlay';
-        ov.style.cssText = 'position:fixed; inset:0; background:#0f4c81; z-index:10000; display:flex; align-items:center; justify-content:center; padding:18px; overflow-y:auto;';
-        document.body.appendChild(ov);
-      }
+  let ov = document.getElementById('regOverlay');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'regOverlay';
+    ov.style.cssText = 'position:fixed; inset:0; background:#ffffff; z-index:10000; display:flex; flex-direction:column; font-family:system-ui, -apple-system, sans-serif; overflow-y:auto;';
+    document.body.appendChild(ov);
+  }
 
-      ov.innerHTML = `
-        <div style="background:#fff; width:100%; max-width:400px; border-radius:20px; padding:24px 20px; box-shadow:0 10px 30px rgba(0,0,0,0.25);">
-          <div style="text-align:center; margin-bottom:16px;">
-            <img src="logo.png" alt="Logo" style="width:64px; height:64px; border-radius:50%; border:2px solid #eab308; background:#fff;" />
-            <h2 style="font-size:20px; font-weight:800; color:#0f172a; margin-top:8px;">Anvi Khata Book</h2>
-            <p style="font-size:12.5px; color:#64748b; margin-top:2px;">Apna Business Register karein ya purana data wapas layein</p>
-          </div>
+  ov.innerHTML = `
+    <div style="padding:20px 20px 30px; max-width:480px; width:100%; margin:0 auto; box-sizing:border-box; display:flex; flex-direction:column; min-height:100vh;">
 
-          <div class="form-group">
-            <label>Aapka Naam *</label>
-            <input type="text" id="regName" placeholder="Jaise: Ramesh Kumar" />
-          </div>
-          <div class="form-group">
-            <label>Dukaan / Business ka Naam *</label>
-            <input type="text" id="regShop" placeholder="Jaise: Ramesh Kirana Store" />
-          </div>
-          <div class="form-group">
-            <label>10-Digit Mobile Number *</label>
-            <input type="tel" id="regPhone" maxlength="10" placeholder="Jaise: 9876543210" />
-          </div>
-          <div class="form-group">
-            <label>Address (City / Village)</label>
-            <input type="text" id="regAddr" placeholder="Jaise: Mumbai, Maharashtra" />
-          </div>
-
-          <button type="button" onclick="completeUserRegistration()" class="btn-primary" style="background:#16a34a; padding:13px; font-size:15px;">
-            ✅ Register & Start Khata
-          </button>
-
-          <div style="margin-top:14px; padding-top:12px; border-top:1px dashed #cbd5e1; text-align:center;">
-            <p style="font-size:12.5px; color:#475569; margin:0 0 8px;">Pehle se account hai? Seedha Login karein:</p>
-            <button type="button" onclick="quickLoginExistingUser()" style="width:100%; padding:11px; border-radius:10px; border:1.5px solid #0284c7; background:#f0f9ff; color:#0369a1; font-weight:700; font-size:14px; cursor:pointer;">
-              🔐 Sirf Mobile Number se Login Karein
-            </button>
-            <p style="font-size:11.5px; color:#64748b; margin:10px 0 0;">
-              Offline backup file hai?
-              <a href="#" onclick="document.getElementById('restoreFile').click(); return false;" style="color:#0284c7; font-weight:600; text-decoration:underline;">Yahan se Restore karein</a>
-            </p>
-          </div>
-
-          <p style="text-align:center; font-size:11.5px; color:#64748b; margin-top:12px;">
-            Agar aapka account pehle se hai, toh apna wahi Mobile Number daalein — aapka purana data apne aap load ho jayega.
-          </p>
+      <!-- Top Brand Bar (Login Page Jaisa) -->
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:26px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="width:30px; height:30px; background:#16a34a; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px;">A</span>
+          <strong style="font-size:19px; color:#16a34a;">Anvi Khata</strong>
         </div>
-      `;
-      ov.style.display = 'flex';
-    }
+        <button type="button" onclick="quickLoginExistingUser()" style="border:1.5px solid #cbd5e1; background:#f8fafc; padding:6px 14px; border-radius:20px; font-size:13px; color:#0f172a; cursor:pointer; font-weight:700;">
+          Login ›
+        </button>
+      </div>
+
+      <!-- Heading -->
+      <div style="margin-bottom:24px;">
+        <div style="font-size:32px; margin-bottom:8px;">🏪</div>
+        <h2 style="margin:0 0 6px; font-size:25px; color:#0f172a; font-weight:800;">Register Your Business</h2>
+        <p style="margin:0; font-size:13.5px; color:#64748b;">Apna digital khata shuru karne ke liye details bharein</p>
+      </div>
+
+      <!-- Floating Label Input 1: Name -->
+      <div style="position:relative; border:2px solid #cbd5e1; border-radius:12px; padding:12px 14px; display:flex; align-items:center; gap:10px; background:#fff; margin-bottom:18px;" onfocusin="this.style.borderColor='#16a34a'" onfocusout="this.style.borderColor='#cbd5e1'">
+        <span style="position:absolute; top:-10px; left:12px; background:#fff; padding:0 6px; font-size:12px; font-weight:700; color:#16a34a;">Aapka Naam *</span>
+        <span style="font-size:17px;">👤</span>
+        <input id="regName" type="text" placeholder="Jaise: Ramesh Kumar"
+          style="flex:1; border:none; outline:none; font-size:15.5px; font-weight:600; color:#0f172a; background:transparent;">
+      </div>
+
+      <!-- Floating Label Input 2: Shop Name -->
+      <div style="position:relative; border:2px solid #cbd5e1; border-radius:12px; padding:12px 14px; display:flex; align-items:center; gap:10px; background:#fff; margin-bottom:18px;" onfocusin="this.style.borderColor='#16a34a'" onfocusout="this.style.borderColor='#cbd5e1'">
+        <span style="position:absolute; top:-10px; left:12px; background:#fff; padding:0 6px; font-size:12px; font-weight:700; color:#16a34a;">Dukaan / Business ka Naam *</span>
+        <span style="font-size:17px;">🏬</span>
+        <input id="regShop" type="text" placeholder="Jaise: Ramesh Kirana Store"
+          style="flex:1; border:none; outline:none; font-size:15.5px; font-weight:600; color:#0f172a; background:transparent;">
+      </div>
+
+      <!-- Floating Label Input 3: Mobile Number -->
+      <div style="position:relative; border:2px solid #16a34a; border-radius:12px; padding:12px 14px; display:flex; align-items:center; gap:10px; background:#fff; margin-bottom:18px;">
+        <span style="position:absolute; top:-10px; left:12px; background:#fff; padding:0 6px; font-size:12px; font-weight:700; color:#16a34a;">Mobile Number *</span>
+        <span style="color:#16a34a; font-size:16px; font-weight:800;">+91</span>
+        <input id="regPhone" type="tel" maxlength="10" placeholder="10-digit mobile number"
+          style="flex:1; border:none; outline:none; font-size:16.5px; font-weight:700; color:#0f172a; letter-spacing:1px; background:transparent;">
+      </div>
+
+      <!-- Floating Label Input 4: Address -->
+      <div style="position:relative; border:2px solid #cbd5e1; border-radius:12px; padding:12px 14px; display:flex; align-items:center; gap:10px; background:#fff; margin-bottom:20px;" onfocusin="this.style.borderColor='#16a34a'" onfocusout="this.style.borderColor='#cbd5e1'">
+        <span style="position:absolute; top:-10px; left:12px; background:#fff; padding:0 6px; font-size:12px; font-weight:700; color:#64748b;">Address (City / Village)</span>
+        <span style="font-size:17px;">📍</span>
+        <input id="regAddr" type="text" placeholder="Jaise: Mumbai, Maharashtra"
+          style="flex:1; border:none; outline:none; font-size:15.5px; font-weight:600; color:#0f172a; background:transparent;">
+      </div>
+
+      <!-- Primary Green Pill Button -->
+      <button type="button" onclick="completeUserRegistration()"
+        style="width:100%; padding:15px; border:none; border-radius:30px; background:#16a34a; color:#fff; font-size:16px; font-weight:700; cursor:pointer; box-shadow:0 4px 14px rgba(22,163,74,0.28);">
+        Continue & Start Khata
+      </button>
+
+      <!-- Divider + Existing User Login -->
+      <div style="margin-top:22px; padding-top:18px; border-top:1px dashed #cbd5e1; text-align:center;">
+        <p style="font-size:13px; color:#64748b; margin:0 0 10px;">Pehle se account hai?</p>
+        <button type="button" onclick="quickLoginExistingUser()"
+          style="width:100%; padding:13px; border-radius:30px; border:1.5px solid #16a34a; background:#f0fdf4; color:#15803d; font-weight:700; font-size:14.5px; cursor:pointer;">
+          🔐 Sirf Mobile Number se Login Karein
+        </button>
+
+        <p style="font-size:12px; color:#64748b; margin:14px 0 0;">
+          Offline backup file hai?
+          <a href="#" onclick="document.getElementById('restoreFile').click(); return false;" style="color:#0284c7; font-weight:700; text-decoration:underline;">Yahan se Restore karein</a>
+        </p>
+      </div>
+
+    </div>
+  `;
+  ov.style.display = 'flex';
+}
+
 
     // ==================== 3-STEP OKCREDIT-STYLE LOGIN (LANGUAGE -> MOBILE -> 6-DIGIT OTP) ====================
     function quickLoginExistingUser() {
