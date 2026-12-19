@@ -1732,6 +1732,17 @@
             <div class="set-left"><div class="set-ico">🔑</div><div><div class="set-title">Change Security PIN</div><div class="set-sub">Update your pin via Gmail OTP</div></div></div>
             <span>›</span>
           </button>
+                    <button class="set-row" onclick="openLoginPasswordModal()">
+            <div class="set-left">
+              <div class="set-ico">🔐</div>
+              <div>
+                <div class="set-title">${profile.loginPassword ? 'Change Login Password' : 'Create Login Password'}</div>
+                <div class="set-sub">${profile.loginPassword ? 'Update your existing login password' : 'Set a password for quick login without OTP'}</div>
+              </div>
+            </div>
+            <span>›</span>
+          </button>
+
           <div class="set-row">
             <div class="set-left"><div class="set-ico">💳</div><div><div class="set-title">Payment PIN</div><div class="set-sub">Ask PIN before saving entry</div></div></div>
             <label class="sw-toggle"><input type="checkbox" ${secCfg.payPin ? 'checked' : ''} onchange="togglePayPin(this.checked)"><span class="sw-slider"></span></label>
