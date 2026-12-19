@@ -3648,7 +3648,7 @@
       alert('✅ Security PIN successfully badal diya gaya hai!');
     }
 
-    // ===== REAL MOBILE FINGERPRINT (WEBAUTHN) =====
+    // ===== REAL MOBILE FINGERPRINT (WEBAUTHN + CAPACITOR NATIVE) =====
     window.addEventListener('load', () => {
       setTimeout(() => {
         if (localStorage.getItem('paymentFingerprint') === '1' && localStorage.getItem('anviBioCredId')) {
@@ -3694,6 +3694,36 @@
         return;
       }
 
+      // 1. Agar Android APK (Capacitor) mein chal raha hai
+      if (window.Capacitor && window.Capacitor.isNativePlatform()) {
+        try {
+          const { NativeBiometric } = window.Capacitor.Plugins;
+          const result = await NativeBiometric.isAvailable();
+          if (!result.isAvailable) {
+            alert('Mobile mein pehle Fingerprint / Screen Lock set karein.');
+            el.checked = false;
+            return;
+          }
+
+          await NativeBiometric.verifyIdentity({
+            title: "Enable Fingerprint Lock",
+            subtitle: "Anvi Khata Book ke liye Fingerprint ya Screen Lock verify karein",
+            useFallback: true,
+            negativeButtonText: "Cancel"
+          });
+
+          localStorage.setItem('paymentFingerprint', '1');
+          localStorage.setItem('anviBioCredId', 'native-biometric');
+          alert('✅ Fingerprint successfully enable ho gaya!');
+        } catch (e) {
+          alert('Fingerprint setup cancel ho gaya ya fail hua.');
+          el.checked = false;
+          localStorage.setItem('paymentFingerprint', '0');
+        }
+        return;
+      }
+
+      // 2. Agar Chrome / Normal Browser mein chal raha hai (WebAuthn)
       if (!window.PublicKeyCredential || !navigator.credentials) {
         alert('Is browser/device mein fingerprint support nahi hai.');
         el.checked = false;
