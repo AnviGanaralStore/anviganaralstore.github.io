@@ -2752,6 +2752,36 @@
       `;
       ov.style.display = 'flex';
     }
+function quickLoginExistingUser() {
+  const phone = prompt('Apna registered 10-digit Mobile Number daalein:');
+  if (!phone || phone.trim().length !== 10 || isNaN(phone.trim())) {
+    return alert('Kripya sahi 10-digit mobile number daalein.');
+  }
+  const cleanPhone = phone.trim();
+
+  startOtpVerification(cleanPhone, '', function () {
+    const url = `https://anvi-khata-default-rtdb.firebaseio.com/users/${cleanPhone}.json`;
+    fetch(url)
+      .then(r => r.json())
+      .then(data => {
+        if (data && data.profile) {
+          profile = data.profile;
+          accounts = Array.isArray(data.accounts) ? data.accounts : [];
+          stocks = Array.isArray(data.stocks) ? data.stocks : [];
+          localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(accounts));
+          localStorage.setItem(STOCK_KEY, JSON.stringify(stocks));
+          alert('🎉 Welcome back! Aapka purana data load ho gaya hai.');
+          location.reload();
+        } else {
+          alert('Is mobile number se koi purana account nahi mila. Kripya upar form bhar kar Register karein.');
+        }
+      })
+      .catch(() => {
+        alert('Internet connection check karein ya offline backup file se restore karein.');
+      });
+  });
+}
 
     function completeUserRegistration() {
       const name = document.getElementById('regName').value.trim();
