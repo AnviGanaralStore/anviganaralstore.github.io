@@ -3744,34 +3744,27 @@
         return false;
       }
 
-   try {
-    if (window.Capacitor && window.Capacitor.isNativePlatform()) {
-        const { NativeBiometric } = window.Capacitor.Plugins;
-        await NativeBiometric.verifyIdentity({
+      try {
+        if (window.Capacitor && window.Capacitor.isNativePlatform()) {
+          const { NativeBiometric } = window.Capacitor.Plugins;
+          await NativeBiometric.verifyIdentity({
             title: "Unlock Anvi Khata Book",
             subtitle: "Confirm your screen lock, password, PIN or pattern",
             description: "",
             useFallback: true,
             negativeButtonText: "Cancel"
-        });
-    } else {
-        const challenge = crypto.getRandomValues(new Uint8Array(32));
-        await navigator.credentials.get({
+          });
+        } else {
+          const challenge = crypto.getRandomValues(new Uint8Array(32));
+          await navigator.credentials.get({
             publicKey: {
-                challenge: challenge,
-                allowCredentials: [{ id: b64ToBuf(credId), type: 'public-key' }],
-                userVerification: 'required',
-                timeout: 60000
+              challenge: challenge,
+              allowCredentials: [{ id: b64ToBuf(credId), type: 'public-key' }],
+              userVerification: 'required',
+              timeout: 60000
             }
-        });
-    }
-    if (onSuccess) onSuccess();
-    return true;
-} catch (e) {
-    if (onFail) onFail();
-    return false;
-}
-
+          });
+        }
         if (onSuccess) onSuccess();
         return true;
       } catch (e) {
