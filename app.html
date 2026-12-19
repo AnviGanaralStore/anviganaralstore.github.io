@@ -2996,7 +2996,11 @@ function checkUserRegistration() {
               stocks = Array.isArray(data.stocks) ? data.stocks : [];
               alert('🎉 Welcome back! Aapka purana khata data restore ho gaya.');
             } else {
-              profile = { name, shop, phone, address, upi: '', gst: '', bizType: '', category: '', email: '', about: '' };
+              profile = { name, shop, phone, address, upi: '', gst: '', bizType: '', category: '', email: '', about: '' };const setPwd = prompt('Apna Login Password set karein (Future mein bina OTP login karne ke liye):');
+if (setPwd && setPwd.trim().length >= 4) {
+  profile.loginPassword = setPwd.trim();
+}
+
               accounts = [];
               stocks = [];
             }
