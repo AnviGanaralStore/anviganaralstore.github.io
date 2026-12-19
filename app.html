@@ -2879,11 +2879,72 @@ function checkUserRegistration() {
 
         document.getElementById('changeLangBtn').onclick = () => renderStep1();
         document.getElementById('okContinueBtn').onclick = () => {
-          enteredPhone = phoneInput.value.replace(/\D/g, '').trim();
-          if (enteredPhone.length !== 10) return alert('Kripya sahi 10-digit mobile number daalein.');
-          if (!agreeCheck.checked) return alert('Kripya checkbox par tick karein.');
-          renderStep3();
-        };
+  enteredPhone = phoneInput.value.replace(/\D/g, '').trim();
+  if (enteredPhone.length !== 10) return alert('Kripya sahi 10-digit mobile number daalein.');
+  if (!agreeCheck.checked) return alert('Kripya checkbox par tick karein.');
+  renderStepChoice();
+};
+
+// Step 2.5: Password ya OTP chunein
+function renderStepChoice() {
+  overlay.innerHTML = `
+    <div style="padding:24px 20px; max-width:480px; width:100%; margin:0 auto; box-sizing:border-box;">
+      <button id="backFromChoice" style="border:none; background:#f1f5f9; border-radius:50%; width:36px; height:36px; font-size:18px; cursor:pointer; margin-bottom:20px;">←</button>
+      <h2 style="margin:0 0 8px; font-size:23px; color:#0f172a; font-weight:700;">Login kaise karna chahte hain?</h2>
+      <p style="margin:0 0 24px; font-size:14px; color:#64748b;">Mobile: <b>+91 ${enteredPhone}</b></p>
+
+      <div style="border:2px solid #cbd5e1; border-radius:12px; padding:12px 14px; margin-bottom:14px; background:#fff;">
+        <label style="font-size:12px; font-weight:700; color:#16a34a; display:block; margin-bottom:4px;">Password (Agar pehle se bana ho)</label>
+        <input id="loginPwdInput" type="password" placeholder="Apna Password darj karein"
+          style="width:100%; border:none; outline:none; font-size:16px; color:#0f172a;">
+      </div>
+
+      <button id="loginWithPwdBtn" style="width:100%; padding:14px; border:none; border-radius:30px; background:#16a34a; color:#fff; font-size:15.5px; font-weight:700; cursor:pointer; margin-bottom:16px;">
+        🔑 Password se Login Karein
+      </button>
+
+      <div style="text-align:center; color:#94a3b8; font-size:13px; margin-bottom:16px;">— YA —</div>
+
+      <button id="loginWithOtpBtn" style="width:100%; padding:14px; border:1.5px solid #16a34a; border-radius:30px; background:#f0fdf4; color:#15803d; font-size:15.5px; font-weight:700; cursor:pointer;">
+        📩 6-Digit OTP se Login Karein
+      </button>
+    </div>
+  `;
+
+  document.getElementById('backFromChoice').onclick = () => renderStep2();
+  document.getElementById('loginWithOtpBtn').onclick = () => renderStep3();
+
+  document.getElementById('loginWithPwdBtn').onclick = () => {
+    const pwd = document.getElementById('loginPwdInput').value.trim();
+    if (!pwd) return alert('Kripya password darj karein!');
+
+    const url = `https://anvi-khata-default-rtdb.asia-southeast1.firebasedatabase.app/users/${enteredPhone}.json`;
+    fetch(url)
+      .then(r => r.json())
+      .then(data => {
+        if (!data || !data.profile) {
+          return alert('Is number se koi account nahi mila.');
+        }
+        if (!data.profile.loginPassword) {
+          return alert('Is account mein abhi Password set nahi hai. Kripya OTP se login karein.');
+        }
+        if (data.profile.loginPassword === pwd) {
+          profile = data.profile;
+          accounts = Array.isArray(data.accounts) ? data.accounts : [];
+          stocks = Array.isArray(data.stocks) ? data.stocks : [];
+          localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(accounts));
+          localStorage.setItem(STOCK_KEY, JSON.stringify(stocks));
+          alert('🎉 Welcome back! Password se login ho gaya.');
+          location.reload();
+        } else {
+          alert('❌ Galat Password! Dobara koshish karein ya OTP se login karein.');
+        }
+      })
+      .catch(() => alert('Internet connection check karein.'));
+  };
+}
+
       }
 
       function renderStep3() {
