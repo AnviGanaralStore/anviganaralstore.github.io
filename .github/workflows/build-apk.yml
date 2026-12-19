@@ -36,6 +36,14 @@ jobs:
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 capacitor-native-biometric
           npx cap init "Anvi Khata Book" "com.anvistore.khatabook" --web-dir www
           npx cap add android
+
+      - name: Generate App Icon from logo.png
+        run: |
+          if [ -f logo.png ]; then
+            mkdir -p assets
+            cp logo.png assets/icon.png
+            npx @capacitor/assets generate --android
+          fi
           npx cap sync android
 
       - name: Build Debug APK
