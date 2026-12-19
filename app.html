@@ -340,6 +340,84 @@
   </style>
 </head>
 <body>
+<!-- ===== ANVI KHATA SPLASH SCREEN ===== -->
+<div id="anviSplash" style="
+  position: fixed;
+  inset: 0;
+  background: #ffffff;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 40px 20px 28px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  transition: opacity 0.4s ease;
+">
+  <div></div>
+
+  <!-- Center Logo & Name -->
+  <div style="text-align: center;">
+    <img src="https://anviganaralstore.github.io/logo.png" alt="Anvi Khata Book"
+         style="width: 96px; height: 96px; border-radius: 50%; object-fit: cover; box-shadow: 0 6px 20px rgba(15,76,129,0.18); margin-bottom: 14px;" />
+    <div style="font-size: 28px; font-weight: 800; color: #16a34a; letter-spacing: -0.5px;">
+      Anvi Khata Book
+    </div>
+    <div style="font-size: 13px; color: #334155; font-weight: 600; margin-top: 4px;">
+      Trusted by Local Businesses &amp; Customers
+    </div>
+  </div>
+
+  <!-- Bottom Trust Badges (OkCredit Style) -->
+  <div style="width: 100%; max-width: 340px; text-align: center;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 22px;">
+      <!-- Secured -->
+      <div style="flex: 1;">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="M9.5 12.5a2 2 0 1 1 3.7-.9 1.5 1.5 0 1 1 .8 2.9H9.5z" fill="#0284c7" stroke="none"/>
+        </svg>
+        <div style="font-size: 10px; font-weight: 700; color: #64748b; margin-top: 6px; letter-spacing: 0.4px;">SECURED</div>
+      </div>
+
+      <!-- Safe & Trusted (Center Bigger) -->
+      <div style="flex: 1.2;">
+        <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <rect x="9.5" y="10.5" width="5" height="4.5" rx="1" fill="#0284c7" stroke="none"/>
+          <path d="M10.5 10.5V9a1.5 1.5 0 0 1 3 0v1.5" stroke="#0284c7" stroke-width="1.6"/>
+        </svg>
+        <div style="font-size: 11px; font-weight: 700; color: #475569; margin-top: 6px; letter-spacing: 0.4px;">SAFE &amp; TRUSTED</div>
+      </div>
+
+      <!-- Private -->
+      <div style="flex: 1;">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <circle cx="10.5" cy="11" r="1.6" fill="#0284c7" stroke="none"/>
+          <path d="M12 11l3 3M13.5 12.5l1-1" stroke="#0284c7" stroke-width="1.6"/>
+        </svg>
+        <div style="font-size: 10px; font-weight: 700; color: #64748b; margin-top: 6px; letter-spacing: 0.4px;">PRIVATE</div>
+      </div>
+    </div>
+
+    <div style="font-size: 13px; color: #64748b; font-weight: 500;">
+      Made With <span style="color: #dc2626;">❤</span> In India 🇮🇳
+    </div>
+  </div>
+</div>
+
+<script>
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      const splash = document.getElementById('anviSplash');
+      if (splash) {
+        splash.style.opacity = '0';
+        setTimeout(() => splash.remove(), 400);
+      }
+    }, 1800);
+  });
+</script>
 
   <!-- App Lock PIN Screen -->
   <div id="appLockOverlay">
