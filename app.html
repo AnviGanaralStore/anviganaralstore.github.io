@@ -3136,7 +3136,7 @@
 
       generatedEmailOtp = String(Math.floor(100000 + Math.random() * 900000));
       emailOtpAttempts  = 0;
-      emailOtpExpiry    = Date.now() + (5 * 60 * 1000);
+      emailOtpExpiry    = Date.now() + (15 * 60 * 1000);
 
       emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
       emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
