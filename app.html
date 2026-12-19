@@ -2884,12 +2884,19 @@ function checkUserRegistration() {
         phoneInput.focus();
 
         document.getElementById('changeLangBtn').onclick = () => renderStep1();
-        document.getElementById('okContinueBtn').onclick = () => {
+        let enteredEmail = '';
+
+document.getElementById('okContinueBtn').onclick = () => {
   enteredPhone = phoneInput.value.replace(/\D/g, '').trim();
+  enteredEmail = document.getElementById('loginEmailInput').value.trim();
+
   if (enteredPhone.length !== 10) return alert('Kripya sahi 10-digit mobile number daalein.');
+  if (!enteredEmail || !enteredEmail.includes('@gmail.com')) return alert('Kripya apna sahi Gmail address (@gmail.com) daalein.');
   if (!agreeCheck.checked) return alert('Kripya checkbox par tick karein.');
+
   renderStepChoice();
 };
+
 
 // Step 2.5: Password ya OTP chunein
 function renderStepChoice() {
