@@ -512,9 +512,9 @@
         <button class="more-opt" onclick="openMoreOption('bills')"><div class="more-circle">🧾</div><span>Bills</span></button>
         <button class="more-opt" onclick="openMoreOption('stock')"><div class="more-circle">📦<span class="lock-tag pro-lock">PRO</span></div><span>Stock Management</span></button>
         <button class="more-opt" onclick="openMoreOption('multidevice')"><div class="more-circle">📱<span class="lock-tag pro-lock">PRO</span></div><span>Multi Device</span></button>
-        <button class="more-opt" onclick="openMoreOption('autoreminder')"><div class="more-circle">🔔<span class="lock-tag pro-lock">PRO</span></div><span>Auto Reminder</span></button><button class="more-opt" onclick="openMoreOption('cashbook')"><div class="more-circle">💵</div><span>Cashbook</span></button>
-<button class="more-opt" onclick="openMoreOption('staff')"><div class="more-circle">👥</div><span>Staff Role</span></button>
-        
+        <button class="more-opt" onclick="openMoreOption('autoreminder')"><div class="more-circle">🔔<span class="lock-tag pro-lock">PRO</span></div><span>Auto Reminder</span></button>
+        <button class="more-opt" onclick="openMoreOption('cashbook')"><div class="more-circle">💵</div><span>Cashbook</span></button>
+        <button class="more-opt" onclick="openMoreOption('staff')"><div class="more-circle">👥</div><span>Staff Role</span></button>
       </div>
     </div>
   </div>
@@ -2684,101 +2684,106 @@
 
     loadAdminNotifications();
 
-    // ==================== NEW USER REGISTRATION / LOGIN SCREEN ====================
     // ==================== STYLISH OKCREDIT-STYLE REGISTER SCREEN ====================
-function checkUserRegistration() {
-  if (profile && profile.phone && profile.phone.replace(/\D/g, '').length === 10 && profile.shop) {
-    return;
-  }
+    function checkUserRegistration() {
+      if (profile && profile.phone && profile.phone.replace(/\D/g, '').length === 10 && profile.shop) {
+        return;
+      }
 
-  let ov = document.getElementById('regOverlay');
-  if (!ov) {
-    ov = document.createElement('div');
-    ov.id = 'regOverlay';
-    ov.style.cssText = 'position:fixed; inset:0; background:#ffffff; z-index:10000; display:flex; flex-direction:column; font-family:system-ui, -apple-system, sans-serif; overflow-y:auto;';
-    document.body.appendChild(ov);
-  }
+      let ov = document.getElementById('regOverlay');
+      if (!ov) {
+        ov = document.createElement('div');
+        ov.id = 'regOverlay';
+        ov.style.cssText = 'position:fixed; inset:0; background:#ffffff; z-index:10000; display:flex; flex-direction:column; font-family:system-ui, -apple-system, sans-serif; overflow-y:auto;';
+        document.body.appendChild(ov);
+      }
 
-  ov.innerHTML = `
-    <div style="padding:20px 20px 30px; max-width:480px; width:100%; margin:0 auto; box-sizing:border-box; display:flex; flex-direction:column; min-height:100vh;">
+      ov.innerHTML = `
+        <div style="padding:20px 20px 30px; max-width:480px; width:100%; margin:0 auto; box-sizing:border-box; display:flex; flex-direction:column; min-height:100vh;">
 
-      <!-- Top Brand Bar (Login Page Jaisa) -->
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:26px;">
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span style="width:30px; height:30px; background:#16a34a; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px;">A</span>
-          <strong style="font-size:19px; color:#16a34a;">Anvi Khata</strong>
+          <!-- Top Brand Bar -->
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:26px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="width:30px; height:30px; background:#16a34a; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px;">A</span>
+              <strong style="font-size:19px; color:#16a34a;">Anvi Khata</strong>
+            </div>
+            <button type="button" onclick="quickLoginExistingUser()" style="border:1.5px solid #cbd5e1; background:#f8fafc; padding:6px 14px; border-radius:20px; font-size:13px; color:#0f172a; cursor:pointer; font-weight:700;">
+              Login ›
+            </button>
+          </div>
+
+          <!-- Heading -->
+          <div style="margin-bottom:24px;">
+            <div style="font-size:32px; margin-bottom:8px;">🏪</div>
+            <h2 style="margin:0 0 6px; font-size:25px; color:#0f172a; font-weight:800;">Register Your Business</h2>
+            <p style="margin:0; font-size:13.5px; color:#64748b;">Apna digital khata shuru karne ke liye details bharein</p>
+          </div>
+
+          <!-- Floating Label Input 1: Name -->
+          <div style="position:relative; border:2px solid #cbd5e1; border-radius:12px; padding:12px 14px; display:flex; align-items:center; gap:10px; background:#fff; margin-bottom:18px;" onfocusin="this.style.borderColor='#16a34a'" onfocusout="this.style.borderColor='#cbd5e1'">
+            <span style="position:absolute; top:-10px; left:12px; background:#fff; padding:0 6px; font-size:12px; font-weight:700; color:#16a34a;">Aapka Naam *</span>
+            <span style="font-size:17px;">👤</span>
+            <input id="regName" type="text" placeholder="Jaise: Ramesh Kumar"
+              style="flex:1; border:none; outline:none; font-size:15.5px; font-weight:600; color:#0f172a; background:transparent;">
+          </div>
+
+          <!-- Floating Label Input 2: Shop Name -->
+          <div style="position:relative; border:2px solid #cbd5e1; border-radius:12px; padding:12px 14px; display:flex; align-items:center; gap:10px; background:#fff; margin-bottom:18px;" onfocusin="this.style.borderColor='#16a34a'" onfocusout="this.style.borderColor='#cbd5e1'">
+            <span style="position:absolute; top:-10px; left:12px; background:#fff; padding:0 6px; font-size:12px; font-weight:700; color:#16a34a;">Dukaan / Business ka Naam *</span>
+            <span style="font-size:17px;">🏬</span>
+            <input id="regShop" type="text" placeholder="Jaise: Ramesh Kirana Store"
+              style="flex:1; border:none; outline:none; font-size:15.5px; font-weight:600; color:#0f172a; background:transparent;">
+          </div>
+
+          <!-- Floating Label Input 3: Mobile Number -->
+          <div style="position:relative; border:2px solid #16a34a; border-radius:12px; padding:12px 14px; display:flex; align-items:center; gap:10px; background:#fff; margin-bottom:18px;">
+            <span style="position:absolute; top:-10px; left:12px; background:#fff; padding:0 6px; font-size:12px; font-weight:700; color:#16a34a;">Mobile Number *</span>
+            <span style="color:#16a34a; font-size:16px; font-weight:800;">+91</span>
+            <input id="regPhone" type="tel" maxlength="10" placeholder="10-digit mobile number"
+              style="flex:1; border:none; outline:none; font-size:16.5px; font-weight:700; color:#0f172a; letter-spacing:1px; background:transparent;">
+          </div>
+
+          <!-- Floating Label Input 4: Gmail Address (COMPULSORY) -->
+          <div style="border:2px solid #16a34a; border-radius:12px; padding:10px 14px; margin-bottom:18px; background:#fff; position:relative;">
+            <label style="position:absolute; top:-9px; left:12px; background:#fff; padding:0 6px; font-size:12px; font-weight:700; color:#16a34a;">Gmail Address * (Compulsory)</label>
+            <input id="regEmail" type="email" placeholder="example@gmail.com" required
+              style="width:100%; border:none; outline:none; font-size:16px; color:#0f172a; padding-top:4px; box-sizing:border-box;">
+          </div>
+
+          <!-- Floating Label Input 5: Address -->
+          <div style="position:relative; border:2px solid #cbd5e1; border-radius:12px; padding:12px 14px; display:flex; align-items:center; gap:10px; background:#fff; margin-bottom:20px;" onfocusin="this.style.borderColor='#16a34a'" onfocusout="this.style.borderColor='#cbd5e1'">
+            <span style="position:absolute; top:-10px; left:12px; background:#fff; padding:0 6px; font-size:12px; font-weight:700; color:#64748b;">Address (City / Village)</span>
+            <span style="font-size:17px;">📍</span>
+            <input id="regAddr" type="text" placeholder="Jaise: Mumbai, Maharashtra"
+              style="flex:1; border:none; outline:none; font-size:15.5px; font-weight:600; color:#0f172a; background:transparent;">
+          </div>
+
+          <!-- Primary Green Pill Button -->
+          <button type="button" onclick="completeUserRegistration()"
+            style="width:100%; padding:15px; border:none; border-radius:30px; background:#16a34a; color:#fff; font-size:16px; font-weight:700; cursor:pointer; box-shadow:0 4px 14px rgba(22,163,74,0.28);">
+            Continue & Start Khata
+          </button>
+
+          <!-- Divider + Existing User Login -->
+          <div style="margin-top:22px; padding-top:18px; border-top:1px dashed #cbd5e1; text-align:center;">
+            <p style="font-size:13px; color:#64748b; margin:0 0 10px;">Pehle se account hai?</p>
+            <button type="button" onclick="quickLoginExistingUser()"
+              style="width:100%; padding:13px; border-radius:30px; border:1.5px solid #16a34a; background:#f0fdf4; color:#15803d; font-weight:700; font-size:14.5px; cursor:pointer;">
+              🔐 Mobile Number + Gmail se Login Karein
+            </button>
+
+            <p style="font-size:12px; color:#64748b; margin:14px 0 0;">
+              Offline backup file hai?
+              <a href="#" onclick="document.getElementById('restoreFile').click(); return false;" style="color:#0284c7; font-weight:700; text-decoration:underline;">Yahan se Restore karein</a>
+            </p>
+          </div>
+
         </div>
-        <button type="button" onclick="quickLoginExistingUser()" style="border:1.5px solid #cbd5e1; background:#f8fafc; padding:6px 14px; border-radius:20px; font-size:13px; color:#0f172a; cursor:pointer; font-weight:700;">
-          Login ›
-        </button>
-      </div>
+      `;
+      ov.style.display = 'flex';
+    }
 
-      <!-- Heading -->
-      <div style="margin-bottom:24px;">
-        <div style="font-size:32px; margin-bottom:8px;">🏪</div>
-        <h2 style="margin:0 0 6px; font-size:25px; color:#0f172a; font-weight:800;">Register Your Business</h2>
-        <p style="margin:0; font-size:13.5px; color:#64748b;">Apna digital khata shuru karne ke liye details bharein</p>
-      </div>
-
-      <!-- Floating Label Input 1: Name -->
-      <div style="position:relative; border:2px solid #cbd5e1; border-radius:12px; padding:12px 14px; display:flex; align-items:center; gap:10px; background:#fff; margin-bottom:18px;" onfocusin="this.style.borderColor='#16a34a'" onfocusout="this.style.borderColor='#cbd5e1'">
-        <span style="position:absolute; top:-10px; left:12px; background:#fff; padding:0 6px; font-size:12px; font-weight:700; color:#16a34a;">Aapka Naam *</span>
-        <span style="font-size:17px;">👤</span>
-        <input id="regName" type="text" placeholder="Jaise: Ramesh Kumar"
-          style="flex:1; border:none; outline:none; font-size:15.5px; font-weight:600; color:#0f172a; background:transparent;">
-      </div>
-
-      <!-- Floating Label Input 2: Shop Name -->
-      <div style="position:relative; border:2px solid #cbd5e1; border-radius:12px; padding:12px 14px; display:flex; align-items:center; gap:10px; background:#fff; margin-bottom:18px;" onfocusin="this.style.borderColor='#16a34a'" onfocusout="this.style.borderColor='#cbd5e1'">
-        <span style="position:absolute; top:-10px; left:12px; background:#fff; padding:0 6px; font-size:12px; font-weight:700; color:#16a34a;">Dukaan / Business ka Naam *</span>
-        <span style="font-size:17px;">🏬</span>
-        <input id="regShop" type="text" placeholder="Jaise: Ramesh Kirana Store"
-          style="flex:1; border:none; outline:none; font-size:15.5px; font-weight:600; color:#0f172a; background:transparent;">
-      </div>
-
-      <!-- Floating Label Input 3: Mobile Number -->
-      <div style="position:relative; border:2px solid #16a34a; border-radius:12px; padding:12px 14px; display:flex; align-items:center; gap:10px; background:#fff; margin-bottom:18px;">
-        <span style="position:absolute; top:-10px; left:12px; background:#fff; padding:0 6px; font-size:12px; font-weight:700; color:#16a34a;">Mobile Number *</span>
-        <span style="color:#16a34a; font-size:16px; font-weight:800;">+91</span>
-        <input id="regPhone" type="tel" maxlength="10" placeholder="10-digit mobile number"
-          style="flex:1; border:none; outline:none; font-size:16.5px; font-weight:700; color:#0f172a; letter-spacing:1px; background:transparent;">
-      </div>
-
-      <!-- Floating Label Input 4: Address -->
-      <div style="position:relative; border:2px solid #cbd5e1; border-radius:12px; padding:12px 14px; display:flex; align-items:center; gap:10px; background:#fff; margin-bottom:20px;" onfocusin="this.style.borderColor='#16a34a'" onfocusout="this.style.borderColor='#cbd5e1'">
-        <span style="position:absolute; top:-10px; left:12px; background:#fff; padding:0 6px; font-size:12px; font-weight:700; color:#64748b;">Address (City / Village)</span>
-        <span style="font-size:17px;">📍</span>
-        <input id="regAddr" type="text" placeholder="Jaise: Mumbai, Maharashtra"
-          style="flex:1; border:none; outline:none; font-size:15.5px; font-weight:600; color:#0f172a; background:transparent;">
-      </div>
-
-      <!-- Primary Green Pill Button -->
-      <button type="button" onclick="completeUserRegistration()"
-        style="width:100%; padding:15px; border:none; border-radius:30px; background:#16a34a; color:#fff; font-size:16px; font-weight:700; cursor:pointer; box-shadow:0 4px 14px rgba(22,163,74,0.28);">
-        Continue & Start Khata
-      </button>
-
-      <!-- Divider + Existing User Login -->
-      <div style="margin-top:22px; padding-top:18px; border-top:1px dashed #cbd5e1; text-align:center;">
-        <p style="font-size:13px; color:#64748b; margin:0 0 10px;">Pehle se account hai?</p>
-        <button type="button" onclick="quickLoginExistingUser()"
-          style="width:100%; padding:13px; border-radius:30px; border:1.5px solid #16a34a; background:#f0fdf4; color:#15803d; font-weight:700; font-size:14.5px; cursor:pointer;">
-          🔐 Sirf Mobile Number se Login Karein
-        </button>
-
-        <p style="font-size:12px; color:#64748b; margin:14px 0 0;">
-          Offline backup file hai?
-          <a href="#" onclick="document.getElementById('restoreFile').click(); return false;" style="color:#0284c7; font-weight:700; text-decoration:underline;">Yahan se Restore karein</a>
-        </p>
-      </div>
-
-    </div>
-  `;
-  ov.style.display = 'flex';
-}
-
-
-    // ==================== 3-STEP OKCREDIT-STYLE LOGIN (LANGUAGE -> MOBILE -> 6-DIGIT OTP) ====================
+    // ==================== 3-STEP OKCREDIT-STYLE LOGIN (LANGUAGE -> MOBILE + GMAIL -> 6-DIGIT GMAIL OTP) ====================
     function quickLoginExistingUser() {
       const old = document.getElementById('okStyleLoginOverlay');
       if (old) old.remove();
@@ -2790,6 +2795,7 @@ function checkUserRegistration() {
 
       let selectedLang = appLang || 'English';
       let enteredPhone = '';
+      let enteredEmail = '';
 
       function renderStep1() {
         const langs = [
@@ -2856,16 +2862,17 @@ function checkUserRegistration() {
                 <input id="okPhoneInput" type="tel" maxlength="10" value="${enteredPhone}" placeholder="10-digit mobile number"
                   style="flex:1; border:none; outline:none; font-size:17px; font-weight:600; color:#0f172a; letter-spacing:1px;">
               </div>
-<!-- Mobile Number box ke theek neeche paste karein -->
-<div style="border:2px solid #16a34a; border-radius:12px; padding:10px 14px; margin-top:14px; margin-bottom:14px; background:#fff; position:relative;">
-  <label style="position:absolute; top:-9px; left:12px; background:#fff; padding:0 6px; font-size:12px; font-weight:700; color:#16a34a;">Gmail Address (OTP ke liye)</label>
-  <input id="loginEmailInput" type="email" placeholder="example@gmail.com"
-    style="width:100%; border:none; outline:none; font-size:16px; color:#0f172a; padding-top:4px; box-sizing:border-box;">
-</div>
+
+              <!-- Gmail Address Box (OTP ke liye) -->
+              <div style="border:2px solid #16a34a; border-radius:12px; padding:10px 14px; margin-top:16px; margin-bottom:14px; background:#fff; position:relative;">
+                <label style="position:absolute; top:-9px; left:12px; background:#fff; padding:0 6px; font-size:12px; font-weight:700; color:#16a34a;">Gmail Address (OTP ke liye)</label>
+                <input id="loginEmailInput" type="email" value="${enteredEmail}" placeholder="example@gmail.com"
+                  style="width:100%; border:none; outline:none; font-size:16px; color:#0f172a; padding-top:4px; box-sizing:border-box;">
+              </div>
 
               <label style="display:flex; align-items:flex-start; gap:10px; margin-top:18px; font-size:13px; color:#475569; cursor:pointer;">
                 <input id="okAgreeCheck" type="checkbox" checked style="width:18px; height:18px; accent-color:#16a34a; margin-top:2px;">
-                <span>I agree to share my phone number for login. See our <span onclick="openHelpPage('terms')" style="color:#0284c7; text-decoration:underline;">Terms</span> and <span onclick="openHelpPage('privacy')" style="color:#0284c7; text-decoration:underline;">Privacy Policy</span>.</span>
+                <span>I agree to share my phone number & Gmail for login. See our <span onclick="openHelpPage('terms')" style="color:#0284c7; text-decoration:underline;">Terms</span> and <span onclick="openHelpPage('privacy')" style="color:#0284c7; text-decoration:underline;">Privacy Policy</span>.</span>
               </label>
 
               <button id="okContinueBtn" style="width:100%; margin-top:22px; padding:14px; border:none; border-radius:30px; background:#16a34a; color:#fff; font-size:16px; font-weight:700; cursor:pointer;">
@@ -2884,80 +2891,76 @@ function checkUserRegistration() {
         phoneInput.focus();
 
         document.getElementById('changeLangBtn').onclick = () => renderStep1();
-        let enteredEmail = '';
+        document.getElementById('okContinueBtn').onclick = () => {
+          enteredPhone = phoneInput.value.replace(/\D/g, '').trim();
+          enteredEmail = document.getElementById('loginEmailInput').value.trim();
 
-document.getElementById('okContinueBtn').onclick = () => {
-  enteredPhone = phoneInput.value.replace(/\D/g, '').trim();
-  enteredEmail = document.getElementById('loginEmailInput').value.trim();
+          if (enteredPhone.length !== 10) return alert('Kripya sahi 10-digit mobile number daalein.');
+          if (!enteredEmail || !enteredEmail.includes('@gmail.com')) return alert('Kripya apna sahi Gmail address (@gmail.com) daalein.');
+          if (!agreeCheck.checked) return alert('Kripya checkbox par tick karein.');
 
-  if (enteredPhone.length !== 10) return alert('Kripya sahi 10-digit mobile number daalein.');
-  if (!enteredEmail || !enteredEmail.includes('@gmail.com')) return alert('Kripya apna sahi Gmail address (@gmail.com) daalein.');
-  if (!agreeCheck.checked) return alert('Kripya checkbox par tick karein.');
+          renderStepChoice();
+        };
+      }
 
-  renderStepChoice();
-};
+      // Step 2.5: Password ya Gmail OTP chunein
+      function renderStepChoice() {
+        overlay.innerHTML = `
+          <div style="padding:24px 20px; max-width:480px; width:100%; margin:0 auto; box-sizing:border-box;">
+            <button id="backFromChoice" style="border:none; background:#f1f5f9; border-radius:50%; width:36px; height:36px; font-size:18px; cursor:pointer; margin-bottom:20px;">←</button>
+            <h2 style="margin:0 0 8px; font-size:23px; color:#0f172a; font-weight:700;">Login kaise karna chahte hain?</h2>
+            <p style="margin:0 0 24px; font-size:14px; color:#64748b;">Mobile: <b>+91 ${enteredPhone}</b><br>Gmail: <b>${enteredEmail}</b></p>
 
+            <div style="border:2px solid #cbd5e1; border-radius:12px; padding:12px 14px; margin-bottom:14px; background:#fff;">
+              <label style="font-size:12px; font-weight:700; color:#16a34a; display:block; margin-bottom:4px;">Password (Agar pehle se bana ho)</label>
+              <input id="loginPwdInput" type="password" placeholder="Apna Password darj karein"
+                style="width:100%; border:none; outline:none; font-size:16px; color:#0f172a;">
+            </div>
 
-// Step 2.5: Password ya OTP chunein
-function renderStepChoice() {
-  overlay.innerHTML = `
-    <div style="padding:24px 20px; max-width:480px; width:100%; margin:0 auto; box-sizing:border-box;">
-      <button id="backFromChoice" style="border:none; background:#f1f5f9; border-radius:50%; width:36px; height:36px; font-size:18px; cursor:pointer; margin-bottom:20px;">←</button>
-      <h2 style="margin:0 0 8px; font-size:23px; color:#0f172a; font-weight:700;">Login kaise karna chahte hain?</h2>
-      <p style="margin:0 0 24px; font-size:14px; color:#64748b;">Mobile: <b>+91 ${enteredPhone}</b></p>
+            <button id="loginWithPwdBtn" style="width:100%; padding:14px; border:none; border-radius:30px; background:#16a34a; color:#fff; font-size:15.5px; font-weight:700; cursor:pointer; margin-bottom:16px;">
+              🔑 Password se Login Karein
+            </button>
 
-      <div style="border:2px solid #cbd5e1; border-radius:12px; padding:12px 14px; margin-bottom:14px; background:#fff;">
-        <label style="font-size:12px; font-weight:700; color:#16a34a; display:block; margin-bottom:4px;">Password (Agar pehle se bana ho)</label>
-        <input id="loginPwdInput" type="password" placeholder="Apna Password darj karein"
-          style="width:100%; border:none; outline:none; font-size:16px; color:#0f172a;">
-      </div>
+            <div style="text-align:center; color:#94a3b8; font-size:13px; margin-bottom:16px;">— YA —</div>
 
-      <button id="loginWithPwdBtn" style="width:100%; padding:14px; border:none; border-radius:30px; background:#16a34a; color:#fff; font-size:15.5px; font-weight:700; cursor:pointer; margin-bottom:16px;">
-        🔑 Password se Login Karein
-      </button>
+            <button id="loginWithOtpBtn" style="width:100%; padding:14px; border:1.5px solid #16a34a; border-radius:30px; background:#f0fdf4; color:#15803d; font-size:15.5px; font-weight:700; cursor:pointer;">
+              📩 Gmail par 6-Digit OTP bhejein
+            </button>
+          </div>
+        `;
 
-      <div style="text-align:center; color:#94a3b8; font-size:13px; margin-bottom:16px;">— YA —</div>
+        document.getElementById('backFromChoice').onclick = () => renderStep2();
+        document.getElementById('loginWithOtpBtn').onclick = () => renderStep3();
 
-      <button id="loginWithOtpBtn" style="width:100%; padding:14px; border:1.5px solid #16a34a; border-radius:30px; background:#f0fdf4; color:#15803d; font-size:15.5px; font-weight:700; cursor:pointer;">
-        📩 6-Digit OTP se Login Karein
-      </button>
-    </div>
-  `;
+        document.getElementById('loginWithPwdBtn').onclick = () => {
+          const pwd = document.getElementById('loginPwdInput').value.trim();
+          if (!pwd) return alert('Kripya password darj karein!');
 
-  document.getElementById('backFromChoice').onclick = () => renderStep2();
-  document.getElementById('loginWithOtpBtn').onclick = () => renderStep3();
-
-  document.getElementById('loginWithPwdBtn').onclick = () => {
-    const pwd = document.getElementById('loginPwdInput').value.trim();
-    if (!pwd) return alert('Kripya password darj karein!');
-
-    const url = `https://anvi-khata-default-rtdb.asia-southeast1.firebasedatabase.app/users/${enteredPhone}.json`;
-    fetch(url)
-      .then(r => r.json())
-      .then(data => {
-        if (!data || !data.profile) {
-          return alert('Is number se koi account nahi mila.');
-        }
-        if (!data.profile.loginPassword) {
-          return alert('Is account mein abhi Password set nahi hai. Kripya OTP se login karein.');
-        }
-        if (data.profile.loginPassword === pwd) {
-          profile = data.profile;
-          accounts = Array.isArray(data.accounts) ? data.accounts : [];
-          stocks = Array.isArray(data.stocks) ? data.stocks : [];
-          localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(accounts));
-          localStorage.setItem(STOCK_KEY, JSON.stringify(stocks));
-          alert('🎉 Welcome back! Password se login ho gaya.');
-          location.reload();
-        } else {
-          alert('❌ Galat Password! Dobara koshish karein ya OTP se login karein.');
-        }
-      })
-      .catch(() => alert('Internet connection check karein.'));
-  };
-}
-
+          const url = `https://anvi-khata-default-rtdb.asia-southeast1.firebasedatabase.app/users/${enteredPhone}.json`;
+          fetch(url)
+            .then(r => r.json())
+            .then(data => {
+              if (!data || !data.profile) {
+                return alert('Is number se koi account nahi mila.');
+              }
+              if (!data.profile.loginPassword) {
+                return alert('Is account mein abhi Password set nahi hai. Kripya Gmail OTP se login karein.');
+              }
+              if (data.profile.loginPassword === pwd) {
+                profile = data.profile;
+                accounts = Array.isArray(data.accounts) ? data.accounts : [];
+                stocks = Array.isArray(data.stocks) ? data.stocks : [];
+                localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(accounts));
+                localStorage.setItem(STOCK_KEY, JSON.stringify(stocks));
+                alert('🎉 Welcome back! Password se login ho gaya.');
+                location.reload();
+              } else {
+                alert('❌ Galat Password! Dobara koshish karein ya Gmail OTP se login karein.');
+              }
+            })
+            .catch(() => alert('Internet connection check karein.'));
+        };
       }
 
       function renderStep3() {
@@ -2968,9 +2971,9 @@ function renderStepChoice() {
               <span id="otpTimerBadge" style="width:36px; height:36px; border:2px solid #16a34a; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; color:#16a34a; font-size:13px;">30</span>
             </div>
 
-            <h2 style="margin:0 0 8px; font-size:24px; color:#0f172a; font-weight:700;">Enter 6 digit OTP sent to ${enteredPhone}</h2>
+            <h2 style="margin:0 0 8px; font-size:22px; color:#0f172a; font-weight:700;">Enter 6 digit OTP sent to ${enteredEmail}</h2>
             <p style="margin:0 0 24px;">
-              <a href="#" id="wrongNumberLink" style="color:#0284c7; font-size:14px; text-decoration:underline; font-weight:600;">Wrong Number?</a>
+              <a href="#" id="wrongNumberLink" style="color:#0284c7; font-size:14px; text-decoration:underline; font-weight:600;">Wrong Gmail / Number?</a>
             </p>
 
             <div style="display:flex; gap:10px; justify-content:space-between; margin-bottom:28px;">
@@ -2985,7 +2988,7 @@ function renderStepChoice() {
             </button>
 
             <p style="text-align:center; font-size:12.5px; color:#64748b; margin-top:16px;">
-              OTP requested via SMS
+              OTP sent to your Gmail via EmailJS
             </p>
           </div>
         `;
@@ -3016,13 +3019,13 @@ function renderStepChoice() {
           };
         });
 
-        sendMobileOtp(enteredPhone);
+        sendEmailOtp(enteredEmail);
 
         document.getElementById('verifyOtpAndLoginBtn').onclick = () => {
           const enteredOtp = Array.from(boxes).map(b => b.value).join('');
           if (enteredOtp.length !== 6) return alert('Kripya 6-digit OTP darj karein.');
 
-          verifyMobileOtp(enteredOtp, function () {
+          verifyEmailOtp(enteredOtp, function () {
             clearInterval(timer);
             const url = `https://anvi-khata-default-rtdb.asia-southeast1.firebasedatabase.app/users/${enteredPhone}.json`;
             fetch(url)
@@ -3054,12 +3057,17 @@ function renderStepChoice() {
       const name = document.getElementById('regName').value.trim();
       const shop = document.getElementById('regShop').value.trim();
       const phone = document.getElementById('regPhone').value.replace(/\D/g, '').slice(-10);
+      const email = document.getElementById('regEmail').value.trim();
       const address = document.getElementById('regAddr').value.trim();
 
       if (!name || !shop || phone.length !== 10) {
         return alert('Kripya apna Naam, Dukaan ka Naam aur sahi 10-digit Mobile Number darj karein!');
       }
-      startOtpVerification(phone, '', function() {
+      if (!email || !email.includes('@gmail.com')) {
+        return alert('Kripya apna sahi Gmail address (@gmail.com) zaroor daalein!');
+      }
+
+      startOtpVerification(phone, email, function() {
         const url = `https://anvi-khata-default-rtdb.asia-southeast1.firebasedatabase.app/users/${phone}.json`;
         fetch(url)
           .then(r => r.json())
@@ -3070,11 +3078,11 @@ function renderStepChoice() {
               stocks = Array.isArray(data.stocks) ? data.stocks : [];
               alert('🎉 Welcome back! Aapka purana khata data restore ho gaya.');
             } else {
-              profile = { name, shop, phone, address, upi: '', gst: '', bizType: '', category: '', email: '', about: '' };const setPwd = prompt('Apna Login Password set karein (Future mein bina OTP login karne ke liye):');
-if (setPwd && setPwd.trim().length >= 4) {
-  profile.loginPassword = setPwd.trim();
-}
-
+              profile = { name, shop, phone, address, upi: '', gst: '', bizType: '', category: '', email, about: '' };
+              const setPwd = prompt('Apna Login Password set karein (Future mein bina OTP login karne ke liye):');
+              if (setPwd && setPwd.trim().length >= 4) {
+                profile.loginPassword = setPwd.trim();
+              }
               accounts = [];
               stocks = [];
             }
@@ -3088,7 +3096,7 @@ if (setPwd && setPwd.trim().length >= 4) {
             renderList();
           })
           .catch(() => {
-            profile = { name, shop, phone, address, upi: '' };
+            profile = { name, shop, phone, address, upi: '', email };
             localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
             const ov = document.getElementById('regOverlay');
             if (ov) ov.style.display = 'none';
@@ -3099,7 +3107,7 @@ if (setPwd && setPwd.trim().length >= 4) {
 
     checkUserRegistration();
 
-    // ==================== FIREBASE MOBILE NUMBER OTP ====================
+    // ==================== FIREBASE INIT ====================
     const firebaseConfig = {
       apiKey: "AIzaSyCPM4frfeYmC1cV7lruQmZzygEsCz0JUWg",
       authDomain: "anvi-khata.firebaseapp.com",
@@ -3111,67 +3119,7 @@ if (setPwd && setPwd.trim().length >= 4) {
     };
     if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 
-    let confirmationResultRef = null;
-    let mobileOtpAttempts = 0;
-
-    function sendMobileOtp(phone10Digit, onSentCallback) {
-      const clean = (phone10Digit || '').replace(/\D/g, '').slice(-10);
-      if (clean.length !== 10) return alert('❌ Sahi 10-digit Mobile Number darj karein!');
-
-      let recBox = document.getElementById('recaptcha-container');
-      if (!recBox) {
-        recBox = document.createElement('div');
-        recBox.id = 'recaptcha-container';
-        document.body.appendChild(recBox);
-      }
-
-      if (!window.recaptchaVerifier) {
-        window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', {
-          size: 'invisible'
-        });
-      }
-
-      mobileOtpAttempts = 0;
-      firebase.auth().signInWithPhoneNumber('+91' + clean, window.recaptchaVerifier)
-        .then(result => {
-          confirmationResultRef = result;
-          alert(`📩 6-digit OTP aapke mobile (+91 ${clean}) par bhej diya gaya hai!`);
-          if (typeof onSentCallback === 'function') onSentCallback();
-        })
-        .catch(err => {
-          alert('❌ OTP bhejne mein error: ' + err.message);
-        });
-    }
-
-    function verifyMobileOtp(userEnteredOtp, onSuccessCallback) {
-      const code = (userEnteredOtp || '').trim();
-      if (!confirmationResultRef) {
-        return alert('⏰ Pehle OTP mangwayein!');
-      }
-      if (code.length !== 6) {
-        return alert('❌ Kripya 6-digit OTP darj karein!');
-      }
-
-      confirmationResultRef.confirm(code)
-        .then(() => {
-          confirmationResultRef = null;
-          mobileOtpAttempts = 0;
-          alert('✅ Mobile Number verify ho gaya!');
-          if (typeof onSuccessCallback === 'function') onSuccessCallback();
-        })
-        .catch(() => {
-          mobileOtpAttempts++;
-          const left = 3 - mobileOtpAttempts;
-          if (left > 0) {
-            alert(`❌ Galat OTP! Sahi OTP darj karein. (${left} mauke bache hain)`);
-          } else {
-            confirmationResultRef = null;
-            alert('🚫 3 baar galat OTP! Suraksha ke liye OTP band kar diya gaya hai. Dobara OTP mangwayein.');
-          }
-        });
-    }
-
-    // ==================== GMAIL OTP (EMAILJS) + COMBINED VERIFY ====================
+    // ==================== GMAIL OTP (EMAILJS) ====================
     const EMAILJS_PUBLIC_KEY = 'hNLNpcGzY791XapHx';
     const EMAILJS_SERVICE_ID = 'service_smw3vri';
     const EMAILJS_TEMPLATE_ID = 'template_6ptmsdg';
@@ -3184,9 +3132,6 @@ if (setPwd && setPwd.trim().length >= 4) {
     function sendEmailOtp(targetEmail, onSentCallback) {
       if (!targetEmail || !targetEmail.includes('@')) {
         return alert('❌ Sahi Gmail / Email ID darj karein!');
-      }
-      if (EMAILJS_PUBLIC_KEY === 'YOUR_PUBLIC_KEY') {
-        return alert('ℹ️ Gmail OTP abhi setup nahi hua hai. Pehle EmailJS keys daalein.');
       }
 
       generatedEmailOtp = String(Math.floor(100000 + Math.random() * 900000));
@@ -3232,255 +3177,243 @@ if (setPwd && setPwd.trim().length >= 4) {
     }
 
     function startOtpVerification(phone, email, onVerified) {
-      const choice = confirm(
-        'OTP kahan mangwana chahte hain?\n\n' +
-        '• OK dabayein: Mobile Number (+91 ' + phone + ') par SMS OTP\n' +
-        '• Cancel dabayein: Gmail par Email OTP'
-      );
-
-      if (choice) {
-        sendMobileOtp(phone, () => {
-          const entered = prompt('📩 Mobile (+91 ' + phone + ') par aaya 6-digit OTP darj karein:');
-          if (entered !== null) verifyMobileOtp(entered, onVerified);
-        });
-      } else {
-        const targetEmail = email || prompt('Apna Gmail / Email ID darj karein:');
-        if (!targetEmail) return;
-        sendEmailOtp(targetEmail, () => {
-          const entered = prompt('📩 Gmail (' + targetEmail + ') par aaya 6-digit OTP darj karein:');
-          if (entered !== null) verifyEmailOtp(entered, onVerified);
-        });
+      const targetEmail = (email || prompt('Apna Gmail / Email ID darj karein:') || '').trim();
+      if (!targetEmail || !targetEmail.includes('@gmail.com')) {
+        return alert('❌ Kripya sahi Gmail address (@gmail.com) darj karein!');
       }
-    }// ==================== 1. DAILY CASHBOOK (CASH IN / CASH OUT) ====================
-const CASHBOOK_KEY = 'anvi_khata_cashbook_v1';
-let cashbookEntries = JSON.parse(localStorage.getItem(CASHBOOK_KEY) || '[]');
-
-function saveCashbook() {
-  localStorage.setItem(CASHBOOK_KEY, JSON.stringify(cashbookEntries));
-}
-
-function renderCashbookScreen() {
-  const box = document.getElementById('toolContent');
-  const today = getTodayStr();
-  let todayIn = 0, todayOut = 0, totalIn = 0, totalOut = 0;
-
-  cashbookEntries.forEach(c => {
-    const amt = Number(c.amount || 0);
-    if (c.type === 'in') {
-      totalIn += amt;
-      if (c.date === today) todayIn += amt;
-    } else {
-      totalOut += amt;
-      if (c.date === today) todayOut += amt;
+      sendEmailOtp(targetEmail, () => {
+        const entered = prompt('📩 Gmail (' + targetEmail + ') par aaya 6-digit OTP darj karein:');
+        if (entered !== null) verifyEmailOtp(entered, onVerified);
+      });
     }
-  });
 
-  const cashInHand = totalIn - totalOut;
+    // ==================== 1. DAILY CASHBOOK (CASH IN / CASH OUT) ====================
+    const CASHBOOK_KEY = 'anvi_khata_cashbook_v1';
+    let cashbookEntries = JSON.parse(localStorage.getItem(CASHBOOK_KEY) || '[]');
 
-  box.innerHTML = `
-    <div class="card-box">
-      <h3>💵 Daily Cashbook</h3>
-      <div class="stat-grid">
-        <div class="stat-tile"><small>Aaj Cash In (Aaya)</small><strong style="color:#16a34a;">₹${todayIn.toLocaleString('en-IN')}</strong></div>
-        <div class="stat-tile"><small>Aaj Cash Out (Kharcha)</small><strong style="color:#dc2626;">₹${todayOut.toLocaleString('en-IN')}</strong></div>
-      </div>
-      <div class="stat-tile" style="text-align:center; margin-bottom:12px;">
-        <small>Total Cash in Hand (Galla)</small>
-        <strong style="font-size:22px; color:${cashInHand >= 0 ? '#0f4c81' : '#dc2626'};">₹${cashInHand.toLocaleString('en-IN')}</strong>
-      </div>
+    function saveCashbook() {
+      localStorage.setItem(CASHBOOK_KEY, JSON.stringify(cashbookEntries));
+    }
 
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
-        <button class="btn-got" onclick="addCashbookEntry('in')">➕ Cash In (Bikri)</button>
-        <button class="btn-gave" onclick="addCashbookEntry('out')">➖ Cash Out (Kharcha)</button>
-      </div>
+    function renderCashbookScreen() {
+      const box = document.getElementById('toolContent');
+      const today = getTodayStr();
+      let todayIn = 0, todayOut = 0, totalIn = 0, totalOut = 0;
 
-      <h4 style="font-size:13.5px; margin-bottom:8px;">Recent Cashbook Entries:</h4>
-      <div class="tx-list">
-        ${cashbookEntries.length ? cashbookEntries.slice(0, 30).map((c, i) => `
-          <div class="tx-row">
-            <div>
-              <strong>${c.note || (c.type === 'in' ? 'Cash Sale' : 'Expense')}</strong><br>
-              <small style="color:#64748b;">${c.date}</small>
-            </div>
-            <div style="text-align:right;">
-              <strong style="color:${c.type === 'in' ? '#16a34a' : '#dc2626'};">${c.type === 'in' ? '+' : '-'} ₹${Number(c.amount).toLocaleString('en-IN')}</strong><br>
-              <button class="mini-btn" style="color:#dc2626; font-size:10px; padding:2px 6px;" onclick="deleteCashbookEntry(${i})">🗑️</button>
-            </div>
+      cashbookEntries.forEach(c => {
+        const amt = Number(c.amount || 0);
+        if (c.type === 'in') {
+          totalIn += amt;
+          if (c.date === today) todayIn += amt;
+        } else {
+          totalOut += amt;
+          if (c.date === today) todayOut += amt;
+        }
+      });
+
+      const cashInHand = totalIn - totalOut;
+
+      box.innerHTML = `
+        <div class="card-box">
+          <h3>💵 Daily Cashbook</h3>
+          <div class="stat-grid">
+            <div class="stat-tile"><small>Aaj Cash In (Aaya)</small><strong style="color:#16a34a;">₹${todayIn.toLocaleString('en-IN')}</strong></div>
+            <div class="stat-tile"><small>Aaj Cash Out (Kharcha)</small><strong style="color:#dc2626;">₹${todayOut.toLocaleString('en-IN')}</strong></div>
           </div>
-        `).join('') : '<div style="text-align:center; color:#94a3b8; padding:16px;">Abhi koi cashbook entry nahi hai.</div>'}
-      </div>
-    </div>
-  `;
-}
+          <div class="stat-tile" style="text-align:center; margin-bottom:12px;">
+            <small>Total Cash in Hand (Galla)</small>
+            <strong style="font-size:22px; color:${cashInHand >= 0 ? '#0f4c81' : '#dc2626'};">₹${cashInHand.toLocaleString('en-IN')}</strong>
+          </div>
 
-function addCashbookEntry(type) {
-  const label = type === 'in' ? 'Cash In (Bikri / Aamadni)' : 'Cash Out (Kharcha)';
-  const amtStr = prompt(`${label} ki rakam (₹) darj karein:`);
-  if (!amtStr) return;
-  const amount = parseFloat(amtStr);
-  if (!amount || amount <= 0) return alert('Sahi amount darj karein!');
-  const note = prompt('Detail / Note likhein (Optional):', type === 'in' ? 'Cash Sale' : 'Shop Expense') || '';
-  cashbookEntries.unshift({ id: Date.now().toString(), type, amount, note: note.trim(), date: getTodayStr() });
-  saveCashbook();
-  renderCashbookScreen();
-}
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+            <button class="btn-got" onclick="addCashbookEntry('in')">➕ Cash In (Bikri)</button>
+            <button class="btn-gave" onclick="addCashbookEntry('out')">➖ Cash Out (Kharcha)</button>
+          </div>
 
-function deleteCashbookEntry(idx) {
-  if (!confirm('Is cashbook entry ko delete karein?')) return;
-  if (typeof isStaffMode === 'function' && isStaffMode()) {
-    return alert('🚫 Staff mode mein delete karne ki permission nahi hai!');
-  }
-  cashbookEntries.splice(idx, 1);
-  saveCashbook();
-  renderCashbookScreen();
-}
-
-// ==================== 2. BILL SE STOCK AUTO-MINUS ====================
-function deductStockFromBill(items) {
-  if (!Array.isArray(stocks) || !stocks.length || !Array.isArray(items)) return;
-  let updated = false;
-  items.forEach(it => {
-    const itemName = (it.name || '').trim().toLowerCase();
-    const qty = Number(it.qty || 0);
-    if (!itemName || qty <= 0) return;
-    const match = stocks.find(s => (s.name || '').trim().toLowerCase() === itemName);
-    if (match) {
-      match.qty = Math.max(0, Number(match.qty || 0) - qty);
-      updated = true;
+          <h4 style="font-size:13.5px; margin-bottom:8px;">Recent Cashbook Entries:</h4>
+          <div class="tx-list">
+            ${cashbookEntries.length ? cashbookEntries.slice(0, 30).map((c, i) => `
+              <div class="tx-row">
+                <div>
+                  <strong>${c.note || (c.type === 'in' ? 'Cash Sale' : 'Expense')}</strong><br>
+                  <small style="color:#64748b;">${c.date}</small>
+                </div>
+                <div style="text-align:right;">
+                  <strong style="color:${c.type === 'in' ? '#16a34a' : '#dc2626'};">${c.type === 'in' ? '+' : '-'} ₹${Number(c.amount).toLocaleString('en-IN')}</strong><br>
+                  <button class="mini-btn" style="color:#dc2626; font-size:10px; padding:2px 6px;" onclick="deleteCashbookEntry(${i})">🗑️</button>
+                </div>
+              </div>
+            `).join('') : '<div style="text-align:center; color:#94a3b8; padding:16px;">Abhi koi cashbook entry nahi hai.</div>'}
+          </div>
+        </div>
+      `;
     }
-  });
-  if (updated) {
-    localStorage.setItem(STOCK_KEY, JSON.stringify(stocks));
-    if (typeof syncToCloud === 'function') syncToCloud();
-  }
-}
 
-// Existing shareTemplateBillWA ko auto-stock deduction ke saath wrap karein
-const _origShareBill = shareTemplateBillWA;
-shareTemplateBillWA = function () {
-  deductStockFromBill(billItems);
-  _origShareBill();
-};
-
-// ==================== 3. DATE-RANGE PDF STATEMENT ====================
-function openDateRangeStatement() {
-  const acc = accounts.find(a => a.id === selectedAccId);
-  if (!acc) return;
-
-  const fromDate = prompt('Start Date darj karein (YYYY-MM-DD):', '2026-01-01');
-  if (!fromDate) return;
-  const toDate = prompt('End Date darj karein (YYYY-MM-DD):', getTodayStr());
-  if (!toDate) return;
-
-  const rows = acc.transactions.map((t, idx) => {
-    return `<tr>
-      <td style="padding:6px; border:1px solid #cbd5e1;">${idx + 1}</td>
-      <td style="padding:6px; border:1px solid #cbd5e1;">${t.date || ''}</td>
-      <td style="padding:6px; border:1px solid #cbd5e1;">${t.note || (t.type === 'gave' ? 'Udhar' : 'Jama')}</td>
-      <td style="padding:6px; border:1px solid #cbd5e1; color:${t.type === 'gave' ? '#dc2626' : '#16a34a'}; text-align:right; font-weight:700;">
-        ${t.type === 'gave' ? '-' : '+'} ₹${Number(t.amount).toLocaleString('en-IN')}
-      </td>
-    </tr>`;
-  }).join('');
-
-  const bal = getBalance(acc);
-  const w = window.open('');
-  if (!w) return alert('Popup blocker band karein!');
-  w.document.write(`
-    <html><head><title>Statement - ${acc.name}</title></head>
-    <body style="font-family:sans-serif; padding:20px; color:#0f172a;">
-      <div style="text-align:center; border-bottom:2px solid #0f4c81; padding-bottom:10px; margin-bottom:14px;">
-        <h2 style="margin:0;">${profile.shop || 'Anvi Khata Book'}</h2>
-        <p style="margin:4px 0; font-size:13px; color:#475569;">${profile.address || ''} ${profile.phone ? '• ' + profile.phone : ''}</p>
-        <p style="margin:4px 0; font-size:12px;"><b>Customer Statement:</b> ${acc.name} (${fromDate} se ${toDate})</p>
-      </div>
-      <table style="width:100%; border-collapse:collapse; font-size:13px;">
-        <thead>
-          <tr style="background:#f1f5f9;">
-            <th style="padding:6px; border:1px solid #cbd5e1;">#</th>
-            <th style="padding:6px; border:1px solid #cbd5e1;">Date</th>
-            <th style="padding:6px; border:1px solid #cbd5e1;">Details</th>
-            <th style="padding:6px; border:1px solid #cbd5e1; text-align:right;">Amount</th>
-          </tr>
-        </thead>
-        <tbody>${rows || '<tr><td colspan="4" style="text-align:center; padding:12px;">Koi entry nahi</td></tr>'}</tbody>
-      </table>
-      <h3 style="text-align:right; margin-top:16px;">Net Balance: ₹${Math.abs(bal).toLocaleString('en-IN')} (${bal >= 0 ? 'Baki / Due' : 'Advance'})</h3>
-      <button onclick="window.print()" style="margin-top:16px; padding:10px 18px; background:#0f4c81; color:#fff; border:none; border-radius:8px; cursor:pointer;">🖨️ Print / Save PDF</button>
-    </body></html>
-  `);
-}
-
-// ==================== 4. STAFF / MULTI-USER ROLE (OWNER vs STAFF) ====================
-const ROLE_KEY = 'anvi_khata_role_v1';
-let currentRole = localStorage.getItem(ROLE_KEY) || 'owner';
-
-function isStaffMode() {
-  return currentRole === 'staff';
-}
-
-function renderStaffRoleScreen() {
-  const box = document.getElementById('toolContent');
-  box.innerHTML = `
-    <div class="card-box">
-      <h3>👥 Staff & Multi-User Permissions</h3>
-      <p style="font-size:13px; color:#475569; margin-bottom:12px;">
-        Abhi active mode: <strong style="color:${currentRole === 'owner' ? '#16a34a' : '#ea580c'};">${currentRole.toUpperCase()}</strong>
-      </p>
-      <div class="stat-tile" style="margin-bottom:12px; font-size:12.5px; line-height:1.6;">
-        <b>Owner Mode:</b> Sab kuch edit, delete, backup aur settings change kar sakte hain.<br>
-        <b>Staff Mode:</b> Sirf nayi Udhar/Jama entry aur Bill bana sakte hain (Delete aur Reset band rahega).
-      </div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <button class="btn-primary" style="background:#16a34a;" onclick="switchUserRole('owner')">👑 Switch to Owner</button>
-        <button class="btn-primary" style="background:#ea580c;" onclick="switchUserRole('staff')">🧑‍💼 Switch to Staff</button>
-      </div>
-    </div>
-  `;
-}
-
-function switchUserRole(role) {
-  if (role === 'owner' && currentRole === 'staff') {
-    const pin = prompt('🔒 Owner Mode mein aane ke liye Security PIN darj karein:');
-    if (pin !== (secCfg.pin || '1234')) {
-      if (pin !== null) alert('❌ Galat Owner PIN!');
-      return;
+    function addCashbookEntry(type) {
+      const label = type === 'in' ? 'Cash In (Bikri / Aamadni)' : 'Cash Out (Kharcha)';
+      const amtStr = prompt(`${label} ki rakam (₹) darj karein:`);
+      if (!amtStr) return;
+      const amount = parseFloat(amtStr);
+      if (!amount || amount <= 0) return alert('Sahi amount darj karein!');
+      const note = prompt('Detail / Note likhein (Optional):', type === 'in' ? 'Cash Sale' : 'Shop Expense') || '';
+      cashbookEntries.unshift({ id: Date.now().toString(), type, amount, note: note.trim(), date: getTodayStr() });
+      saveCashbook();
+      renderCashbookScreen();
     }
-  }
-  currentRole = role;
-  localStorage.setItem(ROLE_KEY, role);
-  renderStaffRoleScreen();
-  alert(`✅ Ab app ${role.toUpperCase()} mode mein chal raha hai.`);
-}
 
-// Staff mode mein account delete block karein
-const _origDeleteAcc = deleteCurrentAccount;
-deleteCurrentAccount = function () {
-  if (isStaffMode()) return alert('🚫 Staff mode mein account delete karne ki permission nahi hai!');
-  _origDeleteAcc();
-};
+    function deleteCashbookEntry(idx) {
+      if (!confirm('Is cashbook entry ko delete karein?')) return;
+      if (typeof isStaffMode === 'function' && isStaffMode()) {
+        return alert('🚫 Staff mode mein delete karne ki permission nahi hai!');
+      }
+      cashbookEntries.splice(idx, 1);
+      saveCashbook();
+      renderCashbookScreen();
+    }
 
-const _origDeleteTx = deleteSingleTx;
-deleteSingleTx = function (idx) {
-  if (isStaffMode()) return alert('🚫 Staff mode mein entry delete karne ki permission nahi hai!');
-  _origDeleteTx(idx);
-};
+    // ==================== 2. BILL SE STOCK AUTO-MINUS ====================
+    function deductStockFromBill(items) {
+      if (!Array.isArray(stocks) || !stocks.length || !Array.isArray(items)) return;
+      let updated = false;
+      items.forEach(it => {
+        const itemName = (it.name || '').trim().toLowerCase();
+        const qty = Number(it.qty || 0);
+        if (!itemName || qty <= 0) return;
+        const match = stocks.find(s => (s.name || '').trim().toLowerCase() === itemName);
+        if (match) {
+          match.qty = Math.max(0, Number(match.qty || 0) - qty);
+          updated = true;
+        }
+      });
+      if (updated) {
+        localStorage.setItem(STOCK_KEY, JSON.stringify(stocks));
+        if (typeof syncToCloud === 'function') syncToCloud();
+      }
+    }
 
-// openDirectTool mein cashbook aur staff screen jodein
-const _origOpenDirectTool = openDirectTool;
-openDirectTool = function (opt) {
-  if (opt === 'cashbook') {
-    document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
-    document.getElementById('screen-tool').classList.add('active');
-    return renderCashbookScreen();
-  }
-  if (opt === 'staff') {
-    document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
-    document.getElementById('screen-tool').classList.add('active');
-    return renderStaffRoleScreen();
-  }
-  _origOpenDirectTool(opt);
-};
+    const _origShareBill = shareTemplateBillWA;
+    shareTemplateBillWA = function () {
+      deductStockFromBill(billItems);
+      _origShareBill();
+    };
+
+    // ==================== 3. DATE-RANGE PDF STATEMENT ====================
+    function openDateRangeStatement() {
+      const acc = accounts.find(a => a.id === selectedAccId);
+      if (!acc) return;
+
+      const fromDate = prompt('Start Date darj karein (YYYY-MM-DD):', '2026-01-01');
+      if (!fromDate) return;
+      const toDate = prompt('End Date darj karein (YYYY-MM-DD):', getTodayStr());
+      if (!toDate) return;
+
+      const rows = acc.transactions.map((t, idx) => {
+        return `<tr>
+          <td style="padding:6px; border:1px solid #cbd5e1;">${idx + 1}</td>
+          <td style="padding:6px; border:1px solid #cbd5e1;">${t.date || ''}</td>
+          <td style="padding:6px; border:1px solid #cbd5e1;">${t.note || (t.type === 'gave' ? 'Udhar' : 'Jama')}</td>
+          <td style="padding:6px; border:1px solid #cbd5e1; color:${t.type === 'gave' ? '#dc2626' : '#16a34a'}; text-align:right; font-weight:700;">
+            ${t.type === 'gave' ? '-' : '+'} ₹${Number(t.amount).toLocaleString('en-IN')}
+          </td>
+        </tr>`;
+      }).join('');
+
+      const bal = getBalance(acc);
+      const w = window.open('');
+      if (!w) return alert('Popup blocker band karein!');
+      w.document.write(`
+        <html><head><title>Statement - ${acc.name}</title></head>
+        <body style="font-family:sans-serif; padding:20px; color:#0f172a;">
+          <div style="text-align:center; border-bottom:2px solid #0f4c81; padding-bottom:10px; margin-bottom:14px;">
+            <h2 style="margin:0;">${profile.shop || 'Anvi Khata Book'}</h2>
+            <p style="margin:4px 0; font-size:13px; color:#475569;">${profile.address || ''} ${profile.phone ? '• ' + profile.phone : ''}</p>
+            <p style="margin:4px 0; font-size:12px;"><b>Customer Statement:</b> ${acc.name} (${fromDate} se ${toDate})</p>
+          </div>
+          <table style="width:100%; border-collapse:collapse; font-size:13px;">
+            <thead>
+              <tr style="background:#f1f5f9;">
+                <th style="padding:6px; border:1px solid #cbd5e1;">#</th>
+                <th style="padding:6px; border:1px solid #cbd5e1;">Date</th>
+                <th style="padding:6px; border:1px solid #cbd5e1;">Details</th>
+                <th style="padding:6px; border:1px solid #cbd5e1; text-align:right;">Amount</th>
+              </tr>
+            </thead>
+            <tbody>${rows || '<tr><td colspan="4" style="text-align:center; padding:12px;">Koi entry nahi</td></tr>'}</tbody>
+          </table>
+          <h3 style="text-align:right; margin-top:16px;">Net Balance: ₹${Math.abs(bal).toLocaleString('en-IN')} (${bal >= 0 ? 'Baki / Due' : 'Advance'})</h3>
+          <button onclick="window.print()" style="margin-top:16px; padding:10px 18px; background:#0f4c81; color:#fff; border:none; border-radius:8px; cursor:pointer;">🖨️ Print / Save PDF</button>
+        </body></html>
+      `);
+    }
+
+    // ==================== 4. STAFF / MULTI-USER ROLE (OWNER vs STAFF) ====================
+    const ROLE_KEY = 'anvi_khata_role_v1';
+    let currentRole = localStorage.getItem(ROLE_KEY) || 'owner';
+
+    function isStaffMode() {
+      return currentRole === 'staff';
+    }
+
+    function renderStaffRoleScreen() {
+      const box = document.getElementById('toolContent');
+      box.innerHTML = `
+        <div class="card-box">
+          <h3>👥 Staff & Multi-User Permissions</h3>
+          <p style="font-size:13px; color:#475569; margin-bottom:12px;">
+            Abhi active mode: <strong style="color:${currentRole === 'owner' ? '#16a34a' : '#ea580c'};">${currentRole.toUpperCase()}</strong>
+          </p>
+          <div class="stat-tile" style="margin-bottom:12px; font-size:12.5px; line-height:1.6;">
+            <b>Owner Mode:</b> Sab kuch edit, delete, backup aur settings change kar sakte hain.<br>
+            <b>Staff Mode:</b> Sirf nayi Udhar/Jama entry aur Bill bana sakte hain (Delete aur Reset band rahega).
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button class="btn-primary" style="background:#16a34a;" onclick="switchUserRole('owner')">👑 Switch to Owner</button>
+            <button class="btn-primary" style="background:#ea580c;" onclick="switchUserRole('staff')">🧑‍💼 Switch to Staff</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function switchUserRole(role) {
+      if (role === 'owner' && currentRole === 'staff') {
+        const pin = prompt('🔒 Owner Mode mein aane ke liye Security PIN darj karein:');
+        if (pin !== (secCfg.pin || '1234')) {
+          if (pin !== null) alert('❌ Galat Owner PIN!');
+          return;
+        }
+      }
+      currentRole = role;
+      localStorage.setItem(ROLE_KEY, role);
+      renderStaffRoleScreen();
+      alert(`✅ Ab app ${role.toUpperCase()} mode mein chal raha hai.`);
+    }
+
+    const _origDeleteAcc = deleteCurrentAccount;
+    deleteCurrentAccount = function () {
+      if (isStaffMode()) return alert('🚫 Staff mode mein account delete karne ki permission nahi hai!');
+      _origDeleteAcc();
+    };
+
+    const _origDeleteTx = deleteSingleTx;
+    deleteSingleTx = function (idx) {
+      if (isStaffMode()) return alert('🚫 Staff mode mein entry delete karne ki permission nahi hai!');
+      _origDeleteTx(idx);
+    };
+
+    const _origOpenDirectTool = openDirectTool;
+    openDirectTool = function (opt) {
+      if (opt === 'cashbook') {
+        document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+        document.getElementById('screen-tool').classList.add('active');
+        return renderCashbookScreen();
+      }
+      if (opt === 'staff') {
+        document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+        document.getElementById('screen-tool').classList.add('active');
+        return renderStaffRoleScreen();
+      }
+      _origOpenDirectTool(opt);
+    };
 
   </script>
 </body>
