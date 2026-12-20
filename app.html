@@ -4191,6 +4191,164 @@
     renderCollectionScreen();
   }
 </script>
+<!-- ===== UNIVERSAL STANDARD SUCCESS / ALERT POPUP (SMART HEADINGS) ===== -->
+<div id="anviToastOverlay" style="
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  z-index: 999999;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+">
+  <div id="anviToastCard" style="
+    background: #ffffff;
+    width: 100%;
+    max-width: 310px;
+    border-radius: 22px;
+    padding: 26px 22px 22px;
+    text-align: center;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28);
+    animation: anviPopIn 0.22s ease-out;
+  ">
+    <div id="anviToastIcon" style="
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: #dcfce7;
+      color: #16a34a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+      font-size: 34px;
+      font-weight: 900;
+      box-shadow: 0 0 0 8px #f0fdf4;
+    ">✓</div>
+
+    <div id="anviToastTitle" style="font-size: 19px; font-weight: 800; color: #0f172a; margin-bottom: 6px;">
+      Successfully Done!
+    </div>
+    <div id="anviToastMsg" style="font-size: 14px; color: #475569; line-height: 1.5; margin-bottom: 20px;">
+      Aapka kaam safaltapoorvak poora ho gaya.
+    </div>
+
+    <button type="button" id="anviToastOkBtn" onclick="closeAnviPopup()" style="
+      width: 100%;
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      padding: 12px;
+      border-radius: 28px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
+    ">OK, Done</button>
+  </div>
+</div>
+
+<style>
+  @keyframes anviPopIn {
+    0% { transform: scale(0.82); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+</style>
+
+<script>
+  let _anviPopupCallback = null;
+
+  function showStandardPopup(title, message, type = 'success', onClose = null) {
+    _anviPopupCallback = onClose;
+    const ov = document.getElementById('anviToastOverlay');
+    const icon = document.getElementById('anviToastIcon');
+    const titleEl = document.getElementById('anviToastTitle');
+    const msgEl = document.getElementById('anviToastMsg');
+    const btn = document.getElementById('anviToastOkBtn');
+
+    if (type === 'error') {
+      icon.textContent = '✕';
+      icon.style.background = '#fee2e2';
+      icon.style.color = '#dc2626';
+      icon.style.boxShadow = '0 0 0 8px #fef2f2';
+      btn.style.background = '#dc2626';
+      btn.style.boxShadow = '0 4px 12px rgba(220, 38, 38, 0.28)';
+      btn.textContent = 'Theek Hai';
+    } else if (type === 'info') {
+      icon.textContent = '!';
+      icon.style.background = '#dbeafe';
+      icon.style.color = '#0f4c81';
+      icon.style.boxShadow = '0 0 0 8px #eff6ff';
+      btn.style.background = '#0f4c81';
+      btn.style.boxShadow = '0 4px 12px rgba(15, 76, 129, 0.28)';
+      btn.textContent = 'OK';
+    } else {
+      icon.textContent = '✓';
+      icon.style.background = '#dcfce7';
+      icon.style.color = '#16a34a';
+      icon.style.boxShadow = '0 0 0 8px #f0fdf4';
+      btn.style.background = '#16a34a';
+      btn.style.boxShadow = '0 4px 12px rgba(22, 163, 74, 0.28)';
+      btn.textContent = 'OK, Done';
+    }
+
+    titleEl.textContent = title || 'Successfully Done!';
+    msgEl.textContent = message || '';
+    ov.style.display = 'flex';
+  }
+
+  function closeAnviPopup() {
+    document.getElementById('anviToastOverlay').style.display = 'none';
+    const cb = _anviPopupCallback;
+    _anviPopupCallback = null;
+    if (typeof cb === 'function') cb();
+  }
+
+  // ===== AUTO-CONVERT ALL alert() WITH SPECIFIC SMART HEADINGS =====
+  window.alert = function (rawMsg) {
+    const text = String(rawMsg || '').trim();
+    const cleanText = text.replace(/^[✅🎉❌🚫⏰🔒📱🏆]\s*/, '');
+
+    const isError =
+      text.includes('❌') ||
+      text.includes('🚫') ||
+      text.includes('⏰') ||
+      /galat|error|fail|nahi mila|match nahi|expire|cancel ho gaya/i.test(text);
+
+    if (isError) {
+      return showStandardPopup('Dhyan Dein', cleanText, 'error');
+    }
+
+    let heading = '';
+    if (/register/i.test(text)) {
+      heading = 'Successfully Registered!';
+    } else if (/login ho gaya|welcome back/i.test(text)) {
+      heading = 'Successfully Logged In!';
+    } else if (/password.*save|password.*create/i.test(text)) {
+      heading = 'Successfully Created!';
+    } else if (/pin.*badal|update ho gaya/i.test(text)) {
+      heading = 'Successfully Updated!';
+    } else if (/fingerprint.*enable|app lock on|payment pin on/i.test(text)) {
+      heading = 'Successfully Enabled!';
+    } else if (/restore ho gaya/i.test(text)) {
+      heading = 'Successfully Restored!';
+    } else if (/activate/i.test(text)) {
+      heading = 'Successfully Activated!';
+    } else if (/bhej diya/i.test(text)) {
+      heading = 'Successfully Sent!';
+    } else if (text.includes('✅') || text.includes('🎉') || /success|save ho gaya/i.test(text)) {
+      heading = 'Successfully Done!';
+    }
+
+    if (heading) {
+      showStandardPopup(heading, cleanText, 'success');
+    } else {
+      showStandardPopup('Anvi Khata Book', cleanText, 'info');
+    }
+  };
+</script>
 
 
 </body>
