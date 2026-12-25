@@ -1453,17 +1453,25 @@
       saveData();
     }
     function sendWhatsAppReminder() {
-      const acc = accounts.find(a => a.id === selectedAccId);
-      if (!acc) return;
-      const bal = getBalance(acc);
-      if (bal <= 0) return alert('Is customer par koi baki nahi hai!');
-      const shopLabel = profile.shop || 'My Store';
-      const addrLabel = profile.address ? ` (${profile.address})` : '';
-      const upiLine = profile.upi ? `\nOnline Payment UPI: ${profile.upi}` : '';
-      const msg = `Namaste ${acc.name} ji,\n${shopLabel}${addrLabel} mein aapka ₹${bal.toLocaleString('en-IN')} baki (Due) hai. Kripya jald jama kar dein.${upiLine}\nDhanyawad!`;
-      const phone = (acc.phone || '').replace(/\D/g, '');
-      window.open(phone.length >= 10 ? `https://wa.me/91${phone.slice(-10)}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
-    }
+  const acc = accounts.find(a => a.id === selectedAccId);
+  if (!acc) return;
+  const bal = getBalance(acc);
+  if (bal <= 0) return alert('Is customer par koi baki nahi hai!');
+
+  const shopLabel = profile.shop || 'My Store';
+  const addrLabel = profile.address ? ` (${profile.address})` : '';
+  const upiLine = profile.upi ? `\nOnline Payment UPI: ${profile.upi}` : '';
+  const msg = `Namaste ${acc.name} ji,\n${shopLabel}${addrLabel} mein aapka ₹${bal.toLocaleString('en-IN')} baki (Due) hai. Kripya jald jama kar dein.${upiLine}\nDhanyawad!`;
+
+  const phone = (acc.phone || '').replace(/\D/g, '');
+  const waUrl = phone.length >= 10
+    ? `https://api.whatsapp.com/send?phone=91${phone.slice(-10)}&text=${encodeURIComponent(msg)}`
+    : `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+
+  // APK aur Browser dono mein kaam karne ke liye
+  window.location.href = waUrl;
+}
+
     function openVasooliList() { switchTab('pending_due'); }
 
     function exportBackup() {
