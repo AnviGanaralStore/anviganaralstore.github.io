@@ -61,7 +61,8 @@ jobs:
           python3 -c '
           from PIL import Image
           import os
-          img = Image.open("logo.png").convert("RGBA")
+          img = Image.open("app-logo.png").convert("RGBA")
+
           sizes = {
               "mipmap-mdpi": 48,
               "mipmap-hdpi": 72,
