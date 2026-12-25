@@ -27,7 +27,7 @@ jobs:
           mkdir -p www
           cp app.html www/index.html
           [ -f style.css ] && cp style.css www/ || true
-          [ -f logo.png ] && cp logo.png www/ || true
+          [ -f app-logo.png ] && cp app-logo.png www/logo.png || true
           [ -f manifest.json ] && cp manifest.json www/ || true
 
       - name: Setup Capacitor & Android
