@@ -38,6 +38,17 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Update App Version & Android SDK Compatibility
+        run: |
+          # App Version ko 10.0.0 aur versionCode ko 100 set karein
+          sed -i 's/versionCode [0-9]*/versionCode 100/' android/app/build.gradle
+          sed -i 's/versionName ".*"/versionName "10.0.0"/' android/app/build.gradle
+
+          # Android 11 aur sabhi purane/naye phones ke liye SDK levels
+          sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 23/' android/variables.gradle
+          sed -i 's/compileSdkVersion = [0-9]*/compileSdkVersion = 34/' android/variables.gradle
+          sed -i 's/targetSdkVersion = [0-9]*/targetSdkVersion = 34/' android/variables.gradle
+
       - name: Replace Android App Icon with logo.png
         run: |
           pip install pillow
