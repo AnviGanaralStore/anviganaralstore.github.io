@@ -493,11 +493,40 @@ body { background: #f8f9fa; color: #202124; padding-bottom: 85px; font-weight: 4
 
     <div class="account-list" id="accountList"></div>
 
-    <div class="fab-container">
-      <button class="fab-vasooli" onclick="openVasooliList()">💬 1-Click Vasooli (WhatsApp)</button>
-      <button class="fab-add" id="fabAddBtn" onclick="openAddModal()">+ Add Customer</button>
+        <div class="fab-container" style="position:fixed; bottom:76px; right:14px; display:flex; flex-direction:column; align-items:flex-end; gap:10px; z-index:85; pointer-events:auto;">
+      <!-- 1-Click Vasooli Button (OkCredit Exact Style) -->
+      <button type="button" class="fab-vasooli" onclick="openVasooliList()" style="
+        background:#f7e4c6; color:#1f2937; border:none; border-radius:16px;
+        padding:10px 16px; display:flex; align-items:center; gap:10px;
+        box-shadow:0 4px 12px rgba(0,0,0,0.12); cursor:pointer; font-family:'Roboto',sans-serif;
+      ">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+          <path d="M9.5 10c.5 1.5 2 3 3.5 3.5l1-1 1.5.5"/>
+        </svg>
+        <span style="text-align:left; line-height:1.2;">
+          <span style="display:block; font-size:13.5px; font-weight:500; color:#111827;">1-Click Vasooli</span>
+          <span style="display:block; font-size:10.5px; font-weight:400; color:#374151;">(WhatsApp Reminder)</span>
+        </span>
+      </button>
+
+      <!-- + Add Customer Button (OkCredit Exact Style) -->
+      <button type="button" class="fab-add" id="fabAddBtn" onclick="openAddModal()" style="
+        background:#c6e5cc; color:#111827; border:none; border-radius:16px;
+        padding:13px 20px; display:flex; align-items:center; gap:9px;
+        box-shadow:0 4px 12px rgba(0,0,0,0.12); cursor:pointer; font-family:'Roboto',sans-serif;
+        font-size:15px; font-weight:500; letter-spacing:0.1px;
+      ">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="8.5" cy="7" r="4"/>
+          <line x1="20" y1="8" x2="20" y2="14"/>
+          <line x1="23" y1="11" x2="17" y2="11"/>
+        </svg>
+        <span id="fabAddBtnText">Add Customer</span>
+      </button>
     </div>
-  </div>
+
 
   <!-- 2. COLLECTION SCREEN -->
   <div id="screen-collection" class="page-section">
