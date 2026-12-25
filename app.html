@@ -4767,6 +4767,23 @@ body { background: #f8f9fa; color: #202124; padding-bottom: 85px; font-weight: 4
     openDetail(selectedAccId);
   }
 </script>
+<script>
+  function openVasooliList() {
+    if (typeof accounts === 'undefined') return;
+    const dueList = accounts.filter(a => typeof getBalance === 'function' && getBalance(a) > 0);
+    if (!dueList.length) {
+      if (typeof showStandardPopup === 'function') {
+        showStandardPopup('No Pending Due', 'Abhi kisi customer par koi baki (Due) nahi hai.', 'info');
+      } else {
+        alert('Abhi kisi customer par koi baki (Due) nahi hai!');
+      }
+      return;
+    }
+    if (typeof openMainNav === 'function') {
+      openMainNav('collection');
+    }
+  }
+</script>
 
 
 </body>
