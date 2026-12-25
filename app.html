@@ -4616,6 +4616,97 @@ body { background: #f8f9fa; color: #202124; padding-bottom: 85px; font-weight: 4
     });
   };
 </script>
+<script>
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('open');
+    if (id === 'detailModal') el.style.display = 'none';
+  }
+
+  function callCurrentCustomer() {
+    const acc = accounts.find(a => a.id === selectedAccId);
+    const ph = acc ? (acc.phone || '').replace(/\D/g, '') : '';
+    if (ph.length < 10) return showStandardPopup('No Number', 'Is customer ka mobile number save nahi hai.', 'error');
+    window.location.href = `tel:${ph.slice(-10)}`;
+  }
+
+  function openDetail(id) {
+    selectedAccId = id;
+    const acc = accounts.find(a => a.id === id);
+    if (!acc) return;
+    const bal = getBalance(acc);
+    document.getElementById('detAvatar').textContent = (acc.name || 'C').charAt(0).toUpperCase();
+    document.getElementById('detName').textContent = acc.name;
+    document.getElementById('detSub').textContent = acc.phone ? `${acc.phone} • View Profile` : 'View Profile';
+    document.getElementById('detDuePill').textContent = acc.dueDate ? `📅 ${acc.dueDate}` : '📅 Set Due Date';
+    const balEl = document.getElementById('detBalance');
+    balEl.textContent = `₹${Math.abs(bal).toLocaleString('en-IN')} ›`;
+    balEl.style.color = bal >= 0 ? '#ea580c' : '#15803d';
+
+    let running = 0, lastDate = '';
+    document.getElementById('txList').innerHTML = (acc.transactions || []).map((t, idx) => {
+      if (!t.deleted) running += (t.type === 'gave' ? Number(t.amount) : -Number(t.amount));
+      const datePill = t.date && t.date !== lastDate ? `<div style="text-align:center; margin:4px 0;"><span style="background:#6b9e96; color:#fff; font-size:11px; padding:3px 12px; border-radius:12px;">${t.date}</span></div>` : '';
+      lastDate = t.date;
+      if (t.deleted) return `${datePill}<div style="align-self:flex-start; background:#fff; border:1px solid #e5e7eb; border-radius:10px; padding:8px 12px; font-size:12.5px; color:#9ca3af;">🗑️ Payment Deleted <span style="text-decoration:line-through;">₹${Number(t.amount).toLocaleString('en-IN')}</span></div>`;
+      const isGot = t.type === 'got';
+      return `${datePill}<div onclick="openTxDetailScreen(${idx})" style="align-self:${isGot?'flex-start':'flex-end'}; max-width:78%; cursor:pointer;">
+        <div style="background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:10px 14px;">
+          <div style="display:flex; align-items:baseline; justify-content:space-between; gap:14px;">
+            <span style="font-size:17px; font-weight:700; color:${isGot?'#15803d':'#111827'};">${isGot?'↓':'↑'} ₹${Number(t.amount).toLocaleString('en-IN')}</span>
+            <span style="font-size:10.5px; color:#6b7280;">${t.time || ''} ✓</span>
+          </div>
+          ${t.note ? `<div style="font-size:12.5px; color:#4b5563; margin-top:4px;">${t.note}</div>` : ''}
+        </div>
+        <div style="font-size:11px; color:#6b7280; margin-top:3px; text-align:${isGot?'left':'right'};">₹${Math.abs(running).toLocaleString('en-IN')} ${running>=0?'Due':'Adv'}</div>
+      </div>`;
+    }).join('') || '<div class="empty-state">Abhi koi transaction nahi hai. Neeche Received ya Given dabayein.</div>';
+    cancelTxForm();
+    document.getElementById('detailModal').style.display = 'flex';
+    setTimeout(() => { const l = document.getElementById('txList'); l.scrollTop = l.scrollHeight; }, 50);
+  }
+
+  function openTxDetailScreen(idx) {
+    const acc = accounts.find(a => a.id === selectedAccId), t = acc && acc.transactions[idx];
+    if (!t) return;
+    document.getElementById('txDetAvatar').textContent = (acc.name || 'C').charAt(0).toUpperCase();
+    document.getElementById('txDetCustName').textContent = acc.name;
+    document.getElementById('txDetailBody').innerHTML = `
+      <div style="background:#fff; padding:26px 16px; text-align:center; border-bottom:1px solid #f3f4f6;">
+        <span style="font-size:34px; font-weight:500;">₹${Number(t.amount).toLocaleString('en-IN')}</span>
+        <button onclick="editSingleTx(${idx}); document.getElementById('txDetailOverlay').style.display='none';" style="margin-left:8px; width:32px; height:32px; border-radius:50%; background:#e8f5e9; color:#15803d; border:none; cursor:pointer;">✎</button>
+      </div>
+      <div style="background:#fff; padding:14px 16px; margin-top:8px;">
+        <div style="font-size:13px; color:#15803d; font-weight:600; margin-bottom:10px;">Bills</div>
+        ${t.slip ? `<img src="${t.slip}" onclick="viewTxSlip('${t.slip}')" style="max-height:110px; border-radius:8px; border:1px solid #e5e7eb;" />` : `<div style="width:76px; height:84px; border:1.5px solid #15803d; border-radius:6px; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#15803d; font-size:11px; text-align:center;">📷<br>Add Images</div>`}
+      </div>
+      <div style="background:#fff; padding:14px 16px; margin-top:8px;">
+        <div style="font-size:13px; color:#15803d; font-weight:600; margin-bottom:6px;">Notes</div>
+        <div style="font-size:14.5px;">${t.note || 'No note added'}</div>
+      </div>
+      <div style="background:#fff; margin-top:8px;">
+        <div style="padding:13px 16px; border-bottom:1px solid #f3f4f6; font-size:14px;">✓ &nbsp; Sync Successful</div>
+        <div style="padding:13px 16px; border-bottom:1px solid #f3f4f6; font-size:14px;">📅 &nbsp; Added On ${t.date || ''} ${t.time || ''}</div>
+        <div onclick="editSingleTx(${idx}); document.getElementById('txDetailOverlay').style.display='none';" style="padding:13px 16px; border-bottom:1px solid #f3f4f6; font-size:14px; color:#15803d; font-weight:500; cursor:pointer;">✎ &nbsp; Edit Transaction</div>
+        <div onclick="softDeleteSingleTx(${idx})" style="padding:13px 16px; font-size:14px; color:#ea580c; font-weight:500; cursor:pointer;">🗑️ &nbsp; Delete ${t.type==='gave'?'Credit':'Payment'}</div>
+      </div>`;
+    const ph = (acc.phone || '').replace(/\D/g, '').slice(-10);
+    const msg = `${profile.shop || 'Anvi Khata'}: ${t.type==='gave'?'Credit':'Payment'} of ₹${t.amount} recorded on ${t.date}.`;
+    document.getElementById('txDetSmsBtn').onclick = () => window.location.href = `sms:${ph}?body=${encodeURIComponent(msg)}`;
+    document.getElementById('txDetWaBtn').onclick = () => window.location.href = ph.length===10 ? `https://api.whatsapp.com/send?phone=91${ph}&text=${encodeURIComponent(msg)}` : `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+    document.getElementById('txDetailOverlay').style.display = 'flex';
+  }
+
+  function softDeleteSingleTx(idx) {
+    const acc = accounts.find(a => a.id === selectedAccId);
+    if (!acc || !confirm('Entry delete karein?')) return;
+    acc.transactions[idx].deleted = true;
+    document.getElementById('txDetailOverlay').style.display = 'none';
+    saveData();
+    openDetail(selectedAccId);
+  }
+</script>
 
 
 </body>
