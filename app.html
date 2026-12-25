@@ -340,19 +340,38 @@ body { background: #f8f9fa; color: #202124; padding-bottom: 85px; font-weight: 4
       #billPreviewBox, #billPreviewBox * { visibility: visible; }
       #billPreviewBox { position: fixed; left: 0; top: 0; width: 100%; border: none; }
     }
-    /* Poore app mein ek jaisa clean Roboto font force karein */
-html, body, button, input, select, textarea, div, span, p, h1, h2, h3, h4, strong, b, small, label, a {
+    /* ===== OKCREDIT EXACT FONT & WEIGHT SYSTEM (ROBOTO) ===== */
+html, body, button, input, select, textarea,
+div, span, p, h1, h2, h3, h4, h5, h6,
+strong, b, small, label, a, table, th, td, li {
   font-family: 'Roboto', sans-serif !important;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: 0.1px;
 }
 
-/* Zyada mote text (800/900) ko OkCredit jaisa smooth aur clean banayein */
-.store-title, .acc-name, .net-label, .net-amount, .acc-amt, .tab-pill, .fab-add, .fab-vasooli, .set-title, .modal-head h3, .card-box h3 {
+/* Normal text (400 - Bilkul saaf aur halka) */
+body, p, .acc-meta, .set-sub, .banner-sub, .net-status, .acc-type-lbl, .search-box, input, select {
+  font-weight: 400 !important;
+}
+
+/* Medium text (500 - Buttons, Tabs, Customer Name, Menu titles) */
+.acc-name, .net-label, .tab-pill, .nav-item, .set-title,
+.fab-add, .fab-vasooli, .btn-primary, .btn-gave, .btn-got,
+.mini-btn, .banner-title, .more-opt span, strong, b {
   font-weight: 500 !important;
 }
-.net-amount, .acc-amt, .store-title, .card-box h3, .modal-head h3 {
+
+/* Bold sirf mukhya rakam aur title ke liye (700 - Smooth Bold, 800/900 band) */
+.store-title, .net-amount, .acc-amt, .card-box h3, .modal-head h3, h1, h2 {
   font-weight: 700 !important;
 }
+
+/* Number / Rupees bilkul seedhe aur barabar dikhein */
+.net-amount, .acc-amt, .stat-tile strong, #detBalance, #colTotalDue, #colTodayGot {
+  font-variant-numeric: tabular-nums;
+}
+
 
   </style>
 </head>
