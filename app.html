@@ -4897,6 +4897,143 @@ html, body, button, input, select, textarea, div, span, p, h1, h2, h3, h4, stron
     });
   }
 </script>
+<script>
+  const AUTO_REM_KEY = 'anvi_khata_autorem_v2';
+  let autoRemState = JSON.parse(localStorage.getItem(AUTO_REM_KEY) || '{"enabled":true,"selectedIds":[],"startDate":""}');
+  if (!autoRemState.startDate) autoRemState.startDate = (typeof getTodayStr === 'function') ? getTodayStr() : new Date().toISOString().split('T')[0];
+
+  function saveAutoRemState() {
+    localStorage.setItem(AUTO_REM_KEY, JSON.stringify(autoRemState));
+  }
+
+  function renderAllAccountsAutoReminder() {
+    const box = document.getElementById('toolContent');
+    if (!box) return;
+
+    const allList = Array.isArray(accounts) ? accounts : [];
+    const selectedSet = new Set(autoRemState.selectedIds || []);
+    const allChecked = allList.length > 0 && allList.every(a => selectedSet.has(a.id));
+
+    box.innerHTML = `
+      <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 14px; background:#fff; border-bottom:1px solid #e5e7eb;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button type="button" onclick="openMainNav('ledger')" style="background:none; border:none; font-size:20px; cursor:pointer; color:#1f2937;">←</button>
+          <strong style="font-size:17px; color:#111827;">Auto Reminder</strong>
+        </div>
+        <span style="font-size:12px; color:#15803d; font-weight:600;">${allList.length} Accounts</span>
+      </div>
+
+      <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 14px; background:#fff; border-bottom:1px solid #f3f4f6;">
+        <div style="display:flex; background:#f3f4f6; border-radius:20px; padding:3px;">
+          <button type="button" onclick="autoRemState.enabled=true; saveAutoRemState(); renderAllAccountsAutoReminder();"
+            style="border:none; padding:6px 14px; border-radius:16px; font-size:12.5px; font-weight:600; cursor:pointer; background:${autoRemState.enabled ? '#fff' : 'transparent'}; color:${autoRemState.enabled ? '#15803d' : '#4b5563'};">Enable</button>
+          <button type="button" onclick="autoRemState.enabled=false; saveAutoRemState(); renderAllAccountsAutoReminder();"
+            style="border:none; padding:6px 14px; border-radius:16px; font-size:12.5px; font-weight:600; cursor:pointer; background:${!autoRemState.enabled ? '#fff' : 'transparent'}; color:${!autoRemState.enabled ? '#dc2626' : '#4b5563'};">Disable</button>
+        </div>
+
+        <label style="display:flex; align-items:center; gap:7px; font-size:13px; font-weight:600; color:#111827; cursor:pointer;">
+          <input type="checkbox" ${allChecked ? 'checked' : ''} onchange="toggleSelectAllAutoRem(this.checked)"
+            style="width:18px; height:18px; accent-color:#15803d; cursor:pointer;" />
+          All Select
+        </label>
+      </div>
+
+      <div style="padding:8px 12px 150px; display:flex; flex-direction:column; gap:8px;">
+        ${allList.length ? allList.map((a, idx) => {
+          const bal = (typeof getBalance === 'function') ? getBalance(a) : 0;
+          const isChecked = selectedSet.has(a.id);
+          const color = (typeof AVATAR_COLORS !== 'undefined') ? AVATAR_COLORS[idx % AVATAR_COLORS.length] : '#15803d';
+          const amtColor = bal > 0 ? '#dc2626' : (bal < 0 ? '#15803d' : '#6b7280');
+          const amtLabel = bal > 0 ? `Due ₹${bal.toLocaleString('en-IN')}` : (bal < 0 ? `Adv ₹${Math.abs(bal).toLocaleString('en-IN')}` : 'Settled ₹0');
+          return `
+            <div onclick="toggleOneAutoRem('${a.id}')" style="background:#fff; border:1px solid ${isChecked ? '#16a34a' : '#e5e7eb'}; border-radius:12px; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
+              <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+                <input type="checkbox" ${isChecked ? 'checked' : ''} onclick="event.stopPropagation(); toggleOneAutoRem('${a.id}')"
+                  style="width:19px; height:19px; accent-color:#15803d; flex-shrink:0; cursor:pointer;" />
+                <div style="width:38px; height:38px; border-radius:50%; background:${color}; color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                  ${(a.name || 'C').charAt(0).toUpperCase()}
+                </div>
+                <div style="min-width:0;">
+                  <div style="font-size:14.5px; font-weight:600; color:#111827; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${a.name}</div>
+                  <div style="font-size:12px; color:#6b7280;">${a.phone || 'No Phone'} • <span style="color:${amtColor}; font-weight:600;">${amtLabel}</span></div>
+                </div>
+              </div>
+              <button type="button" onclick="event.stopPropagation(); sendSingleAutoRemWA('${a.id}')"
+                style="background:#e8f5e9; color:#15803d; border:1px solid #bbf7d0; border-radius:18px; padding:6px 11px; font-size:11.5px; font-weight:600; cursor:pointer; flex-shrink:0;">
+                💬 Send
+              </button>
+            </div>
+          `;
+        }).join('') : '<div class="empty-state">Abhi koi account add nahi hai.</div>'}
+      </div>
+
+      <div style="position:fixed; bottom:62px; left:0; right:0; background:#fff; border-top:1px solid #e5e7eb; padding:12px 14px; z-index:45; box-shadow:0 -2px 10px rgba(0,0,0,0.06);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span style="font-size:13px; color:#374151;">Start Date</span>
+          <button type="button" onclick="openStandardInputBox('Reminder Start Date', autoRemState.startDate, v => { if(v){ autoRemState.startDate=v; saveAutoRemState(); renderAllAccountsAutoReminder(); } }, 'date')"
+            style="background:none; border:none; color:#15803d; font-weight:600; font-size:13px; cursor:pointer;">✎ ${autoRemState.startDate}</button>
+        </div>
+        <button type="button" onclick="confirmAutoRemSelected()"
+          style="width:100%; background:${selectedSet.size ? '#15803d' : '#9ca3af'}; color:#fff; border:none; border-radius:26px; padding:12px; font-size:14.5px; font-weight:600; cursor:pointer;">
+          ✓ Confirm &amp; Save (${selectedSet.size} Selected)
+        </button>
+      </div>
+    `;
+  }
+
+  function toggleOneAutoRem(id) {
+    const s = new Set(autoRemState.selectedIds || []);
+    if (s.has(id)) s.delete(id);
+    else s.add(id);
+    autoRemState.selectedIds = Array.from(s);
+    saveAutoRemState();
+    renderAllAccountsAutoReminder();
+  }
+
+  function toggleSelectAllAutoRem(checked) {
+    autoRemState.selectedIds = checked ? (accounts || []).map(a => a.id) : [];
+    saveAutoRemState();
+    renderAllAccountsAutoReminder();
+  }
+
+  function sendSingleAutoRemWA(id) {
+    selectedAccId = id;
+    const acc = accounts.find(a => a.id === id);
+    if (!acc) return;
+    const bal = getBalance(acc);
+    const shopLabel = (profile && profile.shop) || 'My Store';
+    const upiLine = (profile && profile.upi) ? `\nUPI: ${profile.upi}` : '';
+    const msg = bal > 0
+      ? `Namaste ${acc.name} ji,\n${shopLabel} mein aapka ₹${bal.toLocaleString('en-IN')} baki (Due) hai. Kripya jald jama kar dein.${upiLine}\nDhanyawad!`
+      : `Namaste ${acc.name} ji,\n${shopLabel} se reminder: aapka khata update hai (Balance: ₹${Math.abs(bal).toLocaleString('en-IN')}).\nDhanyawad!`;
+    const ph = (acc.phone || '').replace(/\D/g, '');
+    window.location.href = ph.length >= 10
+      ? `https://api.whatsapp.com/send?phone=91${ph.slice(-10)}&text=${encodeURIComponent(msg)}`
+      : `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+  }
+
+  function confirmAutoRemSelected() {
+    const count = (autoRemState.selectedIds || []).length;
+    if (!count) {
+      return showStandardPopup('Select Account', 'Kripya kam se kam 1 account select karein.', 'info');
+    }
+    saveAutoRemState();
+    showStandardPopup('Saved!', `${count} accounts ke liye Auto Reminder (${autoRemState.enabled ? 'ON' : 'OFF'}) save ho gaya hai.`, 'success');
+  }
+
+  // openDirectTool mein autoreminder ko naye screen se jodna
+  const _prevOpenDirectToolAutoRem = window.openDirectTool;
+  window.openDirectTool = function (opt) {
+    if (opt === 'autoreminder') {
+      document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-tool').classList.add('active');
+      return renderAllAccountsAutoReminder();
+    }
+    if (typeof _prevOpenDirectToolAutoRem === 'function') {
+      return _prevOpenDirectToolAutoRem(opt);
+    }
+  };
+</script>
 
 </body>
 </html>
