@@ -846,7 +846,8 @@ body { background: #f8f9fa; color: #202124; padding-bottom: 85px; font-weight: 4
     }
 
     function getBalance(acc) {
-      return acc.transactions.reduce((sum, t) => t.type === 'gave' ? sum + Number(t.amount) : sum - Number(t.amount), 0);
+      return acc.transactions.reduce((sum, t) => t.deleted ? sum : (t.type === 'gave' ? sum + Number(t.amount) : sum - Number(t.amount)), 0);
+
     }
     function getDaysPending(acc) {
       const ref = acc.dueDate || (acc.transactions[0] && acc.transactions[0].date) || acc.createdAt;
