@@ -4799,6 +4799,104 @@ html, body, button, input, select, textarea, div, span, p, h1, h2, h3, h4, stron
   }
 </script>
 
+<script>
+  // OkCredit-Style Full-Screen Change Number Flow (with Default Profile Gmail OTP)
+  function changeShopMobile() {
+    const oldPhone = (profile && profile.phone) ? profile.phone : 'Not Set';
+    const userEmail = (profile && profile.email) ? profile.email.trim() : '';
+
+    document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-tool').classList.add('active');
+
+    const box = document.getElementById('toolContent');
+    box.innerHTML = `
+      <div style="display:flex; align-items:center; gap:14px; padding:12px 14px; background:#fff; border-bottom:1px solid #e5e7eb;">
+        <button type="button" onclick="renderSettingsScreen()" style="background:none; border:none; font-size:22px; cursor:pointer; color:#1f2937;">←</button>
+        <strong style="font-size:17px; color:#111827;">Change Number</strong>
+      </div>
+
+      <div style="background:#fff; padding:42px 20px 30px; min-height:76vh; text-align:center;">
+        <!-- Old Number -> New Number SVG Illustration -->
+        <div style="display:flex; align-items:center; justify-content:center; gap:18px; margin-bottom:28px;">
+          <!-- Old Phone -->
+          <div>
+            <div style="width:62px; height:106px; border:2px solid #15803d; border-radius:10px; position:relative; display:flex; align-items:center; justify-content:center; background:#fff; margin:0 auto;">
+              <div style="width:24px; height:32px; border:1.5px solid #15803d; border-radius:4px; position:relative;">
+                <div style="position:absolute; inset:6px 4px; border:1px solid #15803d; border-radius:2px;"></div>
+              </div>
+            </div>
+            <div style="font-size:13px; font-weight:500; color:#111827; margin-top:8px;">Old Number</div>
+            <div style="font-size:11px; color:#6b7280;">${oldPhone}</div>
+          </div>
+
+          <div style="font-size:22px; color:#111827; margin-bottom:32px;">→</div>
+
+          <!-- New Phone -->
+          <div>
+            <div style="width:62px; height:106px; border:2px solid #15803d; border-radius:10px; position:relative; display:flex; align-items:center; justify-content:center; background:#fff; margin:0 auto;">
+              <div style="width:24px; height:32px; border:1.5px solid #15803d; border-radius:4px; position:relative;">
+                <div style="position:absolute; inset:6px 4px; border:1px solid #15803d; border-radius:2px;"></div>
+              </div>
+            </div>
+            <div style="font-size:13px; font-weight:500; color:#111827; margin-top:8px;">New Number</div>
+            <div style="font-size:11px; color:#15803d;">To be updated</div>
+          </div>
+        </div>
+
+        <p style="font-size:14.5px; color:#1f2937; line-height:1.55; max-width:310px; margin:0 auto 14px;">
+          Changing number will migrate all your data to the new number.
+        </p>
+
+        <p style="font-size:13.5px; color:#4b5563; line-height:1.55; max-width:310px; margin:0 auto 18px;">
+          ${userEmail
+            ? `An OTP will be sent on your registered Gmail <b>${userEmail}</b> to verify the user.`
+            : `<span style="color:#dc2626;">Pehle Profile mein apna Gmail ID save karein, tabhi OTP bheja ja sakega.</span>`}
+        </p>
+
+        <button type="button" onclick="startChangeNumberGmailOtp()" style="
+          background:#15803d; color:#fff; border:none; border-radius:28px;
+          padding:13px 28px; font-size:15px; font-weight:500; cursor:pointer;
+          display:inline-flex; align-items:center; gap:8px;
+          box-shadow:0 4px 12px rgba(21,128,61,0.24);
+        ">
+          ✓ Verify Email &amp; Change
+        </button>
+      </div>
+    `;
+  }
+
+  function startChangeNumberGmailOtp() {
+    const userEmail = (profile && profile.email) ? profile.email.trim() : '';
+    if (!userEmail || !userEmail.includes('@')) {
+      showStandardPopup('Gmail Required', 'Pehle Profile mein apna sahi Gmail address save karein.', 'error');
+      return;
+    }
+
+    if (typeof sendEmailOtp !== 'function') {
+      showStandardPopup('Error', 'Email OTP system load nahi hua hai.', 'error');
+      return;
+    }
+
+    sendEmailOtp(userEmail, () => {
+      openStandardInputBox(`OTP (${userEmail}) darj karein`, '', (otp) => {
+        verifyEmailOtp(otp, () => {
+          openStandardInputBox('Naya 10-digit Mobile Number', '', (newNum) => {
+            const clean = String(newNum || '').replace(/\D/g, '').slice(-10);
+            if (clean.length !== 10) {
+              showStandardPopup('Invalid Number', 'Kripya sahi 10-digit mobile number darj karein.', 'error');
+              return;
+            }
+            profile.phone = clean;
+            localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+            if (typeof syncToCloud === 'function') syncToCloud();
+            renderSettingsScreen();
+            showStandardPopup('Successfully Updated!', `Aapka mobile number ab ${clean} par update ho gaya hai.`, 'success');
+          }, 'tel');
+        });
+      }, 'number');
+    });
+  }
+</script>
 
 </body>
 </html>
