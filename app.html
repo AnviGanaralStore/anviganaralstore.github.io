@@ -626,52 +626,72 @@ body { background: #f8f9fa; color: #202124; padding-bottom: 85px; font-weight: 4
   </div>
 
   <!-- Account Ledger Modal -->
-  <div class="modal-bg" id="detailModal">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <div>
-          <h3 id="detName">Customer Name</h3>
-          <div style="font-size:12px; color:#64748b;" id="detSub">Phone • Due Date</div>
-        </div>
-        <button class="close-x" onclick="closeModal('detailModal')">✕</button>
-      </div>
-      <div style="background:#f8fafc; padding:12px; border-radius:12px; display:flex; justify-content:space-between; align-items:center; border:1px solid #e2e8f0;">
-        <div>
-          <div style="font-size:12px; color:#64748b;">Current Balance</div>
-          <div style="font-size:20px; font-weight:800;" id="detBalance">₹0</div>
-        </div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
-          <button class="mini-btn" style="background:#dcfce7; color:#166534; border-color:#86efac;" onclick="sendWhatsAppReminder()">📲 WhatsApp</button>
-          <button class="mini-btn" onclick="editDueDate()">📅 Due</button>
-          <button class="mini-btn" style="background:#e0f2fe; color:#0369a1; border-color:#7dd3fc;" onclick="shareFullStatement()">📄 Statement</button>
-          <button class="mini-btn" style="color:#dc2626;" onclick="deleteCurrentAccount()">🗑️</button>
+    <!-- OkCredit Full-Screen Customer Chat Ledger View -->
+  <div id="detailModal" style="display:none; position:fixed; inset:0; background:#f8f9fa; z-index:120; flex-direction:column;">
+    <div style="background:#fff; padding:10px 12px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #e5e7eb;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button onclick="closeModal('detailModal')" style="background:none; border:none; font-size:20px; cursor:pointer; color:#1f2937;">←</button>
+        <div id="detAvatar" style="width:36px; height:36px; border-radius:50%; background:#60a5fa; color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center;">S</div>
+        <div onclick="editDueDate()">
+          <div id="detName" style="font-size:15.5px; font-weight:600; color:#111827;">Customer</div>
+          <div style="font-size:11.5px; color:#15803d; font-weight:500;" id="detSub">View Profile</div>
         </div>
       </div>
-
-      <div class="tx-list" id="txList"></div>
-
-      <!-- Conditional Amount + Slip/Screenshot Form -->
-      <div id="txFormWrap" style="display:none; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px; margin-top:10px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <strong id="txFormTitle" style="font-size:14px; color:#0f172a;">Entry Jodein</strong>
-          <button type="button" onclick="cancelTxForm()" style="background:none; border:none; color:#64748b; font-size:13px; cursor:pointer;">✕ Band</button>
-        </div>
-        <div class="form-group" style="margin-bottom:8px;"><input type="number" id="txAmount" placeholder="Amount (₹) darj karein" /></div>
-        <div class="form-group" style="margin-bottom:8px;"><input type="text" id="txNote" placeholder="Item / Bill Note (Optional)" /></div>
-        <div class="form-group" style="margin-bottom:10px;">
-          <label style="font-size:12px; color:#475569; display:block; margin-bottom:4px;">📎 Slip / Screenshot / Photo Jodein (Optional)</label>
-          <input type="file" id="txSlipInput" accept="image/*" onchange="handleTxSlip(this)" style="font-size:12px; width:100%;" />
-          <div id="txSlipPreview" style="margin-top:6px;"></div>
-        </div>
-        <button type="button" id="txSubmitBtn" class="btn-primary" onclick="submitTransaction()">Save Entry</button>
+      <div style="display:flex; gap:14px; align-items:center;">
+        <button onclick="shareFullStatement()" style="background:none; border:none; font-size:18px; cursor:pointer;">📄</button>
+        <button onclick="deleteCurrentAccount()" style="background:none; border:none; font-size:17px; cursor:pointer; color:#d93025;">🗑️</button>
       </div>
+    </div>
 
-      <div class="tx-btns" id="txActionBtns">
-        <button class="btn-gave" onclick="openTxForm('gave')">➖ Udhar Diya (Gave)</button>
-        <button class="btn-got" onclick="openTxForm('got')">➕ Jama Hua (Got)</button>
+    <div id="txList" style="flex:1; overflow-y:auto; padding:14px 12px 18px; display:flex; flex-direction:column; gap:10px;"></div>
+
+    <div id="txFormWrap" style="display:none; background:#fff; border-top:1px solid #e5e7eb; padding:12px 14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong id="txFormTitle" style="font-size:14px;">Entry Jodein</strong>
+        <button type="button" onclick="cancelTxForm()" style="background:none; border:none; color:#6b7280; font-size:13px; cursor:pointer;">✕ Band</button>
+      </div>
+      <div class="form-group" style="margin-bottom:8px;"><input type="number" id="txAmount" placeholder="Amount (₹)" /></div>
+      <div class="form-group" style="margin-bottom:8px;"><input type="text" id="txNote" placeholder="Note / Item details (Optional)" /></div>
+      <div class="form-group" style="margin-bottom:10px;">
+        <input type="file" id="txSlipInput" accept="image/*" onchange="handleTxSlip(this)" style="font-size:12px; width:100%;" />
+        <div id="txSlipPreview" style="margin-top:6px;"></div>
+      </div>
+      <button type="button" id="txSubmitBtn" class="btn-primary" onclick="submitTransaction()">Save</button>
+    </div>
+
+    <div id="txActionBtns" style="background:#fff; border-top:1px solid #e5e7eb; padding:10px 12px 14px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+        <button onclick="editDueDate()" id="detDuePill" style="background:#fff; border:1px solid #d1d5db; border-radius:20px; padding:6px 12px; font-size:12px; font-weight:500; color:#dc2626; cursor:pointer;">📅 Set Due</button>
+        <div style="display:flex; gap:8px;">
+          <button onclick="callCurrentCustomer()" style="background:#15803d; color:#fff; border:none; border-radius:20px; padding:7px 14px; font-size:12.5px; font-weight:600; cursor:pointer;">📞 Call</button>
+          <button onclick="sendWhatsAppReminder()" style="background:#15803d; color:#fff; border:none; border-radius:20px; padding:7px 14px; font-size:12.5px; font-weight:600; cursor:pointer;">💬 Remind</button>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 2px 10px; border-top:1px solid #f3f4f6;">
+        <span style="font-size:13.5px; color:#374151;">Balance Due</span>
+        <span id="detBalance" style="font-size:16px; font-weight:700; color:#ea580c;">₹0 ›</span>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <button onclick="openTxForm('got')" style="background:#fff; color:#15803d; border:1px solid #d1d5db; padding:11px; border-radius:24px; font-size:14.5px; font-weight:600; cursor:pointer;">↓ Received</button>
+        <button onclick="openTxForm('gave')" style="background:#fff; color:#ea580c; border:1px solid #d1d5db; padding:11px; border-radius:24px; font-size:14.5px; font-weight:600; cursor:pointer;">↑ Given</button>
       </div>
     </div>
   </div>
+
+  <!-- OkCredit Transaction Detail Screen -->
+  <div id="txDetailOverlay" style="display:none; position:fixed; inset:0; background:#f8f9fa; z-index:130; flex-direction:column;">
+    <div style="background:#fff; padding:12px 14px; display:flex; align-items:center; gap:12px; border-bottom:1px solid #e5e7eb;">
+      <button onclick="document.getElementById('txDetailOverlay').style.display='none'" style="background:none; border:none; font-size:20px; cursor:pointer;">←</button>
+      <div id="txDetAvatar" style="width:34px; height:34px; border-radius:50%; background:#60a5fa; color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center;">S</div>
+      <strong id="txDetCustName" style="font-size:16px;">Customer</strong>
+    </div>
+    <div id="txDetailBody" style="flex:1; overflow-y:auto;"></div>
+    <div style="background:#fff; border-top:1px solid #e5e7eb; padding:12px 14px; display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <button id="txDetSmsBtn" style="background:#fff; color:#15803d; border:1px solid #15803d; padding:11px; border-radius:26px; font-size:14px; font-weight:600; cursor:pointer;">💬 SMS</button>
+      <button id="txDetWaBtn" style="background:#15803d; color:#fff; border:none; padding:11px; border-radius:26px; font-size:14px; font-weight:600; cursor:pointer;">📲 WhatsApp</button>
+    </div>
+  </div>
+
 
   <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="importBackup(event)" />
 
